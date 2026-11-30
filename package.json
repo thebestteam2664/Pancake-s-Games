@@ -4,12 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
-    "start": "node server.ts",
+    "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "node --check src/app.js && node --check src/firebaseAccount.js && node --check src/browser.js && node --check vite.config.js && node --check server.ts"
+    "lint": "node --check src/app.js && node --check src/firebaseAccount.js && node --check src/browser.js && node --check vite.config.js"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",
