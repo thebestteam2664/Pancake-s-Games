@@ -159,6 +159,13 @@
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
+                id="player-report-bug-btn"
+                class="px-3.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Report Bug
+              </button>
+              <button
+                type="button"
                 id="player-delete-save-btn"
                 class="px-3.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
@@ -237,6 +244,28 @@
         </div>
       </section>
 
+      <!-- In-Game Suggested Games (5 picks shown while playing a game) -->
+      <section
+        id="in-game-suggested-section"
+        aria-label="Suggested games"
+        class="hidden pt-4 pb-6 border-t border-slate-800/80"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-50">Suggested Games</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Quick picks to try next without leaving the player.</p>
+          </div>
+          <button
+            type="button"
+            id="in-game-browse-all-btn"
+            class="btn-tactile px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Browse All Games
+          </button>
+        </div>
+        <div id="in-game-suggested-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+      </section>
+
       <!-- Homescreen Banner + Hero Spotlight -->
       <section id="hero-section" class="pt-8 pb-12 border-b border-slate-800/80">
         <!-- Pancake Homescreen Stretched Banner -->
@@ -287,7 +316,7 @@
                   id="hero-suggest-game-btn"
                   class="btn-tactile px-5 py-3 text-sm font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Suggest Game
+                  Suggest
                 </button>
                 <a
                   href="./browser.html"
@@ -414,7 +443,7 @@
               id="catalog-suggest-game-btn"
               class="btn-tactile px-3.5 py-2 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Suggest Game
+              Suggest
             </button>
             <button
               type="button"
@@ -484,7 +513,7 @@
             Web Browser
           </a>
           <button type="button" id="footer-suggest-game-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer">
-            Suggest a Game
+            Suggest
           </button>
           <button type="button" id="footer-top-btn" class="hover:text-amber-300 transition-colors cursor-pointer">
             Back to Top
@@ -734,7 +763,7 @@
         </div>
 
         <div id="admin-suggestions-view" class="hidden flex-1 min-h-[340px] overflow-y-auto max-h-[54vh] p-5 space-y-3 bg-slate-950/30">
-          <p class="text-xs text-slate-400">Loading game suggestions...</p>
+          <p class="text-xs text-slate-400">Loading suggestions...</p>
         </div>
       </div>
     </div>
@@ -759,7 +788,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <h2 id="suggest-game-title" class="font-display text-lg font-bold text-slate-50">
-              Suggest a Game or Site
+              Suggest &amp; Report
             </h2>
             <p id="suggest-game-subtitle" class="mt-1 text-sm leading-relaxed text-slate-300">
               Tell the site owner what game or website you want added next.
@@ -767,9 +796,39 @@
           </div>
         </div>
 
+        <div class="mt-5 grid grid-cols-3 gap-2" role="tablist" aria-label="Suggestion or report section">
+          <button
+            type="button"
+            id="suggest-tab-game"
+            role="tab"
+            aria-selected="true"
+            class="btn-tactile w-full py-2.5 px-2 text-xs font-bold rounded-xl cursor-pointer bg-amber-400 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]"
+          >
+            Suggest Game
+          </button>
+          <button
+            type="button"
+            id="suggest-tab-feature"
+            role="tab"
+            aria-selected="false"
+            class="btn-tactile w-full py-2.5 px-2 text-xs font-bold rounded-xl cursor-pointer bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700"
+          >
+            Suggest Feature
+          </button>
+          <button
+            type="button"
+            id="suggest-tab-bug"
+            role="tab"
+            aria-selected="false"
+            class="btn-tactile w-full py-2.5 px-2 text-xs font-bold rounded-xl cursor-pointer bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700"
+          >
+            Report Bug
+          </button>
+        </div>
+
         <form id="suggest-game-form" class="mt-5 space-y-4" novalidate>
           <div>
-            <label for="suggest-title-input" class="block text-xs font-semibold text-slate-200">
+            <label id="suggest-title-label" for="suggest-title-input" class="block text-xs font-semibold text-slate-200">
               Game or Website Name
             </label>
             <input
@@ -783,7 +842,7 @@
             />
           </div>
 
-          <div>
+          <div id="suggest-url-field">
             <label for="suggest-url-input" class="block text-xs font-semibold text-slate-200">
               Website Link <span class="text-slate-400 font-normal">(optional)</span>
             </label>
@@ -797,7 +856,7 @@
           </div>
 
           <div>
-            <label for="suggest-notes-input" class="block text-xs font-semibold text-slate-200">
+            <label id="suggest-notes-label" for="suggest-notes-input" class="block text-xs font-semibold text-slate-200">
               Notes <span class="text-slate-400 font-normal">(optional)</span>
             </label>
             <textarea
@@ -828,7 +887,7 @@
               id="suggest-submit-btn"
               class="btn-tactile px-5 py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Send Suggestion
+              Send Game Suggestion
             </button>
           </div>
         </form>

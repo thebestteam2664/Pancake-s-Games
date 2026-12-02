@@ -128,17 +128,24 @@ service cloud.firestore {
 
     // Validation Blueprint: GameSuggestion
     function isValidGameSuggestion(data, suggestionId) {
-      return data.keys().hasAll(['suggestionId', 'title', 'siteUrl', 'notes', 'submittedByUid', 'submittedByUsername', 'createdAt']) &&
-        data.keys().hasOnly(['suggestionId', 'title', 'siteUrl', 'notes', 'submittedByUid', 'submittedByUsername', 'createdAt']) &&
+      return data.keys().hasAll(['suggestionId', 'suggestionType', 'title', 'siteUrl', 'notes', 'submittedByUid', 'submittedByUsername', 'createdAt']) &&
+        data.keys().hasOnly(['suggestionId', 'suggestionType', 'title', 'siteUrl', 'notes', 'submittedByUid', 'submittedByUsername', 'createdAt']) &&
         data.suggestionId is string &&
         isValidId(data.suggestionId) &&
         data.suggestionId == suggestionId &&
+        data.suggestionType is string &&
+        data.suggestionType.size() >= 3 &&
+        data.suggestionType.size() <= 7 &&
+        (data.suggestionType == 'game' || data.suggestionType == 'feature' || data.suggestionType == 'bug') &&
         data.title is string &&
         data.title.size() >= 2 &&
         data.title.size() <= 100 &&
         data.siteUrl is string &&
         data.siteUrl.size() <= 300 &&
-        (data.siteUrl == '' || data.siteUrl.matches('^https?://.*')) &&
+        (
+          (data.suggestionType == 'game' && (data.siteUrl == '' || data.siteUrl.matches('^https?://.*'))) ||
+          ((data.suggestionType == 'feature' || data.suggestionType == 'bug') && data.siteUrl == '')
+        ) &&
         data.notes is string &&
         data.notes.size() <= 500 &&
         data.submittedByUid is string &&

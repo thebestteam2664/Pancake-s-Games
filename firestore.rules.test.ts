@@ -107,6 +107,7 @@ export const DIRTY_DOZEN_PAYLOADS = [
     path: 'gameSuggestions/sug_bad',
     data: {
       suggestionId: 'sug_bad',
+      suggestionType: 'game',
       title: 'Test Game',
       siteUrl: 'javascript:alert(1)',
       notes: '',

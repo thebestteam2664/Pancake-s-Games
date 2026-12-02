@@ -8,7 +8,7 @@
       "description": "Fast-paced third-person battle royale and box-fight builder against live opponents or practice bots.",
       "thumbnail": "./logos/1v1-lol.png",
       "featured": true,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/1v1/game/index.html\" title=\"1v1.lol\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://emulatoros.github.io/1v1lol/\" title=\"1v1.lol\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "football-bros",
@@ -7758,7 +7758,7 @@
       "description": "Play New 1v1.Lol unblocked in your browser with automatic progress saving.",
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/1v1.lol.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/new%201v1.lol/game/index.html\" title=\"New 1v1.Lol\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://emulatoros.github.io/1v1lol/\" title=\"New 1v1.Lol\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "dinogen-arena",

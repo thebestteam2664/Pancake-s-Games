@@ -857,16 +857,24 @@ export async function adminDeleteUserAccount(targetUid, targetUsername = 'Player
   }
 }
 
-export function validateSuggestionInput({ title, siteUrl, notes }) {
+export function validateSuggestionInput({ suggestionType = 'game', title, siteUrl = '', notes = '' }) {
+  const cleanType =
+    suggestionType === 'bug' ? 'bug' : suggestionType === 'feature' ? 'feature' : 'game';
   const cleanTitle = typeof title === 'string' ? title.trim() : '';
   if (cleanTitle.length < MIN_SUGGESTION_TITLE_LEN || cleanTitle.length > MAX_SUGGESTION_TITLE_LEN) {
+    let errorMsg = `Please enter a game or site name (${MIN_SUGGESTION_TITLE_LEN}–${MAX_SUGGESTION_TITLE_LEN} characters).`;
+    if (cleanType === 'feature') {
+      errorMsg = `Please enter a feature name (${MIN_SUGGESTION_TITLE_LEN}–${MAX_SUGGESTION_TITLE_LEN} characters).`;
+    } else if (cleanType === 'bug') {
+      errorMsg = `Please enter a bug summary (${MIN_SUGGESTION_TITLE_LEN}–${MAX_SUGGESTION_TITLE_LEN} characters).`;
+    }
     return {
       ok: false,
-      error: `Please enter a game or site name (${MIN_SUGGESTION_TITLE_LEN}–${MAX_SUGGESTION_TITLE_LEN} characters).`,
+      error: errorMsg,
     };
   }
 
-  let cleanUrl = typeof siteUrl === 'string' ? siteUrl.trim() : '';
+  let cleanUrl = cleanType === 'game' && typeof siteUrl === 'string' ? siteUrl.trim() : '';
   if (cleanUrl) {
     if (!cleanUrl.includes('://') && !cleanUrl.includes(':') && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(cleanUrl)) {
       cleanUrl = `https://${cleanUrl}`;
@@ -898,6 +906,7 @@ export function validateSuggestionInput({ title, siteUrl, notes }) {
 
   return {
     ok: true,
+    suggestionType: cleanType,
     title: cleanTitle,
     siteUrl: cleanUrl,
     notes: cleanNotes,
@@ -905,8 +914,11 @@ export function validateSuggestionInput({ title, siteUrl, notes }) {
   };
 }
 
-export async function submitGameSuggestion({ title, siteUrl = '', notes = '' }, currentUsername = '') {
-  const check = validateSuggestionInput({ title, siteUrl, notes });
+export async function submitGameSuggestion(
+  { suggestionType = 'game', title, siteUrl = '', notes = '' },
+  currentUsername = ''
+) {
+  const check = validateSuggestionInput({ suggestionType, title, siteUrl, notes });
   if (!check.ok) {
     throw new Error(check.error);
   }
@@ -929,6 +941,7 @@ export async function submitGameSuggestion({ title, siteUrl = '', notes = '' }, 
   try {
     await setDoc(doc(db, 'gameSuggestions', suggestionId), {
       suggestionId,
+      suggestionType: check.suggestionType,
       title: check.title,
       siteUrl: check.siteUrl,
       notes: check.notes,
@@ -940,7 +953,7 @@ export async function submitGameSuggestion({ title, siteUrl = '', notes = '' }, 
     handleFirestoreError(error, OperationType.CREATE, path);
   }
 
-  return { suggestionId, title: check.title };
+  return { suggestionId, suggestionType: check.suggestionType, title: check.title };
 }
 
 export async function adminFetchGameSuggestions() {
@@ -957,8 +970,15 @@ export async function adminFetchGameSuggestions() {
     snap.forEach((docSnap) => {
       const data = docSnap.data();
       if (!data || typeof data.title !== 'string') return;
+      const suggestionType =
+        data.suggestionType === 'bug'
+          ? 'bug'
+          : data.suggestionType === 'feature'
+            ? 'feature'
+            : 'game';
       suggestions.push({
         suggestionId: typeof data.suggestionId === 'string' ? data.suggestionId : docSnap.id,
+        suggestionType,
         title: data.title,
         siteUrl: typeof data.siteUrl === 'string' ? data.siteUrl : '',
         notes: typeof data.notes === 'string' ? data.notes : '',

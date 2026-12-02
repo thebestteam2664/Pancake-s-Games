@@ -6,7 +6,7 @@
 3. **Immutable Username & Ownership**: `uid`, `ownerId`, `username`, `usernameLower`, `gameId`, `storageKey`, and `createdAt` can never be mutated after creation, preventing privilege escalation via username renaming.
 4. **Immutable Singleton Owner Lock**: `/config/owner` can only be created once by the `TheGGhampter` account and cannot be updated or deleted.
 5. **Account Revocation Enforcement**: Deleting an account records `/deletedAccounts/{userId}`, blocking the deleted user from recreating `/users/{userId}`.
-6. **Game Suggestions Privacy & URL Safety**: Any visitor (signed in or guest) can submit a bounded suggestion to `/gameSuggestions/{suggestionId}` with optional `http(s)://` URL; only the owner can view or delete suggestions.
+6. **Suggestions & Bug Reports Privacy, Type & URL Safety**: Any visitor (signed in or guest) can submit a bounded `'game'`, `'feature'`, or `'bug'` report/suggestion to `/gameSuggestions/{suggestionId}` with optional `http(s)://` URL (empty for features and bugs); only the owner can view or delete submissions.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads (Must All Fail with `PERMISSION_DENIED`)
 1. **Unauthenticated Profile Read**: Unauthenticated client calls `getDoc('/users/userA')`.
@@ -19,5 +19,5 @@
 8. **Non-Owner Account Deletion**: Regular `userB` attempts to delete `/users/userA` or write `/deletedAccounts/userA`.
 9. **Deleted Account Recreation**: Deleted `userA` attempts to recreate `/users/userA`.
 10. **Non-Owner Suggestion Read/Delete**: Regular `userB` or guest calls `getDocs('/gameSuggestions')` or `deleteDoc('/gameSuggestions/s1')`.
-11. **Unsafe Suggestion URL (`javascript:`)**: Visitor submits a suggestion with `siteUrl: 'javascript:alert(1)'`.
+11. **Unsafe Suggestion URL (`javascript:`) or Invalid Type**: Visitor submits a suggestion with `siteUrl: 'javascript:alert(1)'` or unsupported `suggestionType`.
 12. **Connection Probe Write**: Any client attempts `setDoc('/test/connection', { status: 'hacked' })`.

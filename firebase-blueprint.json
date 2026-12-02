@@ -145,7 +145,7 @@
     },
     "GameSuggestion": {
       "title": "GameSuggestion",
-      "description": "Player-submitted suggestion for a game or website to add, readable and removable only by the owner.",
+      "description": "Player-submitted suggestion for a game/website, site feature, or bug report, readable and removable only by the owner.",
       "type": "object",
       "properties": {
         "suggestionId": {
@@ -155,23 +155,32 @@
           "pattern": "^[a-zA-Z0-9_\\-]+$",
           "description": "Client-generated suggestion document ID."
         },
+        "suggestionType": {
+          "type": "string",
+          "enum": [
+            "game",
+            "feature",
+            "bug"
+          ],
+          "description": "Category of submission: 'game' for a game/site request, 'feature' for a feature request, or 'bug' for a bug report."
+        },
         "title": {
           "type": "string",
           "minLength": 2,
           "maxLength": 100,
-          "description": "Suggested game or website name."
+          "description": "Suggested game/website name, feature title, or bug summary."
         },
         "siteUrl": {
           "type": "string",
           "minLength": 0,
           "maxLength": 300,
-          "description": "Optional http(s) URL to the game or site."
+          "description": "Optional http(s) URL to the game or site (empty for feature suggestions and bug reports)."
         },
         "notes": {
           "type": "string",
           "minLength": 0,
           "maxLength": 500,
-          "description": "Optional player notes about the suggestion."
+          "description": "Optional player notes, feature details, or bug description."
         },
         "submittedByUid": {
           "type": "string",
@@ -194,6 +203,7 @@
       },
       "required": [
         "suggestionId",
+        "suggestionType",
         "title",
         "siteUrl",
         "notes",

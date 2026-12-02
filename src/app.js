@@ -41,6 +41,7 @@ const state = {
   activeCategory: 'All',
   searchQuery: '',
   activeGameId: null,
+  inGameSuggestions: [],
   sessionStartMs: null,
   autoSaveTimer: null,
   clearedActiveSave: false,
@@ -60,10 +61,12 @@ const state = {
     noteSyncTimer: null,
   },
   suggest: {
+    mode: 'game',
     busy: false,
   },
   admin: {
     activeTab: 'accounts',
+    suggestionsFilter: 'all',
     accounts: [],
     suggestions: [],
     selectedUid: null,
@@ -88,6 +91,7 @@ const els = {
   playerTitle: document.getElementById('player-title'),
   playerMeta: document.getElementById('player-meta'),
   playerDeleteSaveBtn: document.getElementById('player-delete-save-btn'),
+  playerReportBugBtn: document.getElementById('player-report-bug-btn'),
   playerFavoriteBtn: document.getElementById('player-favorite-btn'),
   playerReloadBtn: document.getElementById('player-reload-btn'),
   playerDirectLink: document.getElementById('player-direct-link'),
@@ -98,6 +102,9 @@ const els = {
   playerPlaytime: document.getElementById('player-playtime'),
   iframeStage: document.getElementById('iframe-stage'),
   playerControlsText: document.getElementById('player-controls-text'),
+  inGameSuggestedSection: document.getElementById('in-game-suggested-section'),
+  inGameSuggestedGrid: document.getElementById('in-game-suggested-grid'),
+  inGameBrowseAllBtn: document.getElementById('in-game-browse-all-btn'),
   heroPlayFeaturedBtn: document.getElementById('hero-play-featured-btn'),
   heroFullscreenFeaturedBtn: document.getElementById('hero-fullscreen-featured-btn'),
   featuredCarousel: document.getElementById('featured-carousel'),
@@ -113,6 +120,7 @@ const els = {
   savedSection: document.getElementById('saved-section'),
   savedGrid: document.getElementById('saved-grid'),
   clearSavedBtn: document.getElementById('clear-saved-btn'),
+  catalogSection: document.getElementById('catalog-section'),
   catalogDeleteAllBtn: document.getElementById('catalog-delete-all-btn'),
   catalogHeading: document.getElementById('catalog-heading'),
   searchInput: document.getElementById('search-input'),
@@ -160,6 +168,14 @@ const els = {
   catalogSuggestGameBtn: document.getElementById('catalog-suggest-game-btn'),
   footerSuggestGameBtn: document.getElementById('footer-suggest-game-btn'),
   suggestGameModal: document.getElementById('suggest-game-modal'),
+  suggestGameTitle: document.getElementById('suggest-game-title'),
+  suggestGameSubtitle: document.getElementById('suggest-game-subtitle'),
+  suggestTabGame: document.getElementById('suggest-tab-game'),
+  suggestTabFeature: document.getElementById('suggest-tab-feature'),
+  suggestTabBug: document.getElementById('suggest-tab-bug'),
+  suggestTitleLabel: document.getElementById('suggest-title-label'),
+  suggestUrlField: document.getElementById('suggest-url-field'),
+  suggestNotesLabel: document.getElementById('suggest-notes-label'),
   suggestGameForm: document.getElementById('suggest-game-form'),
   suggestTitleInput: document.getElementById('suggest-title-input'),
   suggestUrlInput: document.getElementById('suggest-url-input'),
@@ -424,7 +440,11 @@ function closePlayerAndReturnHome() {
   }
   teardownActiveIframe();
   state.activeGameId = null;
+  state.inGameSuggestions = [];
   els.playerSection.classList.add('hidden');
+  if (els.inGameSuggestedSection) {
+    els.inGameSuggestedSection.classList.add('hidden');
+  }
   els.heroSection.classList.remove('hidden');
   setWallpaperPaused(false);
   startFeaturedAutoScroll();
@@ -1076,6 +1096,12 @@ function confirmDeleteAllSaves() {
 }
 
 function renderSavedGames() {
+  if (state.activeGameId) {
+    els.savedGrid.replaceChildren();
+    els.savedSection.classList.add('hidden');
+    return;
+  }
+
   const entries = Object.entries(state.saves)
     .map(([id, info]) => {
       const game = state.games.find((g) => g.id === id);
@@ -1163,10 +1189,138 @@ function renderSavedGames() {
   });
 }
 
+function pickInGameSuggestedGames(activeGame) {
+  const activeId = activeGame ? activeGame.id : state.activeGameId;
+  const pool = state.games.filter((g) => g.id !== activeId);
+  const picked = [];
+  const used = new Set();
+
+  const addCandidate = (game) => {
+    if (!game || used.has(game.id) || picked.length >= 5) return;
+    picked.push(game);
+    used.add(game.id);
+  };
+
+  if (activeGame && activeGame.category) {
+    const sameCategory = pool.filter((g) => g.category === activeGame.category);
+    const sameFeatured = sameCategory.filter((g) => g.featured || FEATURED_GAME_IDS.includes(g.id));
+    sameFeatured.forEach(addCandidate);
+
+    if (sameCategory.length > 0 && picked.length < 3) {
+      const step = Math.max(1, Math.floor(sameCategory.length / 4));
+      for (let i = 0; i < sameCategory.length && picked.length < 3; i += step) {
+        addCandidate(sameCategory[i]);
+      }
+      sameCategory.forEach(addCandidate);
+    }
+  }
+
+  FEATURED_GAME_IDS.forEach((id) => {
+    const match = pool.find((g) => g.id === id);
+    addCandidate(match);
+  });
+
+  pool.forEach(addCandidate);
+  return picked.slice(0, 5);
+}
+
+function renderInGameSuggestedGames() {
+  if (!els.inGameSuggestedSection || !els.inGameSuggestedGrid) return;
+
+  if (!state.activeGameId) {
+    els.inGameSuggestedSection.classList.add('hidden');
+    els.inGameSuggestedGrid.replaceChildren();
+    return;
+  }
+
+  const activeGame = state.games.find((g) => g.id === state.activeGameId) || null;
+  if (!Array.isArray(state.inGameSuggestions) || state.inGameSuggestions.length === 0) {
+    state.inGameSuggestions = pickInGameSuggestedGames(activeGame);
+  }
+
+  const suggestions = state.inGameSuggestions.filter((g) => g && g.id !== state.activeGameId).slice(0, 5);
+  els.inGameSuggestedGrid.replaceChildren();
+
+  if (suggestions.length === 0) {
+    els.inGameSuggestedSection.classList.add('hidden');
+    return;
+  }
+
+  els.inGameSuggestedSection.classList.remove('hidden');
+
+  suggestions.forEach((game, idx) => {
+    const card = document.createElement('article');
+    card.style.setProperty('--stagger', String(idx));
+    card.className =
+      'game-card game-card-enter group flex flex-col rounded-xl border border-slate-800/90 hover:border-amber-400/60 bg-slate-900/85 backdrop-blur-sm overflow-hidden';
+
+    const thumbBtn = document.createElement('button');
+    thumbBtn.type = 'button';
+    thumbBtn.className =
+      'relative block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+    thumbBtn.setAttribute('aria-label', `Play ${game.title}`);
+    thumbBtn.appendChild(buildThumbnailContainer(game));
+    thumbBtn.addEventListener('click', () => launchGame(game.id));
+
+    const body = document.createElement('div');
+    body.className = 'flex flex-1 flex-col justify-between p-3.5';
+
+    const top = document.createElement('div');
+    const meta = document.createElement('p');
+    meta.className = 'text-[11px] text-slate-400 truncate';
+    meta.textContent = game.category || 'Game';
+
+    const title = document.createElement('h3');
+    title.className =
+      'mt-1 font-display text-sm font-bold text-slate-50 leading-snug truncate group-hover:text-amber-200 transition-colors';
+    title.textContent = game.title;
+
+    top.appendChild(meta);
+    top.appendChild(title);
+
+    const footer = document.createElement('div');
+    footer.className = 'mt-3 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5';
+
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className =
+      'btn-tactile flex-1 px-2.5 py-1.5 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-md whitespace-nowrap cursor-pointer';
+    playBtn.textContent = state.saves[game.id] ? 'Resume' : 'Play';
+    playBtn.addEventListener('click', () => launchGame(game.id));
+
+    const fsBtn = document.createElement('button');
+    fsBtn.type = 'button';
+    fsBtn.className =
+      'btn-tactile px-2.5 py-1.5 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 rounded-md whitespace-nowrap cursor-pointer';
+    fsBtn.textContent = 'Full';
+    fsBtn.setAttribute('aria-label', `Play ${game.title} in fullscreen`);
+    fsBtn.addEventListener('click', () => launchGame(game.id, { fullscreen: true }));
+
+    footer.appendChild(playBtn);
+    footer.appendChild(fsBtn);
+
+    body.appendChild(top);
+    body.appendChild(footer);
+
+    card.appendChild(thumbBtn);
+    card.appendChild(body);
+    els.inGameSuggestedGrid.appendChild(card);
+  });
+}
+
 function renderCatalog() {
   updateTabsUI();
   updateStats();
   renderSavedGames();
+  renderInGameSuggestedGames();
+
+  const inGame = Boolean(state.activeGameId);
+  if (els.catalogSection) {
+    els.catalogSection.classList.toggle('hidden', inGame);
+  }
+  if (inGame) {
+    return;
+  }
 
   if (els.catalogDeleteAllBtn) {
     const showCatalogDeleteAll = state.activeCategory === 'Saved' && Object.keys(state.saves).length > 0;
@@ -1377,6 +1531,7 @@ function launchGame(gameId, options = {}) {
   teardownActiveIframe();
 
   state.activeGameId = game.id;
+  state.inGameSuggestions = pickInGameSuggestedGames(game);
   state.sessionStartMs = Date.now();
   state.clearedActiveSave = false;
 
@@ -1573,6 +1728,19 @@ function wireEvents() {
 
   els.playerBackBtn.addEventListener('click', closePlayerAndReturnHome);
   els.playerMuteStopBtn.addEventListener('click', closePlayerAndReturnHome);
+  if (els.inGameBrowseAllBtn) {
+    els.inGameBrowseAllBtn.addEventListener('click', () => {
+      closePlayerAndReturnHome();
+      document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  if (els.playerReportBugBtn) {
+    els.playerReportBugBtn.addEventListener('click', () => {
+      const activeGame = state.games.find((g) => g.id === state.activeGameId);
+      const prefill = activeGame ? `${activeGame.title} — ` : '';
+      openSuggestModal('bug', prefill);
+    });
+  }
   if (els.playerDeleteSaveBtn) {
     els.playerDeleteSaveBtn.addEventListener('click', () => {
       if (state.activeGameId) {
@@ -1702,9 +1870,24 @@ function wireEvents() {
 
   [els.heroSuggestGameBtn, els.catalogSuggestGameBtn, els.footerSuggestGameBtn].forEach((btn) => {
     if (btn) {
-      btn.addEventListener('click', openSuggestModal);
+      btn.addEventListener('click', () => openSuggestModal('game'));
     }
   });
+  if (els.suggestTabGame) {
+    els.suggestTabGame.addEventListener('click', () => {
+      if (!state.suggest.busy) setSuggestModalMode('game');
+    });
+  }
+  if (els.suggestTabFeature) {
+    els.suggestTabFeature.addEventListener('click', () => {
+      if (!state.suggest.busy) setSuggestModalMode('feature');
+    });
+  }
+  if (els.suggestTabBug) {
+    els.suggestTabBug.addEventListener('click', () => {
+      if (!state.suggest.busy) setSuggestModalMode('bug');
+    });
+  }
   if (els.suggestCancelBtn) {
     els.suggestCancelBtn.addEventListener('click', () => {
       if (!state.suggest.busy) closeSuggestModal();
@@ -2441,20 +2624,68 @@ function renderAdminSuggestionsList() {
   if (state.admin.suggestionsLoading) {
     const p = document.createElement('p');
     p.className = 'text-xs text-slate-400';
-    p.textContent = 'Loading game suggestions...';
+    p.textContent = 'Loading suggestions...';
     container.appendChild(p);
     return;
   }
 
-  if (state.admin.suggestions.length === 0) {
+  const allSuggestions = state.admin.suggestions;
+  const gameCount = allSuggestions.filter(
+    (s) => s.suggestionType !== 'feature' && s.suggestionType !== 'bug'
+  ).length;
+  const featureCount = allSuggestions.filter((s) => s.suggestionType === 'feature').length;
+  const bugCount = allSuggestions.filter((s) => s.suggestionType === 'bug').length;
+
+  const filterBar = document.createElement('div');
+  filterBar.className = 'flex flex-wrap items-center gap-2 pb-1';
+  [
+    { id: 'all', label: `All (${allSuggestions.length})` },
+    { id: 'game', label: `Games (${gameCount})` },
+    { id: 'feature', label: `Features (${featureCount})` },
+    { id: 'bug', label: `Bugs (${bugCount})` },
+  ].forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isActive = state.admin.suggestionsFilter === opt.id;
+    btn.className = isActive
+      ? 'btn-tactile px-3 py-1 text-[11px] font-bold rounded-md bg-amber-400 text-slate-950 cursor-pointer'
+      : 'btn-tactile px-3 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer';
+    btn.textContent = opt.label;
+    btn.addEventListener('click', () => {
+      state.admin.suggestionsFilter = opt.id;
+      renderAdminSuggestionsList();
+    });
+    filterBar.appendChild(btn);
+  });
+  container.appendChild(filterBar);
+
+  const visibleSuggestions = allSuggestions.filter((sug) => {
+    if (state.admin.suggestionsFilter === 'bug') return sug.suggestionType === 'bug';
+    if (state.admin.suggestionsFilter === 'feature') return sug.suggestionType === 'feature';
+    if (state.admin.suggestionsFilter === 'game') {
+      return sug.suggestionType !== 'feature' && sug.suggestionType !== 'bug';
+    }
+    return true;
+  });
+
+  if (visibleSuggestions.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'text-xs text-slate-400';
-    empty.textContent = 'No game or site suggestions submitted yet.';
+    empty.textContent =
+      allSuggestions.length === 0
+        ? 'No game suggestions, feature ideas, or bug reports submitted yet.'
+        : 'No submissions in this category yet.';
     container.appendChild(empty);
     return;
   }
 
-  state.admin.suggestions.forEach((sug) => {
+  visibleSuggestions.forEach((sug) => {
+    const typeKey =
+      sug.suggestionType === 'bug'
+        ? 'bug'
+        : sug.suggestionType === 'feature'
+          ? 'feature'
+          : 'game';
     const card = document.createElement('div');
     card.className = 'rounded-xl border border-slate-800 bg-slate-900/80 p-4';
 
@@ -2464,16 +2695,37 @@ function renderAdminSuggestionsList() {
     const titleWrap = document.createElement('div');
     titleWrap.className = 'min-w-0 flex-1';
 
+    const titleLine = document.createElement('div');
+    titleLine.className = 'flex flex-wrap items-center gap-2';
+
+    const typeBadge = document.createElement('span');
+    if (typeKey === 'bug') {
+      typeBadge.className =
+        'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-300 bg-red-500/15 border border-red-500/35 rounded-md shrink-0';
+      typeBadge.textContent = 'Bug';
+    } else if (typeKey === 'feature') {
+      typeBadge.className =
+        'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-md shrink-0';
+      typeBadge.textContent = 'Feature';
+    } else {
+      typeBadge.className =
+        'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300 bg-amber-400/15 border border-amber-400/35 rounded-md shrink-0';
+      typeBadge.textContent = 'Game';
+    }
+
     const titleEl = document.createElement('h3');
     titleEl.className = 'text-sm font-semibold text-slate-50 break-words';
     titleEl.textContent = sug.title;
+
+    titleLine.appendChild(typeBadge);
+    titleLine.appendChild(titleEl);
 
     const metaEl = document.createElement('p');
     metaEl.className = 'mt-1 text-[11px] text-slate-400';
     const timeLabel = sug.createdAtMs ? formatRelativeTime(sug.createdAtMs) : 'Recently';
     metaEl.textContent = `Submitted by ${sug.submittedByUsername} · ${timeLabel}`;
 
-    titleWrap.appendChild(titleEl);
+    titleWrap.appendChild(titleLine);
     titleWrap.appendChild(metaEl);
 
     const delBtn = document.createElement('button');
@@ -2625,24 +2877,128 @@ function setSuggestFeedback(message, isError = true) {
     : 'rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-300';
 }
 
+function getSuggestSubmitLabel() {
+  if (state.suggest.mode === 'bug') return 'Send Bug Report';
+  if (state.suggest.mode === 'feature') return 'Send Feature Suggestion';
+  return 'Send Game Suggestion';
+}
+
 function setSuggestBusy(busy) {
   state.suggest.busy = busy;
   if (els.suggestSubmitBtn) {
     els.suggestSubmitBtn.disabled = busy;
-    els.suggestSubmitBtn.textContent = busy ? 'Sending...' : 'Send Suggestion';
+    els.suggestSubmitBtn.textContent = busy ? 'Sending...' : getSuggestSubmitLabel();
   }
+  if (els.suggestTabGame) els.suggestTabGame.disabled = busy;
+  if (els.suggestTabFeature) els.suggestTabFeature.disabled = busy;
+  if (els.suggestTabBug) els.suggestTabBug.disabled = busy;
   if (els.suggestCancelBtn) els.suggestCancelBtn.disabled = busy;
   if (els.suggestTitleInput) els.suggestTitleInput.disabled = busy;
   if (els.suggestUrlInput) els.suggestUrlInput.disabled = busy;
   if (els.suggestNotesInput) els.suggestNotesInput.disabled = busy;
 }
 
-function openSuggestModal() {
-  if (!els.suggestGameModal) return;
+function setSuggestModalMode(mode) {
+  const normalized = mode === 'bug' ? 'bug' : mode === 'feature' ? 'feature' : 'game';
+  state.suggest.mode = normalized;
   setSuggestFeedback('');
+
+  const isGame = normalized === 'game';
+  const isFeature = normalized === 'feature';
+  const isBug = normalized === 'bug';
+
+  if (els.suggestGameSubtitle) {
+    if (isBug) {
+      els.suggestGameSubtitle.textContent =
+        'Report a broken game, black screen, or bug so the site owner can fix it.';
+    } else if (isFeature) {
+      els.suggestGameSubtitle.textContent =
+        'Tell the site owner about a new feature or improvement you want added.';
+    } else {
+      els.suggestGameSubtitle.textContent =
+        'Tell the site owner what game or website you want added next.';
+    }
+  }
+
+  const activeTabCls =
+    'btn-tactile w-full py-2.5 px-2 text-xs font-bold rounded-xl cursor-pointer bg-amber-400 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]';
+  const activeBugTabCls =
+    'btn-tactile w-full py-2.5 px-2 text-xs font-bold rounded-xl cursor-pointer bg-red-500 text-white shadow-[0_0_16px_-4px_rgba(239,68,68,0.5)]';
+  const inactiveTabCls =
+    'btn-tactile w-full py-2.5 px-2 text-xs font-bold rounded-xl cursor-pointer bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700';
+
+  if (els.suggestTabGame) {
+    els.suggestTabGame.className = isGame ? activeTabCls : inactiveTabCls;
+    els.suggestTabGame.setAttribute('aria-selected', isGame ? 'true' : 'false');
+  }
+  if (els.suggestTabFeature) {
+    els.suggestTabFeature.className = isFeature ? activeTabCls : inactiveTabCls;
+    els.suggestTabFeature.setAttribute('aria-selected', isFeature ? 'true' : 'false');
+  }
+  if (els.suggestTabBug) {
+    els.suggestTabBug.className = isBug ? activeBugTabCls : inactiveTabCls;
+    els.suggestTabBug.setAttribute('aria-selected', isBug ? 'true' : 'false');
+  }
+
+  if (els.suggestTitleLabel) {
+    els.suggestTitleLabel.textContent = isBug
+      ? 'Bug Summary / Broken Game'
+      : isFeature
+        ? 'Feature Name'
+        : 'Game or Website Name';
+  }
+  if (els.suggestTitleInput) {
+    els.suggestTitleInput.placeholder = isBug
+      ? 'e.g. 1v1.lol black screen, Controls stuck'
+      : isFeature
+        ? 'e.g. Game leaderboard, Dark mode toggle, Multiplayer chat'
+        : 'e.g. Minecraft Classic, PolyTrack, coolmathgames.com';
+  }
+
+  if (els.suggestUrlField) {
+    els.suggestUrlField.classList.toggle('hidden', !isGame);
+  }
+
+  if (els.suggestNotesLabel) {
+    const labelBase = isBug ? 'What Happened? ' : isFeature ? 'Feature Details ' : 'Notes ';
+    els.suggestNotesLabel.replaceChildren(
+      document.createTextNode(labelBase),
+      (() => {
+        const span = document.createElement('span');
+        span.className = 'text-slate-400 font-normal';
+        span.textContent = '(optional)';
+        return span;
+      })()
+    );
+  }
+  if (els.suggestNotesInput) {
+    els.suggestNotesInput.placeholder = isBug
+      ? 'Describe what went wrong and what happened on screen...'
+      : isFeature
+        ? 'Describe how this feature should work...'
+        : 'Any details or version you want...';
+  }
+
+  if (els.suggestSubmitBtn && !state.suggest.busy) {
+    els.suggestSubmitBtn.textContent = getSuggestSubmitLabel();
+  }
+}
+
+function openSuggestModal(mode = 'game', prefillTitle = '') {
+  if (!els.suggestGameModal) return;
+  setSuggestModalMode(typeof mode === 'string' ? mode : 'game');
+  if (els.suggestTitleInput) {
+    els.suggestTitleInput.value = typeof prefillTitle === 'string' ? prefillTitle : '';
+  }
+  if (els.suggestUrlInput) els.suggestUrlInput.value = '';
+  if (els.suggestNotesInput) els.suggestNotesInput.value = '';
   els.suggestGameModal.classList.remove('hidden');
   if (els.suggestTitleInput) {
     els.suggestTitleInput.focus();
+    const len = els.suggestTitleInput.value.length;
+    if (len > 0 && typeof els.suggestTitleInput.setSelectionRange === 'function') {
+      els.suggestTitleInput.setSelectionRange(len, len);
+    }
   }
 }
 
@@ -2656,8 +3012,10 @@ async function handleSuggestFormSubmit(event) {
   event.preventDefault();
   if (state.suggest.busy) return;
 
+  const suggestionType =
+    state.suggest.mode === 'bug' ? 'bug' : state.suggest.mode === 'feature' ? 'feature' : 'game';
   const title = els.suggestTitleInput ? els.suggestTitleInput.value : '';
-  const siteUrl = els.suggestUrlInput ? els.suggestUrlInput.value : '';
+  const siteUrl = suggestionType === 'game' && els.suggestUrlInput ? els.suggestUrlInput.value : '';
   const notes = els.suggestNotesInput ? els.suggestNotesInput.value : '';
 
   setSuggestFeedback('');
@@ -2665,13 +3023,17 @@ async function handleSuggestFormSubmit(event) {
 
   try {
     const created = await submitGameSuggestion(
-      { title, siteUrl, notes },
+      { suggestionType, title, siteUrl, notes },
       state.account.username
     );
     if (els.suggestTitleInput) els.suggestTitleInput.value = '';
     if (els.suggestUrlInput) els.suggestUrlInput.value = '';
     if (els.suggestNotesInput) els.suggestNotesInput.value = '';
-    setSuggestFeedback(`Suggestion sent for "${created.title}"! The site owner can see it now.`, false);
+    const feedbackMsg =
+      created.suggestionType === 'bug'
+        ? `Bug report sent for "${created.title}"! The site owner can see it now.`
+        : `${created.suggestionType === 'feature' ? 'Feature' : 'Game'} suggestion sent for "${created.title}"! The site owner can see it now.`;
+    setSuggestFeedback(feedbackMsg, false);
     if (state.account.isOwner && els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
       refreshAdminSuggestions();
     }
