@@ -918,6 +918,11 @@ export async function submitGameSuggestion(
   { suggestionType = 'game', title, siteUrl = '', notes = '' },
   currentUsername = ''
 ) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in or create an account to submit a suggestion or bug report.');
+  }
+
   const check = validateSuggestionInput({ suggestionType, title, siteUrl, notes });
   if (!check.ok) {
     throw new Error(check.error);
@@ -926,17 +931,13 @@ export async function submitGameSuggestion(
   const rand = Math.random().toString(36).slice(2, 10);
   const suggestionId = `sug_${Date.now().toString(36)}_${rand}`;
   const path = `gameSuggestions/${suggestionId}`;
-  const currentUser = auth.currentUser;
 
-  let submittedByUid = 'guest';
-  let submittedByUsername = 'Guest';
-
-  if (currentUser) {
-    submittedByUid = currentUser.uid;
-    const candidate = currentUsername || getDisplayUsername(currentUser);
-    const unameCheck = validateUsername(candidate);
-    submittedByUsername = unameCheck.ok ? unameCheck.username : 'Player';
-  }
+  const submittedByUid = currentUser.uid;
+  const candidate = currentUsername || getDisplayUsername(currentUser);
+  const unameCheck = validateUsername(candidate);
+  const submittedByUsername = unameCheck.ok
+    ? unameCheck.username
+    : `player_${currentUser.uid.slice(0, 8)}`;
 
   try {
     await setDoc(doc(db, 'gameSuggestions', suggestionId), {

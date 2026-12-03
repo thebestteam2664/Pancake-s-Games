@@ -187,13 +187,14 @@
           "minLength": 1,
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
-          "description": "Submitter Firebase UID or 'guest' when unauthenticated."
+          "description": "Firebase Auth UID of the signed-in submitter."
         },
         "submittedByUsername": {
           "type": "string",
-          "minLength": 1,
+          "minLength": 3,
           "maxLength": 24,
-          "description": "Display username of submitter or 'Guest'."
+          "pattern": "^[a-zA-Z0-9_.-]+$",
+          "description": "Display username of the signed-in submitter."
         },
         "createdAt": {
           "type": "string",

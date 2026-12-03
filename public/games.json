@@ -41,6 +41,16 @@
       "iframe": "<iframe src=\"./games/ragdoll-archers/index.html\" title=\"Ragdoll Archers\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
+      "id": "stopwatch-challenge",
+      "title": "Stopwatch Challenge",
+      "category": "Arcade",
+      "controls": "Click Start/Stop or press Space / Enter to stop right on the target time",
+      "description": "Watch the live stopwatch and try to stop it at the exact target time—miss by even a fraction of a second and it's wrong.",
+      "thumbnail": "./logos/stopwatch-challenge.jpg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/stopwatch-challenge/index.html\" title=\"Stopwatch Challenge\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
       "id": "retro-bowl",
       "title": "Retro Bowl",
       "category": "Sports",

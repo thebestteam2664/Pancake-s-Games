@@ -63,6 +63,8 @@ const state = {
   suggest: {
     mode: 'game',
     busy: false,
+    pendingOpen: null,
+    draftPrefill: '',
   },
   admin: {
     activeTab: 'accounts',
@@ -170,6 +172,11 @@ const els = {
   suggestGameModal: document.getElementById('suggest-game-modal'),
   suggestGameTitle: document.getElementById('suggest-game-title'),
   suggestGameSubtitle: document.getElementById('suggest-game-subtitle'),
+  suggestAuthGate: document.getElementById('suggest-auth-gate'),
+  suggestAuthSignupBtn: document.getElementById('suggest-auth-signup-btn'),
+  suggestAuthSigninBtn: document.getElementById('suggest-auth-signin-btn'),
+  suggestAuthCancelBtn: document.getElementById('suggest-auth-cancel-btn'),
+  suggestTabsWrap: document.getElementById('suggest-tabs-wrap'),
   suggestTabGame: document.getElementById('suggest-tab-game'),
   suggestTabFeature: document.getElementById('suggest-tab-feature'),
   suggestTabBug: document.getElementById('suggest-tab-bug'),
@@ -1873,6 +1880,29 @@ function wireEvents() {
       btn.addEventListener('click', () => openSuggestModal('game'));
     }
   });
+  if (els.suggestAuthSignupBtn) {
+    els.suggestAuthSignupBtn.addEventListener('click', () => {
+      state.suggest.pendingOpen = {
+        mode: state.suggest.mode,
+        prefillTitle: state.suggest.draftPrefill || '',
+      };
+      closeSuggestModal();
+      openAccountModal('signup');
+    });
+  }
+  if (els.suggestAuthSigninBtn) {
+    els.suggestAuthSigninBtn.addEventListener('click', () => {
+      state.suggest.pendingOpen = {
+        mode: state.suggest.mode,
+        prefillTitle: state.suggest.draftPrefill || '',
+      };
+      closeSuggestModal();
+      openAccountModal('signin');
+    });
+  }
+  if (els.suggestAuthCancelBtn) {
+    els.suggestAuthCancelBtn.addEventListener('click', closeSuggestModal);
+  }
   if (els.suggestTabGame) {
     els.suggestTabGame.addEventListener('click', () => {
       if (!state.suggest.busy) setSuggestModalMode('game');
@@ -2117,12 +2147,15 @@ function openAccountModal(mode = 'signup') {
   }
 }
 
-function closeAccountModal() {
+function closeAccountModal({ keepPendingSuggest = false } = {}) {
   if (!els.accountModal) return;
   els.accountModal.classList.add('hidden');
   setAccountError('');
   if (els.accountPasswordInput) {
     els.accountPasswordInput.value = '';
+  }
+  if (!keepPendingSuggest) {
+    state.suggest.pendingOpen = null;
   }
 }
 
@@ -2156,6 +2189,7 @@ function applyAccountDataToWebsite(accountData, user) {
   state.account.username = getDisplayUsername(user, accountData ? accountData.profile : null);
   state.account.isOwner = isOwnerAccount(accountData ? accountData.profile : null, user);
   updateAccountHeaderUI();
+  updateSuggestAuthUI();
 
   if (state.activeGameId) {
     const activeSave = state.saves[state.activeGameId] || { savedAt: Date.now(), playSeconds: 0, note: '' };
@@ -2195,13 +2229,24 @@ async function handleAccountFormSubmit(event) {
       markOnboarded();
       closeWelcomeModal();
       updateAccountHeaderUI();
-      closeAccountModal();
+      updateSuggestAuthUI();
+      const pending = state.suggest.pendingOpen;
+      state.suggest.pendingOpen = null;
+      closeAccountModal({ keepPendingSuggest: true });
+      if (pending) {
+        openSuggestModal(pending.mode, pending.prefillTitle);
+      }
     } else {
       const result = await signInWithUsername(username, password);
       applyAccountDataToWebsite(result, result.user);
       markOnboarded();
       closeWelcomeModal();
-      closeAccountModal();
+      const pending = state.suggest.pendingOpen;
+      state.suggest.pendingOpen = null;
+      closeAccountModal({ keepPendingSuggest: true });
+      if (pending) {
+        openSuggestModal(pending.mode, pending.prefillTitle);
+      }
     }
   } catch (error) {
     setAccountError(mapAuthErrorMessage(error));
@@ -2255,6 +2300,7 @@ async function handleSignOut() {
   }
 
   updateAccountHeaderUI();
+  updateSuggestAuthUI();
   renderCatalog();
 }
 
@@ -2898,6 +2944,42 @@ function setSuggestBusy(busy) {
   if (els.suggestNotesInput) els.suggestNotesInput.disabled = busy;
 }
 
+function updateSuggestAuthUI() {
+  const isSignedIn = Boolean(state.account.user);
+  if (els.suggestAuthGate) {
+    els.suggestAuthGate.classList.toggle('hidden', isSignedIn);
+  }
+  if (els.suggestTabsWrap) {
+    els.suggestTabsWrap.classList.toggle('hidden', !isSignedIn);
+  }
+  if (els.suggestGameForm) {
+    els.suggestGameForm.classList.toggle('hidden', !isSignedIn);
+  }
+  if (els.suggestGameSubtitle) {
+    if (!isSignedIn) {
+      if (state.suggest.mode === 'bug') {
+        els.suggestGameSubtitle.textContent =
+          'Sign in or create an account to send a bug report to the site owner.';
+      } else if (state.suggest.mode === 'feature') {
+        els.suggestGameSubtitle.textContent =
+          'Sign in or create an account to send a feature suggestion to the site owner.';
+      } else {
+        els.suggestGameSubtitle.textContent =
+          'Sign in or create an account to suggest a game or website to the site owner.';
+      }
+    } else if (state.suggest.mode === 'bug') {
+      els.suggestGameSubtitle.textContent =
+        'Report a broken game, black screen, or bug so the site owner can fix it.';
+    } else if (state.suggest.mode === 'feature') {
+      els.suggestGameSubtitle.textContent =
+        'Tell the site owner about a new feature or improvement you want added.';
+    } else {
+      els.suggestGameSubtitle.textContent =
+        'Tell the site owner what game or website you want added next.';
+    }
+  }
+}
+
 function setSuggestModalMode(mode) {
   const normalized = mode === 'bug' ? 'bug' : mode === 'feature' ? 'feature' : 'game';
   state.suggest.mode = normalized;
@@ -2907,18 +2989,7 @@ function setSuggestModalMode(mode) {
   const isFeature = normalized === 'feature';
   const isBug = normalized === 'bug';
 
-  if (els.suggestGameSubtitle) {
-    if (isBug) {
-      els.suggestGameSubtitle.textContent =
-        'Report a broken game, black screen, or bug so the site owner can fix it.';
-    } else if (isFeature) {
-      els.suggestGameSubtitle.textContent =
-        'Tell the site owner about a new feature or improvement you want added.';
-    } else {
-      els.suggestGameSubtitle.textContent =
-        'Tell the site owner what game or website you want added next.';
-    }
-  }
+  updateSuggestAuthUI();
 
   const activeTabCls =
     'btn-tactile w-full py-2.5 px-2 text-xs font-bold rounded-xl cursor-pointer bg-amber-400 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]';
@@ -2986,19 +3057,23 @@ function setSuggestModalMode(mode) {
 
 function openSuggestModal(mode = 'game', prefillTitle = '') {
   if (!els.suggestGameModal) return;
+  const cleanPrefill = typeof prefillTitle === 'string' ? prefillTitle : '';
+  state.suggest.draftPrefill = cleanPrefill;
   setSuggestModalMode(typeof mode === 'string' ? mode : 'game');
   if (els.suggestTitleInput) {
-    els.suggestTitleInput.value = typeof prefillTitle === 'string' ? prefillTitle : '';
+    els.suggestTitleInput.value = cleanPrefill;
   }
   if (els.suggestUrlInput) els.suggestUrlInput.value = '';
   if (els.suggestNotesInput) els.suggestNotesInput.value = '';
   els.suggestGameModal.classList.remove('hidden');
-  if (els.suggestTitleInput) {
+  if (state.account.user && els.suggestTitleInput) {
     els.suggestTitleInput.focus();
     const len = els.suggestTitleInput.value.length;
     if (len > 0 && typeof els.suggestTitleInput.setSelectionRange === 'function') {
       els.suggestTitleInput.setSelectionRange(len, len);
     }
+  } else if (els.suggestAuthSignupBtn) {
+    els.suggestAuthSignupBtn.focus();
   }
 }
 
@@ -3011,6 +3086,10 @@ function closeSuggestModal() {
 async function handleSuggestFormSubmit(event) {
   event.preventDefault();
   if (state.suggest.busy) return;
+  if (!state.account.user) {
+    updateSuggestAuthUI();
+    return;
+  }
 
   const suggestionType =
     state.suggest.mode === 'bug' ? 'bug' : state.suggest.mode === 'feature' ? 'feature' : 'game';
@@ -3085,6 +3164,7 @@ function initAccountAuthSync() {
       state.account.isOwner = false;
       closeAdminPanel();
       updateAccountHeaderUI();
+      updateSuggestAuthUI();
       if (!state.account.onboardPromptChecked) {
         state.account.onboardPromptChecked = true;
         if (!hasOnboarded()) {
@@ -3102,6 +3182,7 @@ function initAccountAuthSync() {
     state.account.username = getDisplayUsername(user);
     state.account.isOwner = isOwnerAccount(null, user);
     updateAccountHeaderUI();
+    updateSuggestAuthUI();
 
     try {
       const profile = await ensureUserProfile(user);

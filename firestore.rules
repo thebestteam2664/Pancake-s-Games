@@ -150,14 +150,11 @@ service cloud.firestore {
         data.notes.size() <= 500 &&
         data.submittedByUid is string &&
         isValidId(data.submittedByUid) &&
+        data.submittedByUid == request.auth.uid &&
         data.submittedByUsername is string &&
-        data.submittedByUsername.size() >= 1 &&
+        data.submittedByUsername.size() >= 3 &&
         data.submittedByUsername.size() <= 24 &&
-        (
-          isSignedIn()
-            ? (data.submittedByUid == request.auth.uid && data.submittedByUsername.matches('^[a-zA-Z0-9_.-]+$'))
-            : (data.submittedByUid == 'guest' && data.submittedByUsername == 'Guest')
-        ) &&
+        data.submittedByUsername.matches('^[a-zA-Z0-9_.-]+$') &&
         data.createdAt is timestamp;
     }
 
@@ -195,13 +192,15 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    // Player-submitted game/site suggestions (any user can submit; only owner can read/list/delete)
+    // Player-submitted game/site suggestions & bug reports (signed-in users can submit; only owner can read/list/delete)
     match /gameSuggestions/{suggestionId} {
       allow get: if isValidId(suggestionId) && isAdmin();
       allow list: if isAdmin();
-      allow create: if isValidId(suggestionId) &&
+      allow create: if isSignedIn() &&
+        isValidId(suggestionId) &&
         isValidGameSuggestion(incoming(), suggestionId) &&
-        incoming().createdAt == request.time;
+        incoming().createdAt == request.time &&
+        parentUserExists(request.auth.uid);
       allow update: if false;
       allow delete: if isValidId(suggestionId) && isAdmin();
     }

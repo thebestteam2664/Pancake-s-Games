@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stopwatch Challenge</title>
+    <style>
+      :root {
+        --bg-canvas: #090e1a;
+        --bg-panel: #11192c;
+        --bg-surface: #18233c;
+        --border-subtle: rgba(148, 163, 184, 0.16);
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --accent-amber: #fbbf24;
+        --accent-amber-hover: #fcd34d;
+        --state-win: #10b981;
+        --state-loss: #ef4444;
+        --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 50% 20%, #16223d 0%, var(--bg-canvas) 72%);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        overflow-x: hidden;
+      }
+
+      .app-shell {
+        min-height: 100%;
+        width: 100%;
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 18px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .hud-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+      }
+
+      .brand-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+
+      .hud-stats {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hud-stat strong {
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-weight: 700;
+        margin-left: 4px;
+      }
+
+      .hud-stat.is-streak strong {
+        color: var(--accent-amber);
+      }
+
+      .hud-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-ghost {
+        appearance: none;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 7px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+      }
+
+      .btn-ghost:hover:not(:disabled) {
+        border-color: rgba(251, 191, 36, 0.5);
+        background: #213052;
+      }
+
+      .btn-ghost:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .btn-ghost:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-ghost:focus-visible,
+      .btn-primary:focus-visible {
+        outline: 2px solid var(--accent-amber);
+        outline-offset: 2px;
+      }
+
+      .arena {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 20px;
+        padding: 28px 24px;
+      }
+
+      .play-stage {
+        width: 100%;
+        max-width: 560px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+      }
+
+      .target-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .target-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .target-value {
+        font-family: var(--font-mono);
+        font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+        font-weight: 800;
+        color: var(--accent-amber);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.05;
+      }
+
+      .timer-panel {
+        width: 100%;
+        padding: 26px 20px;
+        background: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .timer-digits {
+        font-family: var(--font-mono);
+        font-size: clamp(3.4rem, 8vw, 5.25rem);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        color: var(--text-primary);
+      }
+
+      .timer-digits.is-win {
+        color: var(--state-win);
+      }
+
+      .timer-digits.is-loss {
+        color: var(--state-loss);
+      }
+
+      .verdict-row {
+        min-height: 48px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .verdict-banner {
+        width: 100%;
+        padding: 11px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+      }
+
+      .verdict-banner.is-win {
+        border-color: rgba(16, 185, 129, 0.45);
+        background: rgba(16, 185, 129, 0.14);
+      }
+
+      .verdict-banner.is-loss {
+        border-color: rgba(239, 68, 68, 0.45);
+        background: rgba(239, 68, 68, 0.14);
+      }
+
+      .verdict-status {
+        font-weight: 800;
+      }
+
+      .verdict-banner.is-win .verdict-status {
+        color: #34d399;
+      }
+
+      .verdict-banner.is-loss .verdict-status {
+        color: #f87171;
+      }
+
+      .verdict-delta {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+      }
+
+      .verdict-hint {
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .action-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .btn-primary {
+        appearance: none;
+        border: none;
+        background: var(--accent-amber);
+        color: #090e1a;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 800;
+        padding: 14px 36px;
+        min-width: 220px;
+        border-radius: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 8px 24px -8px rgba(251, 191, 36, 0.5);
+        transition: background-color 140ms ease, transform 120ms ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-amber-hover);
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+
+      .btn-primary.is-stop {
+        background: #ef4444;
+        color: #ffffff;
+        box-shadow: 0 8px 24px -8px rgba(239, 68, 68, 0.55);
+      }
+
+      .btn-primary.is-stop:hover {
+        background: #f87171;
+      }
+
+      .btn-primary.is-next {
+        background: #10b981;
+        color: #042f2e;
+        box-shadow: 0 8px 24px -8px rgba(16, 185, 129, 0.5);
+      }
+
+      .btn-primary.is-next:hover {
+        background: #34d399;
+      }
+
+      .keyboard-tip {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .history-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        overflow-x: auto;
+      }
+
+      .history-label {
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .history-items {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .history-entry.is-win {
+        color: #34d399;
+      }
+
+      .history-entry.is-loss {
+        color: #f87171;
+      }
+
+      @media (max-height: 560px) {
+        .app-shell {
+          padding: 10px 16px;
+          gap: 8px;
+        }
+        .arena {
+          padding: 16px 20px;
+        }
+        .play-stage {
+          gap: 12px;
+        }
+        .timer-panel {
+          padding: 16px;
+        }
+        .btn-primary {
+          padding: 11px 28px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .app-shell {
+          padding: 12px;
+        }
+        .hud-stats {
+          gap: 12px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hud-bar">
+        <div class="brand-title">Stopwatch Challenge</div>
+
+        <div class="hud-stats">
+          <span class="hud-stat is-streak">Streak<strong id="stat-streak">0</strong></span>
+          <span class="hud-stat">Best<strong id="stat-best-streak">0</strong></span>
+          <span class="hud-stat">Perfect<strong id="stat-wins">0/0</strong></span>
+          <span class="hud-stat">Closest<strong id="stat-closest">--</strong></span>
+        </div>
+
+        <div class="hud-actions">
+          <button type="button" id="sound-toggle-btn" class="btn-ghost" aria-pressed="true">
+            Sound: On
+          </button>
+          <button type="button" id="reset-stats-btn" class="btn-ghost">
+            Reset Stats
+          </button>
+        </div>
+      </header>
+
+      <main class="arena">
+        <section class="play-stage" aria-live="polite">
+          <div class="target-box">
+            <span class="target-label">Stop at this exact time</span>
+            <div id="target-time-display" class="target-value">5.00 s</div>
+          </div>
+
+          <div class="timer-panel">
+            <div id="timer-digits" class="timer-digits">0.00</div>
+          </div>
+
+          <div class="verdict-row">
+            <div id="verdict-hint" class="verdict-hint">
+              Start the stopwatch and stop it right on 5.00 s.
+            </div>
+            <div id="verdict-banner" class="verdict-banner hidden">
+              <span id="verdict-status" class="verdict-status">PERFECT!</span>
+              <span id="verdict-delta" class="verdict-delta">0.00 s</span>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="main-action-btn" class="btn-primary">
+              Start Stopwatch
+            </button>
+            <button type="button" id="skip-target-btn" class="btn-ghost">
+              New Time
+            </button>
+          </div>
+
+          <span class="keyboard-tip">Press Space or Enter to Start / Stop / Next</span>
+        </section>
+      </main>
+
+      <footer class="history-strip">
+        <span class="history-label">Recent Attempts:</span>
+        <div id="history-items" class="history-items">
+          <span>No attempts yet</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = 'stopwatch_challenge_v2';
+
+        const state = {
+          screen: 'READY', // READY | RUNNING | RESULT
+          lastWin: false,
+          targetSec: 5.0,
+          startMs: 0,
+          elapsedSec: 0,
+          stoppedAtMs: 0,
+          rafId: null,
+          soundOn: true,
+          streak: 0,
+          bestStreak: 0,
+          wins: 0,
+          attempts: 0,
+          closestDiff: null,
+          history: [],
+        };
+
+        const els = {
+          mainActionBtn: document.getElementById('main-action-btn'),
+          skipTargetBtn: document.getElementById('skip-target-btn'),
+          targetTimeDisplay: document.getElementById('target-time-display'),
+          timerDigits: document.getElementById('timer-digits'),
+          verdictHint: document.getElementById('verdict-hint'),
+          verdictBanner: document.getElementById('verdict-banner'),
+          verdictStatus: document.getElementById('verdict-status'),
+          verdictDelta: document.getElementById('verdict-delta'),
+          statStreak: document.getElementById('stat-streak'),
+          statBestStreak: document.getElementById('stat-best-streak'),
+          statWins: document.getElementById('stat-wins'),
+          statClosest: document.getElementById('stat-closest'),
+          historyItems: document.getElementById('history-items'),
+          soundToggleBtn: document.getElementById('sound-toggle-btn'),
+          resetStatsBtn: document.getElementById('reset-stats-btn'),
+        };
+
+        let audioCtx = null;
+
+        function ensureAudio() {
+          if (!state.soundOn) return null;
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        function playTone(freq, durationSec, type = 'sine', gainVal = 0.08, delaySec = 0) {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime + delaySec;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + durationSec + 0.02);
+        }
+
+        function playStartSound() {
+          playTone(680, 0.07, 'triangle', 0.09);
+        }
+
+        function playResultSound(isWin) {
+          if (isWin) {
+            playTone(587.33, 0.11, 'sine', 0.09, 0);
+            playTone(880, 0.16, 'sine', 0.09, 0.08);
+            playTone(1174.66, 0.22, 'sine', 0.1, 0.16);
+          } else {
+            playTone(220, 0.15, 'sawtooth', 0.06, 0);
+            playTone(175, 0.22, 'sawtooth', 0.06, 0.11);
+          }
+        }
+
+        function loadStats() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            if (typeof saved.streak === 'number') state.streak = saved.streak;
+            if (typeof saved.bestStreak === 'number') state.bestStreak = saved.bestStreak;
+            if (typeof saved.wins === 'number') state.wins = saved.wins;
+            if (typeof saved.attempts === 'number') state.attempts = saved.attempts;
+            if (typeof saved.closestDiff === 'number') state.closestDiff = saved.closestDiff;
+            if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
+            if (Array.isArray(saved.history)) {
+              state.history = saved.history.slice(0, 5);
+            }
+          } catch {
+            // Ignore malformed storage
+          }
+        }
+
+        function saveStats() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({
+                streak: state.streak,
+                bestStreak: state.bestStreak,
+                wins: state.wins,
+                attempts: state.attempts,
+                closestDiff: state.closestDiff,
+                soundOn: state.soundOn,
+                history: state.history.slice(0, 5),
+              })
+            );
+          } catch {
+            // Ignore storage quota errors
+          }
+        }
+
+        function pickNextTarget() {
+          const pool = [2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 7.0, 8.0];
+          let next = pool[Math.floor(Math.random() * pool.length)];
+          if (pool.length > 1 && Math.abs(next - state.targetSec) < 0.01) {
+            next = pool[(pool.indexOf(next) + 1) % pool.length];
+          }
+          state.targetSec = next;
+        }
+
+        function renderStats() {
+          els.statStreak.textContent = String(state.streak);
+          els.statBestStreak.textContent = String(state.bestStreak);
+          els.statWins.textContent = `${state.wins}/${state.attempts}`;
+          els.statClosest.textContent =
+            state.closestDiff === null ? '--' : `${state.closestDiff.toFixed(2)}s`;
+          els.soundToggleBtn.textContent = state.soundOn ? 'Sound: On' : 'Sound: Off';
+          els.soundToggleBtn.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+
+          els.historyItems.replaceChildren();
+          if (state.history.length === 0) {
+            const empty = document.createElement('span');
+            empty.textContent = 'No attempts yet';
+            els.historyItems.appendChild(empty);
+            return;
+          }
+          state.history.forEach((item) => {
+            const entry = document.createElement('span');
+            entry.className = `history-entry ${item.win ? 'is-win' : 'is-loss'}`;
+            const sign = item.diff > 0 ? '+' : '';
+            entry.textContent = `${item.target.toFixed(2)}s -> ${item.stopped.toFixed(2)}s (${sign}${item.diff.toFixed(2)}s)`;
+            els.historyItems.appendChild(entry);
+          });
+        }
+
+        function prepareReadyRound() {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+          state.screen = 'READY';
+          state.elapsedSec = 0;
+
+          els.targetTimeDisplay.textContent = `${state.targetSec.toFixed(2)} s`;
+          els.timerDigits.textContent = '0.00';
+          els.timerDigits.className = 'timer-digits';
+
+          els.verdictBanner.classList.add('hidden');
+          els.verdictHint.classList.remove('hidden');
+          els.verdictHint.textContent = `Start the stopwatch and stop it right on ${state.targetSec.toFixed(2)} s.`;
+
+          els.mainActionBtn.textContent = 'Start Stopwatch';
+          els.mainActionBtn.className = 'btn-primary';
+          els.skipTargetBtn.classList.remove('hidden');
+          els.skipTargetBtn.disabled = false;
+        }
+
+        function startRunning() {
+          state.screen = 'RUNNING';
+          state.startMs = performance.now();
+          state.elapsedSec = 0;
+          playStartSound();
+
+          els.verdictBanner.classList.add('hidden');
+          els.verdictHint.classList.remove('hidden');
+          els.verdictHint.textContent = `Stop right when it hits ${state.targetSec.toFixed(2)} s!`;
+
+          els.mainActionBtn.textContent = 'Stop Stopwatch';
+          els.mainActionBtn.className = 'btn-primary is-stop';
+          els.skipTargetBtn.classList.add('hidden');
+          els.skipTargetBtn.disabled = true;
+
+          const tick = () => {
+            if (state.screen !== 'RUNNING') return;
+            state.elapsedSec = (performance.now() - state.startMs) / 1000;
+            els.timerDigits.textContent = state.elapsedSec.toFixed(2);
+            els.timerDigits.className = 'timer-digits';
+            state.rafId = requestAnimationFrame(tick);
+          };
+
+          state.rafId = requestAnimationFrame(tick);
+        }
+
+        function stopRunning() {
+          if (state.screen !== 'RUNNING') return;
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+
+          state.stoppedAtMs = performance.now();
+          state.elapsedSec = (state.stoppedAtMs - state.startMs) / 1000;
+          state.screen = 'RESULT';
+
+          const stoppedRounded = Number(state.elapsedSec.toFixed(2));
+          const targetRounded = Number(state.targetSec.toFixed(2));
+          const diff = Number((stoppedRounded - targetRounded).toFixed(2));
+          const absDiff = Math.abs(diff);
+          const isWin = absDiff === 0;
+          state.lastWin = isWin;
+
+          state.attempts += 1;
+          if (isWin) {
+            state.wins += 1;
+            state.streak += 1;
+            if (state.streak > state.bestStreak) {
+              state.bestStreak = state.streak;
+            }
+          } else {
+            state.streak = 0;
+          }
+
+          if (state.closestDiff === null || absDiff < state.closestDiff) {
+            state.closestDiff = absDiff;
+          }
+
+          state.history.unshift({
+            target: targetRounded,
+            stopped: stoppedRounded,
+            diff,
+            win: isWin,
+          });
+          state.history = state.history.slice(0, 5);
+
+          saveStats();
+          renderStats();
+          playResultSound(isWin);
+
+          els.timerDigits.textContent = stoppedRounded.toFixed(2);
+          els.timerDigits.className = `timer-digits ${isWin ? 'is-win' : 'is-loss'}`;
+
+          els.verdictHint.classList.add('hidden');
+          els.verdictBanner.className = `verdict-banner ${isWin ? 'is-win' : 'is-loss'}`;
+          els.verdictStatus.textContent = isWin
+            ? 'PERFECT TIME!'
+            : `WRONG — ${absDiff.toFixed(2)} s ${diff > 0 ? 'too late' : 'too early'}`;
+          const sign = diff > 0 ? '+' : '';
+          els.verdictDelta.textContent = `${sign}${diff.toFixed(2)} s`;
+
+          els.mainActionBtn.textContent = isWin ? 'Next Time' : 'Try Again';
+          els.mainActionBtn.className = 'btn-primary is-next';
+          els.skipTargetBtn.classList.remove('hidden');
+          els.skipTargetBtn.disabled = false;
+        }
+
+        function handleMainAction() {
+          if (state.screen === 'READY') {
+            startRunning();
+          } else if (state.screen === 'RUNNING') {
+            stopRunning();
+          } else if (state.screen === 'RESULT') {
+            if (state.lastWin) {
+              pickNextTarget();
+            }
+            prepareReadyRound();
+          }
+        }
+
+        els.mainActionBtn.addEventListener('click', handleMainAction);
+
+        els.skipTargetBtn.addEventListener('click', () => {
+          if (state.screen === 'RUNNING') return;
+          pickNextTarget();
+          prepareReadyRound();
+        });
+
+        els.soundToggleBtn.addEventListener('click', () => {
+          state.soundOn = !state.soundOn;
+          saveStats();
+          renderStats();
+        });
+
+        els.resetStatsBtn.addEventListener('click', () => {
+          state.streak = 0;
+          state.bestStreak = 0;
+          state.wins = 0;
+          state.attempts = 0;
+          state.closestDiff = null;
+          state.history = [];
+          saveStats();
+          renderStats();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            if (e.repeat) return;
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            if (e.code === 'Enter' && activeTag === 'BUTTON') return;
+            e.preventDefault();
+            if (state.screen === 'RESULT' && performance.now() - state.stoppedAtMs < 300) {
+              return;
+            }
+            handleMainAction();
+          }
+        });
+
+        loadStats();
+        pickNextTarget();
+        renderStats();
+        prepareReadyRound();
+      })();
+    </script>
+  </body>
+</html>
