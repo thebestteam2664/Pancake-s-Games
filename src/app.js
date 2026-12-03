@@ -24,17 +24,25 @@ import {
 const STORAGE_FAVORITES_KEY = 'pancakes_games_favorites_v1';
 const STORAGE_SAVES_KEY = 'pancakes_games_saves_v1';
 const STORAGE_ONBOARDED_KEY = 'pancakes_games_onboarded_v1';
+const STORAGE_WALKTHROUGH_DONE_KEY = 'pancakes_games_walkthrough_done_v1';
 const FEATURED_GAME_IDS = ['1v1-lol', 'football-bros', 'ragdoll-hit', 'fnaf-1', 'slope'];
 const FEATURED_AUTO_MS = 5000;
 const CLOUD_AUTOSYNC_INTERVAL_MS = 25000;
+const CATALOG_BATCH_SIZE = 48;
 
 const state = {
   games: [],
+  gameById: new Map(),
+  filteredGames: [],
+  renderedCatalogCount: 0,
   featuredGames: [],
   featuredIndex: 0,
   featuredTimer: null,
   featuredWrapTimeout: null,
   featuredPaused: false,
+  heroInView: true,
+  searchDebounceTimer: null,
+  catalogObserver: null,
   wallpaper: {
     paused: false,
   },
@@ -80,6 +88,19 @@ const state = {
   },
   loading: true,
   error: null,
+  walkthrough: {
+    active: false,
+    stepIndex: 0,
+    startPending: false,
+    pendingAfterSignup: false,
+    openedDemoGame: false,
+    interacted: false,
+    actionCleanup: null,
+    rafId: null,
+    settleUntil: 0,
+    toastTimer: null,
+    advanceTimer: null,
+  },
 };
 
 const els = {
@@ -130,6 +151,10 @@ const els = {
   resultsCount: document.getElementById('results-count'),
   catalogStatus: document.getElementById('catalog-status'),
   gamesGrid: document.getElementById('games-grid'),
+  catalogLoadMoreWrap: document.getElementById('catalog-load-more-wrap'),
+  catalogLoadMoreBtn: document.getElementById('catalog-load-more-btn'),
+  catalogShowingCount: document.getElementById('catalog-showing-count'),
+  catalogScrollSentinel: document.getElementById('catalog-scroll-sentinel'),
   footerTopBtn: document.getElementById('footer-top-btn'),
   deleteConfirmModal: document.getElementById('delete-confirm-modal'),
   deleteConfirmTitle: document.getElementById('delete-confirm-title'),
@@ -194,6 +219,27 @@ const els = {
   welcomeSignupBtn: document.getElementById('welcome-signup-btn'),
   welcomeSigninBtn: document.getElementById('welcome-signin-btn'),
   welcomeGuestBtn: document.getElementById('welcome-guest-btn'),
+  footerTourBtn: document.getElementById('footer-tour-btn'),
+  walkthroughOverlay: document.getElementById('walkthrough-overlay'),
+  wtScrimTop: document.getElementById('wt-scrim-top'),
+  wtScrimLeft: document.getElementById('wt-scrim-left'),
+  wtScrimRight: document.getElementById('wt-scrim-right'),
+  wtScrimBottom: document.getElementById('wt-scrim-bottom'),
+  wtRing: document.getElementById('wt-ring'),
+  wtArrow: document.getElementById('wt-arrow'),
+  wtPopover: document.getElementById('wt-popover'),
+  wtProgressFill: document.getElementById('wt-progress-fill'),
+  wtStepLabel: document.getElementById('wt-step-label'),
+  wtSkipBtn: document.getElementById('wt-skip-btn'),
+  wtTitle: document.getElementById('wt-title'),
+  wtBody: document.getElementById('wt-body'),
+  wtActionCue: document.getElementById('wt-action-cue'),
+  wtActionCueText: document.getElementById('wt-action-cue-text'),
+  wtBackBtn: document.getElementById('wt-back-btn'),
+  wtNextBtn: document.getElementById('wt-next-btn'),
+  walkthroughToast: document.getElementById('walkthrough-toast'),
+  walkthroughToastBody: document.getElementById('walkthrough-toast-body'),
+  walkthroughToastClose: document.getElementById('walkthrough-toast-close'),
 };
 
 function loadLocalStorageState() {
@@ -458,10 +504,15 @@ function closePlayerAndReturnHome() {
   renderCatalog();
 }
 
+function getGameById(gameId) {
+  if (!gameId) return null;
+  return state.gameById.get(gameId) || state.games.find((g) => g.id === gameId) || null;
+}
+
 function buildThumbnailContainer(game) {
   const wrapper = document.createElement('div');
   wrapper.className =
-    'relative aspect-[5/4] w-full overflow-hidden bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-center';
+    'relative aspect-[5/4] w-full overflow-hidden bg-slate-950/95 border-b border-slate-800/80 flex items-center justify-center';
 
   if (game.thumbnail) {
     const img = document.createElement('img');
@@ -469,6 +520,7 @@ function buildThumbnailContainer(game) {
     img.alt = `${game.title} official logo`;
     img.referrerPolicy = 'no-referrer';
     img.loading = 'lazy';
+    img.decoding = 'async';
     img.className = 'game-card-thumb h-full w-full object-contain p-1.5';
     img.addEventListener('error', () => {
       img.remove();
@@ -508,8 +560,7 @@ function getFilteredGames() {
     }
 
     if (!query) return true;
-    const haystack = `${game.title} ${game.category} ${game.description || ''} ${game.controls || ''}`.toLowerCase();
-    return haystack.includes(query);
+    return game._searchText.includes(query);
   });
 }
 
@@ -668,11 +719,13 @@ function setFeaturedSlide(targetIndex, animateChange = true, wrapForward = false
 
 function startFeaturedAutoScroll() {
   stopFeaturedAutoScroll();
-  if (state.activeGameId || state.featuredPaused || state.featuredGames.length <= 1) return;
+  if (state.activeGameId || state.featuredPaused || !state.heroInView || document.hidden || state.featuredGames.length <= 1) {
+    return;
+  }
 
   restartFeaturedProgressBar();
   state.featuredTimer = setInterval(() => {
-    if (!state.activeGameId && !state.featuredPaused && state.featuredGames.length > 1) {
+    if (!state.activeGameId && !state.featuredPaused && state.heroInView && !document.hidden && state.featuredGames.length > 1) {
       setFeaturedSlide(state.featuredIndex + 1, true, true);
     }
   }, FEATURED_AUTO_MS);
@@ -1111,7 +1164,7 @@ function renderSavedGames() {
 
   const entries = Object.entries(state.saves)
     .map(([id, info]) => {
-      const game = state.games.find((g) => g.id === id);
+      const game = getGameById(id);
       return game ? { game, info } : null;
     })
     .filter(Boolean)
@@ -1125,12 +1178,13 @@ function renderSavedGames() {
 
   els.savedSection.classList.remove('hidden');
   els.savedGrid.replaceChildren();
+  const fragment = document.createDocumentFragment();
 
   entries.forEach(({ game, info }, idx) => {
     const card = document.createElement('div');
-    card.style.setProperty('--stagger', String(Math.min(idx, 12)));
+    card.style.setProperty('--stagger', String(Math.min(idx, 8)));
     card.className =
-      'game-card game-card-enter flex flex-col justify-between gap-3 p-4 rounded-xl border border-slate-800/90 bg-slate-900/80 backdrop-blur-sm hover:border-amber-400/50 hover:shadow-[0_14px_30px_-10px_rgba(245,158,11,0.22)]';
+      'game-card game-card-enter flex flex-col justify-between gap-3 p-4 rounded-xl border border-slate-800/90 bg-slate-900/95 hover:border-amber-400/60';
 
     const left = document.createElement('div');
     left.className = 'flex items-center gap-3 min-w-0';
@@ -1140,6 +1194,8 @@ function renderSavedGames() {
       icon.src = resolveAssetUrl(game.thumbnail);
       icon.alt = game.title;
       icon.referrerPolicy = 'no-referrer';
+      icon.loading = 'lazy';
+      icon.decoding = 'async';
       icon.className = 'h-12 w-12 rounded-lg object-contain bg-slate-950/90 border border-slate-800 p-1 shrink-0';
       left.appendChild(icon);
     }
@@ -1192,8 +1248,10 @@ function renderSavedGames() {
 
     card.appendChild(left);
     card.appendChild(actions);
-    els.savedGrid.appendChild(card);
+    fragment.appendChild(card);
   });
+
+  els.savedGrid.appendChild(fragment);
 }
 
 function pickInGameSuggestedGames(activeGame) {
@@ -1255,11 +1313,12 @@ function renderInGameSuggestedGames() {
 
   els.inGameSuggestedSection.classList.remove('hidden');
 
+  const suggestedFrag = document.createDocumentFragment();
   suggestions.forEach((game, idx) => {
     const card = document.createElement('article');
     card.style.setProperty('--stagger', String(idx));
     card.className =
-      'game-card game-card-enter group flex flex-col rounded-xl border border-slate-800/90 hover:border-amber-400/60 bg-slate-900/85 backdrop-blur-sm overflow-hidden';
+      'game-card game-card-enter group flex flex-col rounded-xl border border-slate-800/90 hover:border-amber-400/60 bg-slate-900/95 overflow-hidden';
 
     const thumbBtn = document.createElement('button');
     thumbBtn.type = 'button';
@@ -1311,8 +1370,194 @@ function renderInGameSuggestedGames() {
 
     card.appendChild(thumbBtn);
     card.appendChild(body);
-    els.inGameSuggestedGrid.appendChild(card);
+    suggestedFrag.appendChild(card);
   });
+  els.inGameSuggestedGrid.appendChild(suggestedFrag);
+}
+
+function buildCatalogCardMetaText(game, savedInfo, isFav) {
+  const metaParts = [game.category];
+  if (savedInfo) metaParts.push(`Saved ${formatRelativeTime(savedInfo.savedAt)}`);
+  if (isFav) metaParts.push('Favorite');
+  return metaParts.join(' · ');
+}
+
+function createCatalogCardElement(game, idxInBatch) {
+  const isPlaying = state.activeGameId === game.id;
+  const isFav = state.favorites.has(game.id);
+  const savedInfo = state.saves[game.id];
+
+  const card = document.createElement('article');
+  card.dataset.gameId = game.id;
+  const useEnterAnim = idxInBatch < 16;
+  if (useEnterAnim) {
+    card.style.setProperty('--stagger', String(Math.min(idxInBatch, 8)));
+  }
+  card.className = `game-card${useEnterAnim ? ' game-card-enter' : ''} group flex flex-col rounded-2xl border ${
+    isPlaying
+      ? 'border-amber-400'
+      : 'border-slate-800/90 hover:border-amber-400/65'
+  } bg-slate-900/95 overflow-hidden`;
+
+  const thumbBtn = document.createElement('button');
+  thumbBtn.type = 'button';
+  thumbBtn.className =
+    'relative block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+  thumbBtn.setAttribute('aria-label', `Play ${game.title}`);
+  thumbBtn.appendChild(buildThumbnailContainer(game));
+  thumbBtn.addEventListener('click', () => launchGame(game.id));
+
+  const body = document.createElement('div');
+  body.className = 'flex flex-1 flex-col justify-between p-5';
+
+  const top = document.createElement('div');
+
+  const meta = document.createElement('p');
+  meta.className = 'card-meta-line text-xs text-slate-400 truncate';
+  meta.textContent = buildCatalogCardMetaText(game, savedInfo, isFav);
+
+  const title = document.createElement('h3');
+  title.className =
+    'mt-1.5 font-display text-lg font-bold text-slate-50 leading-snug group-hover:text-amber-200 transition-colors';
+  title.textContent = game.title;
+
+  const desc = document.createElement('p');
+  desc.className = 'mt-2 text-xs leading-relaxed text-slate-400 line-clamp-2';
+  desc.textContent = game.description || '';
+
+  top.appendChild(meta);
+  top.appendChild(title);
+  top.appendChild(desc);
+
+  const footer = document.createElement('div');
+  footer.className = 'mt-5 pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-2';
+
+  const playBtn = document.createElement('button');
+  playBtn.type = 'button';
+  playBtn.className = `card-play-btn btn-tactile px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
+    isPlaying
+      ? 'bg-emerald-500 text-slate-950'
+      : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+  }`;
+  playBtn.textContent = isPlaying ? 'Playing' : savedInfo ? 'Resume' : 'Play';
+  playBtn.addEventListener('click', () => launchGame(game.id));
+
+  const fsBtn = document.createElement('button');
+  fsBtn.type = 'button';
+  fsBtn.className =
+    'btn-tactile px-3 py-2 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer';
+  fsBtn.textContent = 'Fullscreen';
+  fsBtn.setAttribute('aria-label', `Play ${game.title} in fullscreen`);
+  fsBtn.addEventListener('click', () => launchGame(game.id, { fullscreen: true }));
+
+  const favBtn = document.createElement('button');
+  favBtn.type = 'button';
+  favBtn.className = `card-fav-btn btn-tactile ml-auto px-3 py-2 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 cursor-pointer ${
+    isFav
+      ? 'border-amber-400/60 text-amber-300 bg-amber-400/10'
+      : 'border-slate-700 text-slate-300 hover:border-slate-500'
+  }`;
+  favBtn.textContent = isFav ? 'Favorited' : 'Favorite';
+  favBtn.addEventListener('click', () => toggleFavorite(game.id));
+
+  footer.appendChild(playBtn);
+  footer.appendChild(fsBtn);
+  footer.appendChild(favBtn);
+
+  if (savedInfo) {
+    const deleteSaveBtn = document.createElement('button');
+    deleteSaveBtn.type = 'button';
+    deleteSaveBtn.className =
+      'btn-tactile px-2.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:border-red-400 hover:bg-red-500/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer';
+    deleteSaveBtn.textContent = 'Delete Save';
+    deleteSaveBtn.setAttribute('aria-label', `Delete saved progress for ${game.title}`);
+    deleteSaveBtn.addEventListener('click', () => confirmDeleteSingleSave(game.id));
+    footer.appendChild(deleteSaveBtn);
+  }
+
+  body.appendChild(top);
+  body.appendChild(footer);
+
+  card.appendChild(thumbBtn);
+  card.appendChild(body);
+  return card;
+}
+
+function updateCatalogLoadMoreUI() {
+  if (!els.catalogLoadMoreWrap) return;
+  const total = state.filteredGames.length;
+  const shown = state.renderedCatalogCount;
+  const remaining = Math.max(0, total - shown);
+
+  if (state.activeGameId || state.loading || state.error || remaining === 0) {
+    els.catalogLoadMoreWrap.classList.add('hidden');
+    return;
+  }
+
+  els.catalogLoadMoreWrap.classList.remove('hidden');
+  if (els.catalogLoadMoreBtn) {
+    const nextBatch = Math.min(CATALOG_BATCH_SIZE, remaining);
+    els.catalogLoadMoreBtn.textContent = `Load ${nextBatch} More Games (${remaining} left)`;
+  }
+  if (els.catalogShowingCount) {
+    els.catalogShowingCount.textContent = `Showing ${shown} of ${total}`;
+  }
+}
+
+function appendNextCatalogBatch() {
+  if (state.activeGameId || state.loading || state.error) return;
+  const total = state.filteredGames.length;
+  if (state.renderedCatalogCount >= total) {
+    updateCatalogLoadMoreUI();
+    return;
+  }
+
+  const start = state.renderedCatalogCount;
+  const end = Math.min(total, start + CATALOG_BATCH_SIZE);
+  const fragment = document.createDocumentFragment();
+
+  for (let i = start; i < end; i += 1) {
+    fragment.appendChild(createCatalogCardElement(state.filteredGames[i], i - start));
+  }
+
+  els.gamesGrid.appendChild(fragment);
+  state.renderedCatalogCount = end;
+  updateCatalogLoadMoreUI();
+}
+
+function initCatalogScrollObserver() {
+  if (state.catalogObserver || !els.catalogScrollSentinel || typeof IntersectionObserver !== 'function') {
+    return;
+  }
+  state.catalogObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        appendNextCatalogBatch();
+      }
+    },
+    { rootMargin: '450px 0px' }
+  );
+  state.catalogObserver.observe(els.catalogScrollSentinel);
+}
+
+function initHeroVisibilityObserver() {
+  if (!els.heroSection || typeof IntersectionObserver !== 'function') return;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.some((entry) => entry.isIntersecting);
+      state.heroInView = visible;
+      if (state.activeGameId) return;
+      if (visible && !document.hidden) {
+        setWallpaperPaused(false);
+        startFeaturedAutoScroll();
+      } else {
+        setWallpaperPaused(true);
+        stopFeaturedAutoScroll();
+      }
+    },
+    { threshold: 0 }
+  );
+  observer.observe(els.heroSection);
 }
 
 function renderCatalog() {
@@ -1335,7 +1580,10 @@ function renderCatalog() {
   }
 
   if (state.loading) {
+    state.filteredGames = [];
+    state.renderedCatalogCount = 0;
     els.gamesGrid.replaceChildren();
+    updateCatalogLoadMoreUI();
     els.catalogStatus.classList.remove('hidden');
     els.catalogStatus.textContent = 'Loading games...';
     els.resultsCount.textContent = '';
@@ -1343,7 +1591,10 @@ function renderCatalog() {
   }
 
   if (state.error) {
+    state.filteredGames = [];
+    state.renderedCatalogCount = 0;
     els.gamesGrid.replaceChildren();
+    updateCatalogLoadMoreUI();
     els.catalogStatus.classList.remove('hidden');
     els.catalogStatus.replaceChildren();
 
@@ -1365,10 +1616,13 @@ function renderCatalog() {
   }
 
   const filtered = getFilteredGames();
+  state.filteredGames = filtered;
+  state.renderedCatalogCount = 0;
   els.resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'game' : 'games'}`;
 
   if (filtered.length === 0) {
     els.gamesGrid.replaceChildren();
+    updateCatalogLoadMoreUI();
     els.catalogStatus.classList.remove('hidden');
     els.catalogStatus.replaceChildren();
 
@@ -1401,106 +1655,7 @@ function renderCatalog() {
 
   els.catalogStatus.classList.add('hidden');
   els.gamesGrid.replaceChildren();
-
-  filtered.forEach((game, idx) => {
-    const isPlaying = state.activeGameId === game.id;
-    const isFav = state.favorites.has(game.id);
-    const savedInfo = state.saves[game.id];
-
-    const card = document.createElement('article');
-    card.style.setProperty('--stagger', String(Math.min(idx, 16)));
-    card.className = `game-card game-card-enter group flex flex-col rounded-2xl border ${
-      isPlaying
-        ? 'border-amber-400 shadow-[0_18px_35px_-14px_rgba(251,191,36,0.35)]'
-        : 'border-slate-800/90 hover:border-amber-400/60 hover:shadow-[0_20px_38px_-14px_rgba(245,158,11,0.26)]'
-    } bg-slate-900/80 backdrop-blur-sm overflow-hidden`;
-
-    const thumbBtn = document.createElement('button');
-    thumbBtn.type = 'button';
-    thumbBtn.className =
-      'relative block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
-    thumbBtn.setAttribute('aria-label', `Play ${game.title}`);
-    thumbBtn.appendChild(buildThumbnailContainer(game));
-    thumbBtn.addEventListener('click', () => launchGame(game.id));
-
-    const body = document.createElement('div');
-    body.className = 'flex flex-1 flex-col justify-between p-5';
-
-    const top = document.createElement('div');
-
-    const metaParts = [game.category];
-    if (savedInfo) metaParts.push(`Saved ${formatRelativeTime(savedInfo.savedAt)}`);
-    if (isFav) metaParts.push('Favorite');
-
-    const meta = document.createElement('p');
-    meta.className = 'text-xs text-slate-400 truncate';
-    meta.textContent = metaParts.join(' · ');
-
-    const title = document.createElement('h3');
-    title.className = 'mt-1.5 font-display text-lg font-bold text-slate-50 leading-snug group-hover:text-amber-200 transition-colors';
-    title.textContent = game.title;
-
-    const desc = document.createElement('p');
-    desc.className = 'mt-2 text-xs leading-relaxed text-slate-400 line-clamp-2';
-    desc.textContent = game.description || '';
-
-    top.appendChild(meta);
-    top.appendChild(title);
-    top.appendChild(desc);
-
-    const footer = document.createElement('div');
-    footer.className = 'mt-5 pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-2';
-
-    const playBtn = document.createElement('button');
-    playBtn.type = 'button';
-    playBtn.className = `btn-tactile px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
-      isPlaying
-        ? 'bg-emerald-500 text-slate-950'
-        : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-    }`;
-    playBtn.textContent = isPlaying ? 'Playing' : savedInfo ? 'Resume' : 'Play';
-    playBtn.addEventListener('click', () => launchGame(game.id));
-
-    const fsBtn = document.createElement('button');
-    fsBtn.type = 'button';
-    fsBtn.className =
-      'btn-tactile px-3 py-2 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer';
-    fsBtn.textContent = 'Fullscreen';
-    fsBtn.setAttribute('aria-label', `Play ${game.title} in fullscreen`);
-    fsBtn.addEventListener('click', () => launchGame(game.id, { fullscreen: true }));
-
-    const favBtn = document.createElement('button');
-    favBtn.type = 'button';
-    favBtn.className = `btn-tactile ml-auto px-3 py-2 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 cursor-pointer ${
-      isFav
-        ? 'border-amber-400/60 text-amber-300 bg-amber-400/10'
-        : 'border-slate-700 text-slate-300 hover:border-slate-500'
-    }`;
-    favBtn.textContent = isFav ? 'Favorited' : 'Favorite';
-    favBtn.addEventListener('click', () => toggleFavorite(game.id));
-
-    footer.appendChild(playBtn);
-    footer.appendChild(fsBtn);
-    footer.appendChild(favBtn);
-
-    if (savedInfo) {
-      const deleteSaveBtn = document.createElement('button');
-      deleteSaveBtn.type = 'button';
-      deleteSaveBtn.className =
-        'btn-tactile px-2.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:border-red-400 hover:bg-red-500/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer';
-      deleteSaveBtn.textContent = 'Delete Save';
-      deleteSaveBtn.setAttribute('aria-label', `Delete saved progress for ${game.title}`);
-      deleteSaveBtn.addEventListener('click', () => confirmDeleteSingleSave(game.id));
-      footer.appendChild(deleteSaveBtn);
-    }
-
-    body.appendChild(top);
-    body.appendChild(footer);
-
-    card.appendChild(thumbBtn);
-    card.appendChild(body);
-    els.gamesGrid.appendChild(card);
-  });
+  appendNextCatalogBatch();
 }
 
 function updatePlayerFavoriteButton() {
@@ -1634,7 +1789,32 @@ function toggleFavorite(gameId) {
     });
   }
   updatePlayerFavoriteButton();
-  renderCatalog();
+
+  if (state.activeCategory === 'Favorites' || state.activeGameId) {
+    renderCatalog();
+    return;
+  }
+
+  updateStats();
+  const game = getGameById(gameId);
+  const isFav = state.favorites.has(gameId);
+  const cards = els.gamesGrid ? els.gamesGrid.querySelectorAll('article[data-game-id]') : [];
+  cards.forEach((card) => {
+    if (card.dataset.gameId !== gameId) return;
+    const favBtn = card.querySelector('.card-fav-btn');
+    if (favBtn) {
+      favBtn.textContent = isFav ? 'Favorited' : 'Favorite';
+      favBtn.className = `card-fav-btn btn-tactile ml-auto px-3 py-2 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 cursor-pointer ${
+        isFav
+          ? 'border-amber-400/60 text-amber-300 bg-amber-400/10'
+          : 'border-slate-700 text-slate-300 hover:border-slate-500'
+      }`;
+    }
+    const metaEl = card.querySelector('.card-meta-line');
+    if (metaEl && game) {
+      metaEl.textContent = buildCatalogCardMetaText(game, state.saves[gameId], isFav);
+    }
+  });
 }
 
 function launchRandomGame() {
@@ -1651,7 +1831,7 @@ async function fetchGamesCatalog() {
   renderCatalog();
 
   try {
-    const response = await fetch('./games.json', { cache: 'no-store' });
+    const response = await fetch('./games.json', { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`Failed to load game catalog (HTTP ${response.status})`);
     }
@@ -1661,11 +1841,26 @@ async function fetchGamesCatalog() {
       throw new Error('Invalid game catalog format.');
     }
 
-    state.games = list.filter((item) => item && typeof item.id === 'string' && typeof item.iframe === 'string');
+    const validGames = [];
+    const byId = new Map();
+    for (let i = 0; i < list.length; i += 1) {
+      const item = list[i];
+      if (!item || typeof item.id !== 'string' || typeof item.iframe !== 'string') continue;
+      item._searchText = `${item.title || ''} ${item.category || ''} ${item.description || ''} ${item.controls || ''}`.toLowerCase();
+      validGames.push(item);
+      byId.set(item.id, item);
+    }
+
+    state.games = validGames;
+    state.gameById = byId;
     state.loading = false;
     state.error = null;
     renderFeaturedCarousel();
     renderCatalog();
+    if (state.walkthrough.startPending && state.games.length > 0) {
+      state.walkthrough.startPending = false;
+      startWalkthrough();
+    }
   } catch (err) {
     state.loading = false;
     state.error = err instanceof Error ? err.message : 'Unable to load games right now.';
@@ -1699,9 +1894,17 @@ function wireEvents() {
   });
 
   els.searchInput.addEventListener('input', (e) => {
-    state.searchQuery = e.target.value;
-    renderCatalog();
+    const nextQuery = e.target.value;
+    clearTimeout(state.searchDebounceTimer);
+    state.searchDebounceTimer = setTimeout(() => {
+      state.searchQuery = nextQuery;
+      renderCatalog();
+    }, 120);
   });
+
+  if (els.catalogLoadMoreBtn) {
+    els.catalogLoadMoreBtn.addEventListener('click', appendNextCatalogBatch);
+  }
 
   els.randomGameBtn.addEventListener('click', launchRandomGame);
 
@@ -1829,7 +2032,9 @@ function wireEvents() {
   }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (els.deleteConfirmModal && !els.deleteConfirmModal.classList.contains('hidden')) {
+      if (state.walkthrough.active) {
+        stopWalkthrough({ skipped: true });
+      } else if (els.deleteConfirmModal && !els.deleteConfirmModal.classList.contains('hidden')) {
         closeDeleteConfirmModal();
       } else if (els.suggestGameModal && !els.suggestGameModal.classList.contains('hidden') && !state.suggest.busy) {
         closeSuggestModal();
@@ -1838,6 +2043,9 @@ function wireEvents() {
       } else if (els.welcomeAccountModal && !els.welcomeAccountModal.classList.contains('hidden')) {
         markOnboarded();
         closeWelcomeModal();
+        if (!state.account.user && !hasCompletedWalkthrough()) {
+          startWalkthrough();
+        }
       } else if (els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
         closeAdminPanel();
       }
@@ -1936,29 +2144,58 @@ function wireEvents() {
 
   if (els.welcomeSignupBtn) {
     els.welcomeSignupBtn.addEventListener('click', () => {
+      state.walkthrough.pendingAfterSignup = true;
       closeWelcomeModal();
       openAccountModal('signup');
     });
   }
   if (els.welcomeSigninBtn) {
     els.welcomeSigninBtn.addEventListener('click', () => {
+      state.walkthrough.pendingAfterSignup = false;
+      markOnboarded();
+      markWalkthroughDone();
       closeWelcomeModal();
       openAccountModal('signin');
     });
   }
   if (els.welcomeGuestBtn) {
     els.welcomeGuestBtn.addEventListener('click', () => {
+      state.walkthrough.pendingAfterSignup = false;
       markOnboarded();
       closeWelcomeModal();
+      if (!hasCompletedWalkthrough()) {
+        startWalkthrough();
+      }
     });
   }
   if (els.welcomeAccountModal) {
     els.welcomeAccountModal.addEventListener('click', (e) => {
       if (e.target === els.welcomeAccountModal) {
+        state.walkthrough.pendingAfterSignup = false;
         markOnboarded();
         closeWelcomeModal();
+        if (!state.account.user && !hasCompletedWalkthrough()) {
+          startWalkthrough();
+        }
       }
     });
+  }
+  if (els.footerTourBtn) {
+    els.footerTourBtn.addEventListener('click', () => {
+      startWalkthrough({ force: true });
+    });
+  }
+  if (els.wtSkipBtn) {
+    els.wtSkipBtn.addEventListener('click', () => stopWalkthrough({ skipped: true }));
+  }
+  if (els.wtBackBtn) {
+    els.wtBackBtn.addEventListener('click', prevWalkthroughStep);
+  }
+  if (els.wtNextBtn) {
+    els.wtNextBtn.addEventListener('click', nextWalkthroughStep);
+  }
+  if (els.walkthroughToastClose) {
+    els.walkthroughToastClose.addEventListener('click', hideWalkthroughToast);
   }
 
   if (els.openAdminPanelBtn) {
@@ -2027,7 +2264,7 @@ function initWallpaperLooper() {
   video.playsInline = true;
 
   const ensurePlaying = () => {
-    if (state.wallpaper.paused) return;
+    if (state.wallpaper.paused || state.activeGameId || !state.heroInView || document.hidden) return;
     video.muted = true;
     video.loop = true;
     if (video.paused) {
@@ -2044,7 +2281,13 @@ function initWallpaperLooper() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) ensurePlaying();
+    if (document.hidden) {
+      setWallpaperPaused(true);
+      stopFeaturedAutoScroll();
+    } else if (!state.activeGameId && state.heroInView) {
+      setWallpaperPaused(false);
+      startFeaturedAutoScroll();
+    }
   });
 
   window.addEventListener('pointerdown', ensurePlaying, { once: true });
@@ -2147,7 +2390,7 @@ function openAccountModal(mode = 'signup') {
   }
 }
 
-function closeAccountModal({ keepPendingSuggest = false } = {}) {
+function closeAccountModal({ keepPendingSuggest = false, keepPendingWalkthrough = false } = {}) {
   if (!els.accountModal) return;
   els.accountModal.classList.add('hidden');
   setAccountError('');
@@ -2156,6 +2399,9 @@ function closeAccountModal({ keepPendingSuggest = false } = {}) {
   }
   if (!keepPendingSuggest) {
     state.suggest.pendingOpen = null;
+  }
+  if (!keepPendingWalkthrough) {
+    state.walkthrough.pendingAfterSignup = false;
   }
 }
 
@@ -2226,6 +2472,9 @@ async function handleAccountFormSubmit(event) {
       state.account.user = result.user;
       state.account.username = getDisplayUsername(result.user, result.profile);
       state.account.isOwner = isOwnerAccount(result.profile, result.user);
+      const shouldStartTour =
+        (state.walkthrough.pendingAfterSignup || !hasCompletedWalkthrough()) && !state.suggest.pendingOpen;
+      state.walkthrough.pendingAfterSignup = false;
       markOnboarded();
       closeWelcomeModal();
       updateAccountHeaderUI();
@@ -2235,9 +2484,13 @@ async function handleAccountFormSubmit(event) {
       closeAccountModal({ keepPendingSuggest: true });
       if (pending) {
         openSuggestModal(pending.mode, pending.prefillTitle);
+      } else if (shouldStartTour) {
+        startWalkthrough();
       }
     } else {
       const result = await signInWithUsername(username, password);
+      state.walkthrough.pendingAfterSignup = false;
+      markWalkthroughDone();
       applyAccountDataToWebsite(result, result.user);
       markOnboarded();
       closeWelcomeModal();
@@ -2965,7 +3218,7 @@ function updateSuggestAuthUI() {
           'Sign in or create an account to send a feature suggestion to the site owner.';
       } else {
         els.suggestGameSubtitle.textContent =
-          'Sign in or create an account to suggest a game or website to the site owner.';
+          'Sign in or create an account to suggest a game or feature, or report a bug.';
       }
     } else if (state.suggest.mode === 'bug') {
       els.suggestGameSubtitle.textContent =
@@ -2975,7 +3228,7 @@ function updateSuggestAuthUI() {
         'Tell the site owner about a new feature or improvement you want added.';
     } else {
       els.suggestGameSubtitle.textContent =
-        'Tell the site owner what game or website you want added next.';
+        'Suggest a game or website to add, or switch tabs to report a bug.';
     }
   }
 }
@@ -3123,6 +3376,590 @@ async function handleSuggestFormSubmit(event) {
   }
 }
 
+function hasCompletedWalkthrough() {
+  try {
+    return localStorage.getItem(STORAGE_WALKTHROUGH_DONE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markWalkthroughDone() {
+  try {
+    localStorage.setItem(STORAGE_WALKTHROUGH_DONE_KEY, '1');
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+function hideWalkthroughToast() {
+  clearTimeout(state.walkthrough.toastTimer);
+  if (els.walkthroughToast) {
+    els.walkthroughToast.classList.add('hidden');
+    els.walkthroughToast.classList.remove('wt-toast-enter');
+  }
+}
+
+function showWalkthroughToast() {
+  if (!els.walkthroughToast) return;
+  if (els.walkthroughToastBody) {
+    els.walkthroughToastBody.textContent = state.account.user
+      ? "You're all set! Pick any game and your progress will auto-save."
+      : "You're all set! Pick any game, or click Sign up in the top right anytime to sync your saves.";
+  }
+  els.walkthroughToast.classList.remove('hidden', 'wt-toast-enter');
+  void els.walkthroughToast.offsetWidth;
+  els.walkthroughToast.classList.add('wt-toast-enter');
+  clearTimeout(state.walkthrough.toastTimer);
+  state.walkthrough.toastTimer = setTimeout(hideWalkthroughToast, 6500);
+}
+
+function isWalkthroughTargetVisible(el) {
+  if (!el) return false;
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0;
+}
+
+const WALKTHROUGH_STEPS = [
+  {
+    id: 'featured',
+    target: '#featured-carousel',
+    arrowTarget: '#featured-carousel',
+    title: 'Featured Hits Spotlight',
+    body: 'Top games rotate automatically right here. Hover anytime to pause, click the dots below to switch games, or jump right in.',
+    nextLabel: 'Start Tour',
+    pad: 8,
+  },
+  {
+    id: 'browser',
+    target: '#hero-browser-link',
+    arrowTarget: '#hero-browser-link',
+    title: 'Built-in Web Browser',
+    body: 'Need to open websites without leaving Pancake\'s Games? Click Open Web Browser here or in the top bar anytime.',
+    nextLabel: 'Next',
+    pad: 8,
+  },
+  {
+    id: 'suggest',
+    target: '#hero-suggest-game-btn',
+    arrowTarget: '#hero-suggest-game-btn',
+    title: 'Suggest Games or Report Bugs',
+    body: 'Want a new game or feature added, or spotted a broken game? Use Suggest or Report a Bug to message the site owner.',
+    nextLabel: 'Next',
+    pad: 8,
+  },
+  {
+    id: 'random',
+    target: '#random-game-btn',
+    arrowTarget: '#random-game-btn',
+    title: 'Random Game Picker',
+    body: 'Can\'t decide what to play? Click Random Game in the top bar anytime to launch a surprise pick.',
+    nextLabel: 'Next',
+    pad: 8,
+    optional: true,
+  },
+  {
+    id: 'categories',
+    target: '#category-tabs',
+    arrowTarget: '#category-tabs [data-category="Action"]',
+    title: 'Filter by Category',
+    body: 'Browse Action, Horror, Arcade, Racing, Sports, Idle, Saved Games, and Favorites. Click the Action tab now to filter!',
+    requireClick: true,
+    cueText: 'Click the Action tab (or any category tab) to continue',
+    pad: 8,
+    bindAction(onTriggered) {
+      const tabs = document.querySelectorAll('#category-tabs .cat-tab');
+      const handler = () => onTriggered(180);
+      tabs.forEach((tab) => tab.addEventListener('click', handler, { once: true }));
+      return () => tabs.forEach((tab) => tab.removeEventListener('click', handler));
+    },
+  },
+  {
+    id: 'search',
+    target: '#search-input',
+    arrowTarget: '#search-input',
+    title: 'Search 1,300+ Games',
+    body: 'Find any game instantly by name, genre, or controls. Click inside the search box now (try typing a game!), then click Next.',
+    requireClick: true,
+    unlockNextOnInteract: true,
+    nextLabel: 'Next',
+    cueText: 'Click inside the search box first to unlock Next',
+    pad: 8,
+    bindAction(onInteracted) {
+      const input = els.searchInput;
+      if (!input) return () => {};
+      const handler = () => {
+        onInteracted(0, true);
+      };
+      input.addEventListener('focus', handler);
+      input.addEventListener('click', handler);
+      return () => {
+        input.removeEventListener('focus', handler);
+        input.removeEventListener('click', handler);
+      };
+    },
+  },
+  {
+    id: 'favorite',
+    target: '#games-grid article:first-child .card-fav-btn',
+    arrowTarget: '#games-grid article:first-child .card-fav-btn',
+    title: 'Save Your Favorites',
+    body: 'Click Favorite on any game card to bookmark it into your Favorites tab. Click Favorite right here to try it!',
+    requireClick: true,
+    cueText: 'Click the highlighted Favorite button to continue',
+    pad: 10,
+    beforeEnter() {
+      if (state.activeGameId) {
+        closePlayerAndReturnHome();
+      }
+      if (state.activeCategory !== 'All' || state.searchQuery !== '') {
+        state.activeCategory = 'All';
+        state.searchQuery = '';
+        if (els.searchInput) els.searchInput.value = '';
+        renderCatalog();
+      }
+    },
+    bindAction(onTriggered) {
+      const btn = document.querySelector('#games-grid article:first-child .card-fav-btn');
+      if (!btn) return () => {};
+      const handler = () => onTriggered(220);
+      btn.addEventListener('click', handler, { once: true });
+      return () => btn.removeEventListener('click', handler);
+    },
+  },
+  {
+    id: 'launch',
+    target: '#games-grid article:first-child .card-play-btn',
+    arrowTarget: '#games-grid article:first-child .card-play-btn',
+    title: 'Launch Any Game',
+    body: 'Let\'s check out the game player! Click the highlighted Play button to open a game and tour the in-game tools.',
+    requireClick: true,
+    cueText: 'Click the highlighted Play button to continue',
+    pad: 10,
+    beforeEnter() {
+      if (state.activeGameId) {
+        closePlayerAndReturnHome();
+      }
+    },
+    bindAction(onTriggered) {
+      const btn = document.querySelector('#games-grid article:first-child .card-play-btn');
+      if (!btn) return () => {};
+      const handler = () => {
+        state.walkthrough.openedDemoGame = true;
+        onTriggered(420);
+      };
+      btn.addEventListener('click', handler, { once: true });
+      return () => btn.removeEventListener('click', handler);
+    },
+  },
+  {
+    id: 'player-controls',
+    target: '#player-controls-bar',
+    arrowTarget: '#player-fullscreen-btn',
+    title: 'Auto-Save, Fullscreen & Bug Reports',
+    body: 'Playtime auto-saves here, and you can paste checkpoint notes or export codes. Use Fullscreen to lock your mouse inside games, Delete Save to reset, or Report Bug if a game breaks.',
+    nextLabel: 'Next',
+    pad: 8,
+  },
+  {
+    id: 'in-game-suggested',
+    target: '#in-game-suggested-section',
+    arrowTarget: '#in-game-suggested-grid',
+    title: 'In-Game Suggested Games',
+    body: 'Five matching games stay right at the bottom while you play so you can jump straight into your next pick.',
+    nextLabel: 'Next',
+    pad: 8,
+  },
+  {
+    id: 'back-home',
+    target: '#player-back-btn',
+    arrowTarget: '#player-back-btn',
+    title: 'Return Home Anytime',
+    body: 'Click Back to Games to stop and mute the game cleanly and return to the full catalog!',
+    requireClick: true,
+    cueText: 'Click Back to Games to finish the tour',
+    pad: 8,
+    bindAction(onTriggered) {
+      const btn = els.playerBackBtn;
+      if (!btn) return () => {};
+      const handler = () => onTriggered(180);
+      btn.addEventListener('click', handler, { once: true });
+      return () => btn.removeEventListener('click', handler);
+    },
+  },
+];
+
+function clearWalkthroughActionBinding() {
+  clearTimeout(state.walkthrough.advanceTimer);
+  if (typeof state.walkthrough.actionCleanup === 'function') {
+    state.walkthrough.actionCleanup();
+    state.walkthrough.actionCleanup = null;
+  }
+}
+
+function stopWalkthroughPositionLoop() {
+  if (state.walkthrough.rafId) {
+    cancelAnimationFrame(state.walkthrough.rafId);
+    state.walkthrough.rafId = null;
+  }
+}
+
+function updateWalkthroughSpotlightPosition() {
+  if (!state.walkthrough.active || !els.walkthroughOverlay) return;
+  const step = WALKTHROUGH_STEPS[state.walkthrough.stepIndex];
+  if (!step) return;
+
+  const targetEl = document.querySelector(step.target);
+  if (!isWalkthroughTargetVisible(targetEl)) return;
+
+  const arrowElTarget = step.arrowTarget ? document.querySelector(step.arrowTarget) : targetEl;
+  const rect = targetEl.getBoundingClientRect();
+  const arrowRect = isWalkthroughTargetVisible(arrowElTarget) ? arrowElTarget.getBoundingClientRect() : rect;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pad = step.pad ?? 8;
+
+  const top = Math.max(0, Math.min(vh, rect.top - pad));
+  const left = Math.max(0, Math.min(vw, rect.left - pad));
+  const right = Math.max(left, Math.min(vw, rect.right + pad));
+  const bottom = Math.max(top, Math.min(vh, rect.bottom + pad));
+  const boxW = Math.max(0, right - left);
+  const boxH = Math.max(0, bottom - top);
+
+  if (els.wtScrimTop) {
+    els.wtScrimTop.style.top = '0px';
+    els.wtScrimTop.style.left = '0px';
+    els.wtScrimTop.style.right = '0px';
+    els.wtScrimTop.style.height = `${top}px`;
+  }
+  if (els.wtScrimBottom) {
+    els.wtScrimBottom.style.top = `${bottom}px`;
+    els.wtScrimBottom.style.left = '0px';
+    els.wtScrimBottom.style.right = '0px';
+    els.wtScrimBottom.style.bottom = '0px';
+  }
+  if (els.wtScrimLeft) {
+    els.wtScrimLeft.style.top = `${top}px`;
+    els.wtScrimLeft.style.left = '0px';
+    els.wtScrimLeft.style.width = `${left}px`;
+    els.wtScrimLeft.style.height = `${boxH}px`;
+  }
+  if (els.wtScrimRight) {
+    els.wtScrimRight.style.top = `${top}px`;
+    els.wtScrimRight.style.left = `${right}px`;
+    els.wtScrimRight.style.right = '0px';
+    els.wtScrimRight.style.height = `${boxH}px`;
+  }
+
+  if (els.wtRing) {
+    els.wtRing.style.top = `${top}px`;
+    els.wtRing.style.left = `${left}px`;
+    els.wtRing.style.width = `${boxW}px`;
+    els.wtRing.style.height = `${boxH}px`;
+  }
+
+  let popPlacement = 'below';
+  let popTop = bottom + 18;
+  let popLeft = left;
+
+  if (els.wtPopover) {
+    const popW = els.wtPopover.offsetWidth || Math.min(360, vw - 24);
+    const popH = els.wtPopover.offsetHeight || 220;
+    const spaceBelow = vh - bottom;
+    const spaceAbove = top;
+    const spaceRight = vw - right;
+    const spaceLeft = left;
+
+    if (spaceBelow >= popH + 26) {
+      popPlacement = 'below';
+      popTop = bottom + 18;
+      popLeft = left + boxW / 2 - popW / 2;
+    } else if (spaceAbove >= popH + 26) {
+      popPlacement = 'above';
+      popTop = top - popH - 18;
+      popLeft = left + boxW / 2 - popW / 2;
+    } else if (spaceRight >= popW + 26) {
+      popPlacement = 'right';
+      popLeft = right + 18;
+      popTop = top + boxH / 2 - popH / 2;
+    } else if (spaceLeft >= popW + 26) {
+      popPlacement = 'left';
+      popLeft = left - popW - 18;
+      popTop = top + boxH / 2 - popH / 2;
+    } else {
+      popPlacement = spaceBelow >= spaceAbove ? 'below' : 'above';
+      popTop = spaceBelow >= spaceAbove ? Math.min(vh - popH - 12, bottom + 12) : 12;
+      popLeft = vw / 2 - popW / 2;
+    }
+
+    popLeft = Math.max(12, Math.min(vw - popW - 12, popLeft));
+    popTop = Math.max(12, Math.min(vh - popH - 12, popTop));
+
+    els.wtPopover.style.top = `${popTop}px`;
+    els.wtPopover.style.left = `${popLeft}px`;
+  }
+
+  if (els.wtArrow) {
+    const arrowSize = 44;
+    const aCenterX = arrowRect.left + arrowRect.width / 2;
+    const aCenterY = arrowRect.top + arrowRect.height / 2;
+    let dir = 'down';
+    let arrowTop = arrowRect.top - arrowSize - 4;
+    let arrowLeft = aCenterX - arrowSize / 2;
+
+    if (popPlacement === 'above') {
+      if (arrowRect.top >= arrowSize + 10) {
+        dir = 'down';
+        arrowTop = arrowRect.top - arrowSize - 4;
+        arrowLeft = aCenterX - arrowSize / 2;
+      } else {
+        dir = 'up';
+        arrowTop = arrowRect.bottom + 4;
+        arrowLeft = aCenterX - arrowSize / 2;
+      }
+    } else if (popPlacement === 'below') {
+      if (vh - arrowRect.bottom >= arrowSize + 10) {
+        dir = 'up';
+        arrowTop = arrowRect.bottom + 4;
+        arrowLeft = aCenterX - arrowSize / 2;
+      } else {
+        dir = 'down';
+        arrowTop = arrowRect.top - arrowSize - 4;
+        arrowLeft = aCenterX - arrowSize / 2;
+      }
+    } else if (popPlacement === 'right') {
+      dir = 'left';
+      arrowLeft = arrowRect.right + 4;
+      arrowTop = aCenterY - arrowSize / 2;
+    } else if (popPlacement === 'left') {
+      dir = 'right';
+      arrowLeft = arrowRect.left - arrowSize - 4;
+      arrowTop = aCenterY - arrowSize / 2;
+    }
+
+    arrowLeft = Math.max(8, Math.min(vw - arrowSize - 8, arrowLeft));
+    arrowTop = Math.max(8, Math.min(vh - arrowSize - 8, arrowTop));
+
+    els.wtArrow.dataset.dir = dir;
+    els.wtArrow.style.top = `${arrowTop}px`;
+    els.wtArrow.style.left = `${arrowLeft}px`;
+    els.wtArrow.classList.remove('hidden');
+  }
+}
+
+function scheduleWalkthroughReposition(settleMs = 0) {
+  if (!state.walkthrough.active) return;
+  if (settleMs > 0) {
+    state.walkthrough.settleUntil = Math.max(state.walkthrough.settleUntil, performance.now() + settleMs);
+  }
+  if (state.walkthrough.rafId) return;
+
+  const tick = (now) => {
+    state.walkthrough.rafId = null;
+    if (!state.walkthrough.active) return;
+    updateWalkthroughSpotlightPosition();
+    if (now < state.walkthrough.settleUntil) {
+      state.walkthrough.rafId = requestAnimationFrame(tick);
+    }
+  };
+  state.walkthrough.rafId = requestAnimationFrame(tick);
+}
+
+function onWalkthroughViewportChange() {
+  scheduleWalkthroughReposition(0);
+}
+
+function renderWalkthroughStep() {
+  if (!state.walkthrough.active || !els.walkthroughOverlay) return;
+
+  clearWalkthroughActionBinding();
+  state.walkthrough.interacted = false;
+
+  const total = WALKTHROUGH_STEPS.length;
+  if (state.walkthrough.stepIndex >= total) {
+    stopWalkthrough({ skipped: false });
+    return;
+  }
+
+  const step = WALKTHROUGH_STEPS[state.walkthrough.stepIndex];
+  if (typeof step.beforeEnter === 'function') {
+    step.beforeEnter();
+  }
+
+  const targetEl = document.querySelector(step.target);
+  if (!isWalkthroughTargetVisible(targetEl)) {
+    if (step.optional && state.walkthrough.stepIndex + 1 < total) {
+      state.walkthrough.stepIndex += 1;
+      renderWalkthroughStep();
+      return;
+    }
+  }
+
+  if (targetEl) {
+    try {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    } catch {
+      targetEl.scrollIntoView();
+    }
+  }
+
+  if (els.wtStepLabel) {
+    els.wtStepLabel.textContent = `Step ${state.walkthrough.stepIndex + 1} / ${total}`;
+  }
+  if (els.wtProgressFill) {
+    const ratio = (state.walkthrough.stepIndex + 1) / total;
+    els.wtProgressFill.style.transform = `scaleX(${ratio})`;
+  }
+  if (els.wtTitle) {
+    els.wtTitle.textContent = step.title;
+  }
+  if (els.wtBody) {
+    els.wtBody.textContent = step.body;
+  }
+
+  if (els.wtBackBtn) {
+    els.wtBackBtn.classList.toggle('hidden', state.walkthrough.stepIndex === 0);
+  }
+
+  const isStrictClick = Boolean(step.requireClick && !step.unlockNextOnInteract);
+  const isUnlockAfterInteract = Boolean(step.requireClick && step.unlockNextOnInteract);
+
+  if (els.wtActionCue) {
+    els.wtActionCue.classList.toggle('hidden', !step.requireClick);
+    if (step.requireClick && els.wtActionCueText) {
+      els.wtActionCueText.textContent = step.cueText || 'Click the highlighted button to continue';
+    }
+  }
+
+  if (els.wtNextBtn) {
+    els.wtNextBtn.textContent = step.nextLabel || 'Next';
+    if (isStrictClick) {
+      els.wtNextBtn.classList.add('hidden');
+    } else if (isUnlockAfterInteract) {
+      els.wtNextBtn.classList.remove('hidden');
+      els.wtNextBtn.disabled = true;
+      els.wtNextBtn.classList.add('opacity-45', 'cursor-not-allowed');
+    } else {
+      els.wtNextBtn.classList.remove('hidden', 'opacity-45', 'cursor-not-allowed');
+      els.wtNextBtn.disabled = false;
+    }
+  }
+
+  if (els.wtPopover) {
+    els.wtPopover.classList.remove('wt-card-anim');
+    void els.wtPopover.offsetWidth;
+    els.wtPopover.classList.add('wt-card-anim');
+  }
+
+  if (typeof step.bindAction === 'function') {
+    state.walkthrough.actionCleanup = step.bindAction((delayMs = 200, unlockOnly = false) => {
+      if (!state.walkthrough.active) return;
+      if (unlockOnly) {
+        if (!state.walkthrough.interacted) {
+          state.walkthrough.interacted = true;
+          if (els.wtNextBtn) {
+            els.wtNextBtn.disabled = false;
+            els.wtNextBtn.classList.remove('opacity-45', 'cursor-not-allowed');
+          }
+          if (els.wtActionCueText) {
+            els.wtActionCueText.textContent = 'Great! Type a game name or click Next to continue';
+          }
+        }
+        return;
+      }
+      clearWalkthroughActionBinding();
+      state.walkthrough.advanceTimer = setTimeout(() => {
+        if (!state.walkthrough.active) return;
+        nextWalkthroughStep();
+      }, delayMs);
+    });
+  }
+
+  scheduleWalkthroughReposition(520);
+}
+
+function nextWalkthroughStep() {
+  if (!state.walkthrough.active) return;
+  if (state.walkthrough.stepIndex + 1 >= WALKTHROUGH_STEPS.length) {
+    stopWalkthrough({ skipped: false });
+    return;
+  }
+  state.walkthrough.stepIndex += 1;
+  renderWalkthroughStep();
+}
+
+function prevWalkthroughStep() {
+  if (!state.walkthrough.active || state.walkthrough.stepIndex <= 0) return;
+  let targetIdx = state.walkthrough.stepIndex - 1;
+  while (targetIdx > 0 && WALKTHROUGH_STEPS[targetIdx].optional) {
+    const el = document.querySelector(WALKTHROUGH_STEPS[targetIdx].target);
+    if (isWalkthroughTargetVisible(el)) break;
+    targetIdx -= 1;
+  }
+  state.walkthrough.stepIndex = targetIdx;
+  renderWalkthroughStep();
+}
+
+function startWalkthrough({ force = false } = {}) {
+  if (!els.walkthroughOverlay) return;
+  if (!force && hasCompletedWalkthrough()) return;
+
+  if (state.loading || state.games.length === 0) {
+    state.walkthrough.startPending = true;
+    return;
+  }
+
+  hideWalkthroughToast();
+  if (state.activeGameId) {
+    closePlayerAndReturnHome();
+  }
+  if (state.activeCategory !== 'All' || state.searchQuery !== '') {
+    state.activeCategory = 'All';
+    state.searchQuery = '';
+    if (els.searchInput) els.searchInput.value = '';
+    renderCatalog();
+  }
+
+  state.walkthrough.active = true;
+  state.walkthrough.stepIndex = 0;
+  state.walkthrough.openedDemoGame = false;
+  state.walkthrough.pendingAfterSignup = false;
+
+  els.walkthroughOverlay.classList.remove('hidden');
+  window.addEventListener('resize', onWalkthroughViewportChange);
+  window.addEventListener('scroll', onWalkthroughViewportChange, { passive: true });
+  renderWalkthroughStep();
+}
+
+function stopWalkthrough({ skipped = false } = {}) {
+  if (!state.walkthrough.active) return;
+  state.walkthrough.active = false;
+  state.walkthrough.startPending = false;
+  clearWalkthroughActionBinding();
+  stopWalkthroughPositionLoop();
+
+  window.removeEventListener('resize', onWalkthroughViewportChange);
+  window.removeEventListener('scroll', onWalkthroughViewportChange);
+
+  if (els.walkthroughOverlay) {
+    els.walkthroughOverlay.classList.add('hidden');
+  }
+  if (els.wtArrow) {
+    els.wtArrow.classList.add('hidden');
+  }
+
+  markWalkthroughDone();
+
+  if (skipped && state.walkthrough.openedDemoGame && state.activeGameId) {
+    closePlayerAndReturnHome();
+  }
+  state.walkthrough.openedDemoGame = false;
+
+  if (!skipped) {
+    showWalkthroughToast();
+  }
+}
+
 function hasOnboarded() {
   try {
     return localStorage.getItem(STORAGE_ONBOARDED_KEY) === '1';
@@ -3175,7 +4012,9 @@ function initAccountAuthSync() {
     }
 
     state.account.onboardPromptChecked = true;
+    state.walkthrough.pendingAfterSignup = false;
     markOnboarded();
+    markWalkthroughDone();
     closeWelcomeModal();
 
     state.account.user = user;
@@ -3197,6 +4036,8 @@ function initAccountAuthSync() {
 
 loadLocalStorageState();
 initWallpaperLooper();
+initCatalogScrollObserver();
+initHeroVisibilityObserver();
 wireEvents();
 initAccountAuthSync();
 fetchGamesCatalog();

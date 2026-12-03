@@ -35,13 +35,13 @@
         loop
         muted
         playsinline
-        preload="auto"
+        preload="metadata"
       ></video>
     </div>
     <div id="bg-vignette" aria-hidden="true"></div>
 
     <!-- Top Bar: Strict 3-zone contract -->
-    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+    <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/95">
       <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-6 py-4">
         <!-- Zone 1: Single text element wordmark -->
         <a
@@ -151,6 +151,7 @@
         </div>
 
         <div id="player-container" class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden shadow-2xl">
+          <div id="player-controls-bar">
           <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5 border-b border-slate-800 bg-slate-900">
             <div class="min-w-0">
               <h2 id="player-title" class="font-display text-xl font-bold text-slate-50 truncate"></h2>
@@ -225,6 +226,7 @@
               </button>
             </div>
             <span id="player-playtime" class="font-mono text-xs text-slate-400 tabular-nums shrink-0">0m played</span>
+          </div>
           </div>
 
           <div id="iframe-stage" class="relative w-full bg-slate-950 aspect-[16/9] max-h-[76vh]">
@@ -307,7 +309,7 @@
                 <button
                   type="button"
                   id="hero-fullscreen-featured-btn"
-                  class="btn-tactile px-5 py-3 text-sm font-semibold text-slate-100 bg-slate-900/85 backdrop-blur-sm border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  class="btn-tactile px-5 py-3 text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Play Fullscreen
                 </button>
@@ -316,12 +318,12 @@
                   id="hero-suggest-game-btn"
                   class="btn-tactile px-5 py-3 text-sm font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Suggest
+                  Suggest or Report a Bug
                 </button>
                 <a
                   href="./browser.html"
                   id="hero-browser-link"
-                  class="btn-tactile inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-100 bg-slate-900/85 backdrop-blur-sm border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  class="btn-tactile inline-flex items-center px-5 py-3 text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Open Web Browser
                 </a>
@@ -347,7 +349,7 @@
           <div class="anim-fade-up anim-delay-2 lg:col-span-6">
             <div
               id="featured-carousel"
-              class="relative h-full min-h-[300px] rounded-2xl overflow-hidden border border-slate-800/90 bg-slate-900/85 backdrop-blur-sm flex flex-col justify-between shadow-2xl transition-colors duration-300 hover:border-amber-400/50"
+              class="relative h-full min-h-[300px] rounded-2xl overflow-hidden border border-slate-800/90 bg-slate-900/95 flex flex-col justify-between shadow-2xl transition-colors duration-300 hover:border-amber-400/50"
             >
               <div class="relative flex-1 min-h-[250px] overflow-hidden">
                 <div
@@ -443,7 +445,7 @@
               id="catalog-suggest-game-btn"
               class="btn-tactile px-3.5 py-2 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Suggest
+              Suggest or Report a Bug
             </button>
             <button
               type="button"
@@ -457,14 +459,14 @@
               id="search-input"
               type="search"
               placeholder="Search FNAF, Ragdoll Hit, Slope..."
-              class="w-full sm:w-72 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-900/85 backdrop-blur-sm border border-slate-800 rounded-lg focus:outline-none focus:border-amber-400 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.16)] transition-all duration-200"
+              class="w-full sm:w-72 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-900/95 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-400 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.16)] transition-colors duration-200"
             />
           </div>
         </div>
 
         <!-- Interactive Category Filter Tabs -->
         <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <div id="category-tabs" role="tablist" aria-label="Filter games by category" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-900/85 backdrop-blur-sm border border-slate-800">
+          <div id="category-tabs" role="tablist" aria-label="Filter games by category" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-900/95 border border-slate-800">
             <button type="button" role="tab" data-category="All" class="cat-tab px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
               All
             </button>
@@ -498,14 +500,27 @@
         </div>
 
         <!-- Loading / Error / Empty states -->
-        <div id="catalog-status" class="hidden mt-8 rounded-xl border border-slate-800 bg-slate-900/85 backdrop-blur-sm p-8 text-center"></div>
+        <div id="catalog-status" class="hidden mt-8 rounded-xl border border-slate-800 bg-slate-900/95 p-8 text-center"></div>
 
         <!-- Games Grid -->
         <div id="games-grid" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+        <!-- Progressive Load More Controls -->
+        <div id="catalog-load-more-wrap" class="hidden mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            id="catalog-load-more-btn"
+            class="btn-tactile px-6 py-2.5 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap cursor-pointer"
+          >
+            Load More Games
+          </button>
+          <span id="catalog-showing-count" class="text-xs font-mono text-slate-400 tabular-nums"></span>
+        </div>
+        <div id="catalog-scroll-sentinel" class="h-1 w-full" aria-hidden="true"></div>
       </section>
     </main>
 
-    <footer class="relative z-10 border-t border-slate-800/80 bg-slate-950/75 backdrop-blur-md">
+    <footer class="relative z-10 border-t border-slate-800/90 bg-slate-950/95">
       <div class="mx-auto max-w-[1320px] px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
         <p>Pancake's Games · Unblocked browser arcade with saved progress &amp; fullscreen play.</p>
         <div class="flex items-center gap-5">
@@ -513,7 +528,10 @@
             Web Browser
           </a>
           <button type="button" id="footer-suggest-game-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer">
-            Suggest
+            Suggest or Report a Bug
+          </button>
+          <button type="button" id="footer-tour-btn" class="hover:text-amber-300 transition-colors cursor-pointer">
+            Take Tour
           </button>
           <button type="button" id="footer-top-btn" class="hover:text-amber-300 transition-colors cursor-pointer">
             Back to Top
@@ -528,7 +546,7 @@
       aria-modal="true"
       aria-labelledby="delete-confirm-title"
       aria-describedby="delete-confirm-message"
-      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85"
     >
       <div class="w-full max-w-md rounded-2xl border border-red-500/40 bg-slate-900 p-6 shadow-2xl">
         <div class="flex items-start gap-3">
@@ -569,7 +587,7 @@
       aria-modal="true"
       aria-labelledby="account-modal-title"
       aria-describedby="account-modal-subtitle"
-      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85"
     >
       <div class="w-full max-w-md rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl">
         <div class="flex items-start gap-3">
@@ -680,7 +698,7 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-panel-title"
-      class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+      class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85"
     >
       <div class="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl border border-amber-400/45 bg-slate-900 shadow-2xl overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-slate-800 bg-slate-950/60">
@@ -774,7 +792,7 @@
       aria-modal="true"
       aria-labelledby="suggest-game-title"
       aria-describedby="suggest-game-subtitle"
-      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85"
     >
       <div class="w-full max-w-md rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl">
         <div class="flex items-start gap-3">
@@ -788,10 +806,10 @@
           </div>
           <div class="min-w-0 flex-1">
             <h2 id="suggest-game-title" class="font-display text-lg font-bold text-slate-50">
-              Suggest &amp; Report
+              Suggest or Report a Bug
             </h2>
             <p id="suggest-game-subtitle" class="mt-1 text-sm leading-relaxed text-slate-300">
-              Tell the site owner what game or website you want added next.
+              Suggest a game or feature, or report a bug if something is broken.
             </p>
           </div>
         </div>
@@ -931,7 +949,7 @@
       aria-modal="true"
       aria-labelledby="welcome-account-title"
       aria-describedby="welcome-account-message"
-      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85"
     >
       <div class="w-full max-w-md rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl">
         <div class="flex items-start gap-3">
@@ -977,6 +995,111 @@
           class="btn-tactile mt-3 w-full py-2.5 px-4 text-xs font-semibold text-slate-300 hover:text-slate-100 bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl cursor-pointer"
         >
           Continue as Guest
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive New-User Spotlight Walkthrough Overlay -->
+    <div id="walkthrough-overlay" class="hidden fixed inset-0 z-[70] pointer-events-none" aria-live="polite">
+      <div id="wt-scrim-top" class="wt-scrim"></div>
+      <div id="wt-scrim-left" class="wt-scrim"></div>
+      <div id="wt-scrim-right" class="wt-scrim"></div>
+      <div id="wt-scrim-bottom" class="wt-scrim"></div>
+
+      <div id="wt-ring" class="wt-ring" aria-hidden="true"></div>
+
+      <div id="wt-arrow" class="wt-arrow hidden" aria-hidden="true">
+        <div class="wt-arrow-bob">
+          <svg class="wt-arrow-svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+            <path
+              d="M22 6V35M22 35L12 25M22 35L32 25"
+              stroke="#fbbf24"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <section
+        id="wt-popover"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="wt-title"
+        aria-describedby="wt-body"
+        class="wt-popover pointer-events-auto rounded-2xl border border-amber-400/55 bg-slate-900 shadow-2xl overflow-hidden"
+      >
+        <div class="h-1 w-full bg-slate-800 overflow-hidden">
+          <div id="wt-progress-fill" class="h-full w-full bg-amber-400 wt-progress-bar"></div>
+        </div>
+        <div class="p-5">
+          <div class="flex items-center justify-between gap-4">
+            <span id="wt-step-label" class="font-mono text-xs font-semibold text-amber-400 tabular-nums">
+              Step 1 / 11
+            </span>
+            <button
+              type="button"
+              id="wt-skip-btn"
+              class="text-xs font-medium text-slate-400 hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Skip Tour
+            </button>
+          </div>
+
+          <h3 id="wt-title" class="mt-2 font-display text-lg font-bold text-slate-50 leading-snug"></h3>
+          <p id="wt-body" class="mt-1.5 text-sm leading-relaxed text-slate-300"></p>
+
+          <div
+            id="wt-action-cue"
+            class="hidden mt-3 flex items-center gap-2 rounded-lg border border-amber-400/35 bg-amber-400/10 px-3 py-2 text-xs font-semibold text-amber-300"
+          >
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+            <span id="wt-action-cue-text">Click the highlighted button to continue</span>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              id="wt-back-btn"
+              class="btn-tactile px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              id="wt-next-btn"
+              class="btn-tactile ml-auto px-4 py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div
+      id="walkthrough-toast"
+      role="status"
+      aria-live="polite"
+      class="hidden fixed bottom-6 right-6 z-[75] max-w-sm rounded-2xl border border-emerald-400/50 bg-slate-900 p-4 shadow-2xl"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="font-display text-sm font-bold text-slate-50">Tour Complete</p>
+          <p id="walkthrough-toast-body" class="mt-1 text-xs leading-relaxed text-slate-300">
+            You're all set! Pick any game to play.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="walkthrough-toast-close"
+          class="px-2.5 py-1 text-xs font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-md whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          Got it
         </button>
       </div>
     </div>
