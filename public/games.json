@@ -8,7 +8,7 @@
       "description": "Fast-paced third-person battle royale and box-fight builder against live opponents or practice bots.",
       "thumbnail": "./logos/1v1-lol.png",
       "featured": true,
-      "iframe": "<iframe src=\"https://emulatoros.github.io/1v1lol/\" title=\"1v1.lol\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"./games/1v1-lol/index.html\" title=\"1v1.lol\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "football-bros",
@@ -7759,16 +7759,6 @@
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/taming.io.jpg",
       "featured": false,
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/taming.io/game/index.html\" title=\"Taming.Io\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "new-1v1-lol",
-      "title": "New 1v1.Lol",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play New 1v1.Lol unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/1v1.lol.jpg",
-      "featured": false,
-      "iframe": "<iframe src=\"https://emulatoros.github.io/1v1lol/\" title=\"New 1v1.Lol\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "dinogen-arena",

@@ -219,6 +219,9 @@ const els = {
   welcomeSignupBtn: document.getElementById('welcome-signup-btn'),
   welcomeSigninBtn: document.getElementById('welcome-signin-btn'),
   welcomeGuestBtn: document.getElementById('welcome-guest-btn'),
+  walkthroughPromptModal: document.getElementById('walkthrough-prompt-modal'),
+  walkthroughPromptYesBtn: document.getElementById('walkthrough-prompt-yes-btn'),
+  walkthroughPromptNoBtn: document.getElementById('walkthrough-prompt-no-btn'),
   footerTourBtn: document.getElementById('footer-tour-btn'),
   walkthroughOverlay: document.getElementById('walkthrough-overlay'),
   wtScrimTop: document.getElementById('wt-scrim-top'),
@@ -2034,6 +2037,9 @@ function wireEvents() {
     if (e.key === 'Escape') {
       if (state.walkthrough.active) {
         stopWalkthrough({ skipped: true });
+      } else if (els.walkthroughPromptModal && !els.walkthroughPromptModal.classList.contains('hidden')) {
+        closeWalkthroughPromptModal();
+        markWalkthroughDone();
       } else if (els.deleteConfirmModal && !els.deleteConfirmModal.classList.contains('hidden')) {
         closeDeleteConfirmModal();
       } else if (els.suggestGameModal && !els.suggestGameModal.classList.contains('hidden') && !state.suggest.busy) {
@@ -2044,7 +2050,7 @@ function wireEvents() {
         markOnboarded();
         closeWelcomeModal();
         if (!state.account.user && !hasCompletedWalkthrough()) {
-          startWalkthrough();
+          openWalkthroughPromptModal();
         }
       } else if (els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
         closeAdminPanel();
@@ -2164,7 +2170,7 @@ function wireEvents() {
       markOnboarded();
       closeWelcomeModal();
       if (!hasCompletedWalkthrough()) {
-        startWalkthrough();
+        openWalkthroughPromptModal();
       }
     });
   }
@@ -2175,13 +2181,34 @@ function wireEvents() {
         markOnboarded();
         closeWelcomeModal();
         if (!state.account.user && !hasCompletedWalkthrough()) {
-          startWalkthrough();
+          openWalkthroughPromptModal();
         }
+      }
+    });
+  }
+  if (els.walkthroughPromptYesBtn) {
+    els.walkthroughPromptYesBtn.addEventListener('click', () => {
+      closeWalkthroughPromptModal();
+      startWalkthrough();
+    });
+  }
+  if (els.walkthroughPromptNoBtn) {
+    els.walkthroughPromptNoBtn.addEventListener('click', () => {
+      closeWalkthroughPromptModal();
+      markWalkthroughDone();
+    });
+  }
+  if (els.walkthroughPromptModal) {
+    els.walkthroughPromptModal.addEventListener('click', (e) => {
+      if (e.target === els.walkthroughPromptModal) {
+        closeWalkthroughPromptModal();
+        markWalkthroughDone();
       }
     });
   }
   if (els.footerTourBtn) {
     els.footerTourBtn.addEventListener('click', () => {
+      closeWalkthroughPromptModal();
       startWalkthrough({ force: true });
     });
   }
@@ -2485,7 +2512,7 @@ async function handleAccountFormSubmit(event) {
       if (pending) {
         openSuggestModal(pending.mode, pending.prefillTitle);
       } else if (shouldStartTour) {
-        startWalkthrough();
+        openWalkthroughPromptModal();
       }
     } else {
       const result = await signInWithUsername(username, password);
@@ -3273,7 +3300,7 @@ function setSuggestModalMode(mode) {
   }
   if (els.suggestTitleInput) {
     els.suggestTitleInput.placeholder = isBug
-      ? 'e.g. 1v1.lol black screen, Controls stuck'
+      ? 'e.g. Game black screen, Controls stuck'
       : isFeature
         ? 'e.g. Game leaderboard, Dark mode toggle, Multiplayer chat'
         : 'e.g. Minecraft Classic, PolyTrack, coolmathgames.com';
@@ -3987,6 +4014,20 @@ function openWelcomeModal() {
 function closeWelcomeModal() {
   if (!els.welcomeAccountModal) return;
   els.welcomeAccountModal.classList.add('hidden');
+}
+
+function openWalkthroughPromptModal() {
+  if (!els.walkthroughPromptModal) return;
+  if (hasCompletedWalkthrough() || state.walkthrough.active) return;
+  els.walkthroughPromptModal.classList.remove('hidden');
+  if (els.walkthroughPromptYesBtn) {
+    els.walkthroughPromptYesBtn.focus();
+  }
+}
+
+function closeWalkthroughPromptModal() {
+  if (!els.walkthroughPromptModal) return;
+  els.walkthroughPromptModal.classList.add('hidden');
 }
 
 function initAccountAuthSync() {

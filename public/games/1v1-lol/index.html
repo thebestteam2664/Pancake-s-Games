@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <script>
+    (function () {
+      var GAME_ID = '1v1-lol';
+      var LS_PREFIX = '__pg_game_' + GAME_ID + '__:';
+      var IDB_SUFFIX = '__' + GAME_ID;
+      try {
+        var nativeLS = window.localStorage;
+        var getScopedKeys = function () {
+          var keys = [];
+          for (var i = 0; i < nativeLS.length; i++) {
+            var k = nativeLS.key(i);
+            if (k && k.indexOf(LS_PREFIX) === 0) keys.push(k.slice(LS_PREFIX.length));
+          }
+          return keys;
+        };
+        var scopedMethods = {
+          getItem: function (key) { return nativeLS.getItem(LS_PREFIX + String(key)); },
+          setItem: function (key, value) { nativeLS.setItem(LS_PREFIX + String(key), String(value)); },
+          removeItem: function (key) { nativeLS.removeItem(LS_PREFIX + String(key)); },
+          clear: function () {
+            var toDelete = [];
+            for (var i = 0; i < nativeLS.length; i++) {
+              var k = nativeLS.key(i);
+              if (k && k.indexOf(LS_PREFIX) === 0) toDelete.push(k);
+            }
+            for (var j = 0; j < toDelete.length; j++) nativeLS.removeItem(toDelete[j]);
+          },
+          key: function (index) {
+            var keys = getScopedKeys();
+            return index >= 0 && index < keys.length ? keys[index] : null;
+          }
+        };
+        var scopedProxy = new Proxy(scopedMethods, {
+          get: function (target, prop) {
+            if (prop === 'length') return getScopedKeys().length;
+            if (prop in target) return target[prop];
+            if (typeof prop === 'symbol') return undefined;
+            var val = nativeLS.getItem(LS_PREFIX + String(prop));
+            return val === null ? undefined : val;
+          },
+          set: function (target, prop, value) {
+            if (typeof prop === 'symbol') return false;
+            nativeLS.setItem(LS_PREFIX + String(prop), String(value));
+            return true;
+          },
+          deleteProperty: function (target, prop) {
+            if (typeof prop === 'symbol') return false;
+            nativeLS.removeItem(LS_PREFIX + String(prop));
+            return true;
+          },
+          has: function (target, prop) {
+            if (typeof prop === 'symbol') return false;
+            return prop in target || nativeLS.getItem(LS_PREFIX + String(prop)) !== null;
+          },
+          ownKeys: function () { return getScopedKeys(); },
+          getOwnPropertyDescriptor: function (target, prop) {
+            if (typeof prop === 'symbol') return undefined;
+            var val = nativeLS.getItem(LS_PREFIX + String(prop));
+            return val === null ? undefined : { enumerable: true, configurable: true, writable: true, value: val };
+          }
+        });
+        Object.defineProperty(window, 'localStorage', {
+          configurable: true,
+          enumerable: true,
+          get: function () { return scopedProxy; }
+        });
+      } catch (e) {}
+      try {
+        var proto = IDBFactory.prototype;
+        var origOpen = proto.open;
+        var origDelete = proto.deleteDatabase;
+        var scopeDbName = function (name) {
+          var str = String(name || '');
+          if (!str || str === 'UnityCache' || str.indexOf(IDB_SUFFIX) !== -1) return str;
+          return str + IDB_SUFFIX;
+        };
+        proto.open = function (name, version) {
+          var scoped = scopeDbName(name);
+          return arguments.length > 1 ? origOpen.call(this, scoped, version) : origOpen.call(this, scoped);
+        };
+        proto.deleteDatabase = function (name) {
+          return origDelete.call(this, scopeDbName(name));
+        };
+      } catch (e) {}
+    })();
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>1v1.lol</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .webgl-content, #gameContainer {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #0f172a !important;
+    }
+    #gameContainer canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    #loading-cover {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      z-index: 20;
+      padding: 24px;
+    }
+    #loading-cover img {
+      width: 96px;
+      height: 96px;
+      border-radius: 16px;
+      object-fit: cover;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    #loading-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+    #loading-bar-wrap {
+      width: 240px;
+      height: 10px;
+      border-radius: 999px;
+      background: #334155;
+      overflow: hidden;
+    }
+    #loading-bar-fill {
+      width: 6%;
+      height: 100%;
+      background: #f59e0b;
+      transition: width 0.15s ease;
+    }
+    #loading-status {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+  <script>
+    window.open = function () { return null; };
+  </script>
+</head>
+<body dir="ltr">
+  <div id="loading-cover">
+    <img src="../../logos/1v1-lol.png" alt="1v1.lol">
+    <div id="loading-title">Loading 1v1.lol...</div>
+    <div id="loading-bar-wrap">
+      <div id="loading-bar-fill"></div>
+    </div>
+    <div id="loading-status">Preparing WebGL engine (0%)</div>
+  </div>
+
+  <div class="webgl-content">
+    <div id="gameContainer"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/2.7.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-firestore.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1login.js?v=2"></script>
+  <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firestore.js"></script>
+  <script>
+    try {
+      if (typeof initializeFireBase === 'function') {
+        initializeFireBase();
+      }
+    } catch (e) {}
+
+    function showAds() {}
+    function requestNewAd() {}
+    function unityAdFinishedCallback() {
+      try {
+        if (window.gameInstance) {
+          window.gameInstance.SendMessage('AdsManager', 'OnWebCallback');
+        }
+      } catch (error) {}
+    }
+
+    var loadingCover = document.getElementById('loading-cover');
+    var loadingTitle = document.getElementById('loading-title');
+    var loadingFill = document.getElementById('loading-bar-fill');
+    var loadingStatus = document.getElementById('loading-status');
+
+    function hideLoadingCover() {
+      if (loadingCover) {
+        loadingCover.style.display = 'none';
+      }
+    }
+
+    function updateProgressUI(instance, progress) {
+      if (progress === 'complete') {
+        if (loadingFill) loadingFill.style.width = '100%';
+        if (loadingStatus) loadingStatus.textContent = 'Starting match arena...';
+        hideLoadingCover();
+        return;
+      }
+      var pct = typeof progress === 'number' ? Math.max(4, Math.min(100, Math.round(progress * 100))) : 10;
+      if (loadingFill) loadingFill.style.width = pct + '%';
+      if (loadingStatus) {
+        loadingStatus.textContent = pct >= 99
+          ? 'Compiling shaders & starting game...'
+          : 'Downloading assets (' + pct + '%)';
+      }
+      if (progress >= 1) {
+        setTimeout(hideLoadingCover, 400);
+      }
+    }
+
+    function resizeUnityContainer() {
+      var container = document.getElementById('gameContainer');
+      if (container) {
+        container.style.width = window.innerWidth + 'px';
+        container.style.height = window.innerHeight + 'px';
+      }
+    }
+    window.addEventListener('resize', resizeUnityContainer);
+
+    var gameInstance;
+    window.addEventListener('load', function () {
+      resizeUnityContainer();
+      if (typeof UnityLoader === 'undefined' || !UnityLoader.instantiate) {
+        if (loadingTitle) loadingTitle.textContent = '1v1.lol could not load';
+        if (loadingStatus) loadingStatus.textContent = 'The game CDN was blocked or unreachable.';
+        return;
+      }
+      try {
+        gameInstance = UnityLoader.instantiate(
+          'gameContainer',
+          'https://cdn.jsdelivr.net/gh/n-101-1/1@main/2.7.json',
+          {
+            onProgress: updateProgressUI,
+            Module: {
+              onRuntimeInitialized: function () {
+                resizeUnityContainer();
+                updateProgressUI(gameInstance, 'complete');
+              }
+            }
+          }
+        );
+        window.gameInstance = gameInstance;
+      } catch (err) {
+        if (loadingTitle) loadingTitle.textContent = 'Failed to start 1v1.lol';
+        if (loadingStatus) loadingStatus.textContent = (err && err.message) ? err.message : 'WebGL initialization error.';
+      }
+    });
+
+    document.addEventListener('pointerdown', function () {
+      var container = document.getElementById('gameContainer');
+      var canvas = container ? container.querySelector('canvas') : null;
+      if (container && container.focus) container.focus();
+      window.focus();
+      if (canvas && canvas.focus) canvas.focus();
+    });
+  </script>
+</body>
+</html>

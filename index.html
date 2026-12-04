@@ -6,12 +6,12 @@
     <title>Pancake's Games — Unblocked Browser Games</title>
     <meta
       name="description"
-      content="Play popular unblocked browser games on Pancake's Games including 1v1.lol, Ragdoll Hit, Five Nights at Freddy's, Slope, Retro Bowl, and Drift Hunters."
+      content="Play popular unblocked browser games on Pancake's Games including 1v1.lol, Football Bros, Ragdoll Hit, Five Nights at Freddy's, Retro Bowl, and Slope."
     />
     <meta property="og:title" content="Pancake's Games — Unblocked Browser Games" />
     <meta
       property="og:description"
-      content="Play popular unblocked browser games on Pancake's Games including 1v1.lol, Ragdoll Hit, Five Nights at Freddy's, Slope, Retro Bowl, and Drift Hunters."
+      content="Play popular unblocked browser games on Pancake's Games including 1v1.lol, Football Bros, Ragdoll Hit, Five Nights at Freddy's, Retro Bowl, and Slope."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -296,7 +296,7 @@
                 Play your favorite games and keep your progress saved
               </h1>
               <p class="mt-4 max-w-xl text-base leading-relaxed text-slate-300">
-                Jump into Football Bros, 1v1.lol, Ragdoll Hit, Five Nights at Freddy's, Retro Bowl, Slope, and dozens more hits—saved automatically so you can close the tab and pick right back up later.
+                Jump into 1v1.lol, Football Bros, Ragdoll Hit, Five Nights at Freddy's, Retro Bowl, Slope, and dozens more hits—saved automatically so you can close the tab and pick right back up later.
               </p>
               <div class="mt-7 flex flex-wrap items-center gap-3">
                 <button
@@ -416,7 +416,7 @@
         <div class="flex items-center justify-between gap-4 mb-4">
           <div>
             <h2 class="font-display text-lg font-bold text-slate-100">Continue Playing (Saved Progress)</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Auto-saves your session, playtime &amp; checkpoint notes. Deleting a save wipes all local game data for locally hosted games (Ragdoll Hit, Ragdoll Archers, 10 Minutes Till Dawn).</p>
+            <p class="text-xs text-slate-400 mt-0.5">Auto-saves your session, playtime &amp; checkpoint notes. Deleting a save wipes all local game data for locally hosted games (1v1.lol, Ragdoll Hit, Ragdoll Archers, 10 Minutes Till Dawn).</p>
           </div>
           <button
             type="button"
@@ -996,6 +996,54 @@
         >
           Continue as Guest
         </button>
+      </div>
+    </div>
+
+    <div
+      id="walkthrough-prompt-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="walkthrough-prompt-title"
+      aria-describedby="walkthrough-prompt-message"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85"
+    >
+      <div class="w-full max-w-md rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl">
+        <div class="flex items-start gap-3">
+          <div
+            class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300"
+            aria-hidden="true"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 id="walkthrough-prompt-title" class="font-display text-lg font-bold text-slate-50">
+              Do you want a quick walkthrough?
+            </h2>
+            <p id="walkthrough-prompt-message" class="mt-2 text-sm leading-relaxed text-slate-300">
+              Take a short interactive tour of search, categories, favorites, saving progress, the built-in browser, and bug reporting.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            id="walkthrough-prompt-yes-btn"
+            class="btn-tactile w-full py-3 px-4 text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.5)]"
+          >
+            Yes, Start Tour
+          </button>
+          <button
+            type="button"
+            id="walkthrough-prompt-no-btn"
+            class="btn-tactile w-full py-3 px-4 text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700"
+          >
+            No Thanks
+          </button>
+        </div>
       </div>
     </div>
 
