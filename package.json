@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "build:mobile": "vite build",
+    "cap:sync": "npm run build && npx cap sync",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "node --check src/app.js && node --check src/firebaseAccount.js && node --check src/browser.js && node --check vite.config.js"
@@ -15,7 +17,11 @@
     "@tailwindcss/vite": "^4.3.3",
     "eslint": "^10.15.0",
     "firebase": "^13.4.0",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4.3.3",
     "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

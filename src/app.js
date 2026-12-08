@@ -1,3 +1,5 @@
+import QRCode from 'qrcode';
+import { registerSW } from 'virtual:pwa-register';
 import {
   subscribeToAuthState,
   signUpWithUsername,
@@ -100,6 +102,15 @@ const state = {
     settleUntil: 0,
     toastTimer: null,
     advanceTimer: null,
+  },
+  pwa: {
+    deferredPrompt: null,
+    isInstalled: false,
+    isIOS: false,
+    isAndroid: false,
+  },
+  whatsNew: {
+    pendingWelcome: false,
   },
 };
 
@@ -243,6 +254,25 @@ const els = {
   walkthroughToast: document.getElementById('walkthrough-toast'),
   walkthroughToastBody: document.getElementById('walkthrough-toast-body'),
   walkthroughToastClose: document.getElementById('walkthrough-toast-close'),
+  heroInstallAppBtn: document.getElementById('hero-install-app-btn'),
+  heroInstallAppLabel: document.getElementById('hero-install-app-label'),
+  footerInstallAppBtn: document.getElementById('footer-install-app-btn'),
+  installAppModal: document.getElementById('install-app-modal'),
+  installModalCloseBtn: document.getElementById('install-modal-close-btn'),
+  installNowBtn: document.getElementById('install-now-btn'),
+  installIframeNotice: document.getElementById('install-iframe-notice'),
+  installOpenTabLink: document.getElementById('install-open-tab-link'),
+  installQrCanvas: document.getElementById('install-qr-canvas'),
+  installCopyLinkBtn: document.getElementById('install-copy-link-btn'),
+  installIosProfileBtn: document.getElementById('install-ios-profile-btn'),
+  installIosProfileNote: document.getElementById('install-ios-profile-note'),
+  installModeStatus: document.getElementById('install-mode-status'),
+  installDoneBtn: document.getElementById('install-done-btn'),
+  whatsNewModal: document.getElementById('whats-new-modal'),
+  whatsNewCloseBtn: document.getElementById('whats-new-close-btn'),
+  whatsNewGotItBtn: document.getElementById('whats-new-got-it-btn'),
+  footerWhatsNewBtn: document.getElementById('footer-whats-new-btn'),
+  offlineBanner: document.getElementById('offline-banner'),
 };
 
 function loadLocalStorageState() {
@@ -2037,6 +2067,8 @@ function wireEvents() {
     if (e.key === 'Escape') {
       if (state.walkthrough.active) {
         stopWalkthrough({ skipped: true });
+      } else if (isWhatsNewModalOpen()) {
+        closeWhatsNewModal();
       } else if (els.walkthroughPromptModal && !els.walkthroughPromptModal.classList.contains('hidden')) {
         closeWalkthroughPromptModal();
         markWalkthroughDone();
@@ -2052,6 +2084,8 @@ function wireEvents() {
         if (!state.account.user && !hasCompletedWalkthrough()) {
           openWalkthroughPromptModal();
         }
+      } else if (els.installAppModal && !els.installAppModal.classList.contains('hidden')) {
+        closeInstallModal();
       } else if (els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
         closeAdminPanel();
       }
@@ -2206,8 +2240,25 @@ function wireEvents() {
       }
     });
   }
+  if (els.footerWhatsNewBtn) {
+    els.footerWhatsNewBtn.addEventListener('click', openWhatsNewModal);
+  }
+  if (els.whatsNewCloseBtn) {
+    els.whatsNewCloseBtn.addEventListener('click', closeWhatsNewModal);
+  }
+  if (els.whatsNewGotItBtn) {
+    els.whatsNewGotItBtn.addEventListener('click', closeWhatsNewModal);
+  }
+  if (els.whatsNewModal) {
+    els.whatsNewModal.addEventListener('click', (e) => {
+      if (e.target === els.whatsNewModal) {
+        closeWhatsNewModal();
+      }
+    });
+  }
   if (els.footerTourBtn) {
     els.footerTourBtn.addEventListener('click', () => {
+      closeWhatsNewModal();
       closeWalkthroughPromptModal();
       startWalkthrough({ force: true });
     });
@@ -4030,6 +4081,29 @@ function closeWalkthroughPromptModal() {
   els.walkthroughPromptModal.classList.add('hidden');
 }
 
+function isWhatsNewModalOpen() {
+  return Boolean(els.whatsNewModal && !els.whatsNewModal.classList.contains('hidden'));
+}
+
+function openWhatsNewModal() {
+  if (!els.whatsNewModal) return;
+  els.whatsNewModal.classList.remove('hidden');
+  if (els.whatsNewGotItBtn) {
+    els.whatsNewGotItBtn.focus();
+  }
+}
+
+function closeWhatsNewModal() {
+  if (!els.whatsNewModal) return;
+  els.whatsNewModal.classList.add('hidden');
+  if (state.whatsNew.pendingWelcome) {
+    state.whatsNew.pendingWelcome = false;
+    if (!state.account.user && !hasOnboarded()) {
+      openWelcomeModal();
+    }
+  }
+}
+
 function initAccountAuthSync() {
   updateAccountHeaderUI();
   subscribeToAuthState(async (user) => {
@@ -4046,13 +4120,18 @@ function initAccountAuthSync() {
       if (!state.account.onboardPromptChecked) {
         state.account.onboardPromptChecked = true;
         if (!hasOnboarded()) {
-          openWelcomeModal();
+          if (isWhatsNewModalOpen()) {
+            state.whatsNew.pendingWelcome = true;
+          } else {
+            openWelcomeModal();
+          }
         }
       }
       return;
     }
 
     state.account.onboardPromptChecked = true;
+    state.whatsNew.pendingWelcome = false;
     state.walkthrough.pendingAfterSignup = false;
     markOnboarded();
     markWalkthroughDone();
@@ -4075,10 +4154,371 @@ function initAccountAuthSync() {
   });
 }
 
+function getAppShareUrl() {
+  if (typeof window === 'undefined') return 'https://pancakesgames.app/';
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.hash = '';
+  return cleanUrl.toString();
+}
+
+function renderInstallQRCode() {
+  if (!els.installQrCanvas) return;
+  const targetUrl = getAppShareUrl();
+  QRCode.toCanvas(
+    els.installQrCanvas,
+    targetUrl,
+    {
+      width: 112,
+      margin: 1,
+      color: {
+        dark: '#020617',
+        light: '#ffffff',
+      },
+    },
+    (err) => {
+      if (err) console.warn('QR render warning:', err);
+    }
+  );
+}
+
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+async function downloadIOSMobileConfig() {
+  if (els.installIosProfileBtn) {
+    els.installIosProfileBtn.disabled = true;
+    els.installIosProfileBtn.textContent = 'Preparing Profile...';
+  }
+  try {
+    let iconBase64 = '';
+    try {
+      const res = await fetch('./apple-touch-icon.png');
+      if (res.ok) {
+        const buf = await res.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        iconBase64 = btoa(binary);
+      }
+    } catch {
+      // Optional icon embed fallback
+    }
+
+    const appUrl = getAppShareUrl();
+    const profileXml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+      '<plist version="1.0">',
+      '<dict>',
+      '  <key>PayloadContent</key>',
+      '  <array>',
+      '    <dict>',
+      '      <key>FullScreen</key>',
+      '      <true/>',
+      '      <key>IsRemovable</key>',
+      '      <true/>',
+      '      <key>Label</key>',
+      "      <string>Pancake's Games</string>",
+      ...(iconBase64
+        ? [
+            '      <key>Icon</key>',
+            `      <data>${iconBase64}</data>`,
+          ]
+        : []),
+      '      <key>PayloadDescription</key>',
+      "      <string>Adds Pancake's Games as a full-screen Home Screen app.</string>",
+      '      <key>PayloadDisplayName</key>',
+      "      <string>Pancake's Games Web Clip</string>",
+      '      <key>PayloadIdentifier</key>',
+      '      <string>com.pancakesgames.app.webclip</string>',
+      '      <key>PayloadType</key>',
+      '      <string>com.apple.webClip.managed</string>',
+      '      <key>PayloadUUID</key>',
+      '      <string>855ED1A0-ED3C-474E-A0BC-B9047BA8E394</string>',
+      '      <key>PayloadVersion</key>',
+      '      <integer>1</integer>',
+      '      <key>Precomposed</key>',
+      '      <true/>',
+      '      <key>URL</key>',
+      `      <string>${escapeXml(appUrl)}</string>`,
+      '    </dict>',
+      '  </array>',
+      '  <key>PayloadDescription</key>',
+      "  <string>Installs Pancake's Games on your iPhone or iPad Home Screen.</string>",
+      '  <key>PayloadDisplayName</key>',
+      "  <string>Pancake's Games</string>",
+      '  <key>PayloadIdentifier</key>',
+      '  <string>com.pancakesgames.app.profile</string>',
+      '  <key>PayloadOrganization</key>',
+      "  <string>Pancake's Games</string>",
+      '  <key>PayloadRemovalDisallowed</key>',
+      '  <false/>',
+      '  <key>PayloadType</key>',
+      '  <string>Configuration</string>',
+      '  <key>PayloadUUID</key>',
+      '  <string>A1B2C3D4-E5F6-474E-A0BC-B9047BA8E394</string>',
+      '  <key>PayloadVersion</key>',
+      '  <integer>1</integer>',
+      '</dict>',
+      '</plist>',
+    ].join('\n');
+
+    const blob = new Blob([profileXml], { type: 'application/x-apple-aspen-config' });
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = 'PancakesGames.mobileconfig';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+
+    if (els.installIosProfileNote) {
+      els.installIosProfileNote.textContent =
+        'Profile downloaded! On iPhone/iPad, open Settings -> Profile Downloaded -> Install to place the app icon on your Home Screen.';
+      els.installIosProfileNote.classList.remove('hidden');
+    }
+  } catch (err) {
+    if (els.installIosProfileNote) {
+      els.installIosProfileNote.textContent = 'Could not generate profile — use Safari Share -> Add to Home Screen instead.';
+      els.installIosProfileNote.classList.remove('hidden');
+    }
+  } finally {
+    if (els.installIosProfileBtn) {
+      els.installIosProfileBtn.disabled = false;
+      els.installIosProfileBtn.textContent = 'Download iOS Home Profile';
+    }
+  }
+}
+
+function isInEmbeddedFrame() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function updatePWAInstallUI() {
+  const { isInstalled, isIOS, deferredPrompt } = state.pwa;
+  const inIframe = isInEmbeddedFrame();
+  const appUrl = getAppShareUrl();
+
+  if (els.heroInstallAppBtn) {
+    els.heroInstallAppBtn.classList.toggle('hidden', isInstalled);
+  }
+  if (els.heroInstallAppLabel) {
+    els.heroInstallAppLabel.textContent = deferredPrompt
+      ? 'Install App'
+      : isIOS
+        ? 'Install on iPhone / iPad'
+        : 'Get Mobile App';
+  }
+  if (els.installNowBtn) {
+    els.installNowBtn.classList.toggle('hidden', isInstalled);
+  }
+  if (els.installIframeNotice) {
+    els.installIframeNotice.classList.toggle('hidden', !inIframe || isInstalled);
+  }
+  if (els.installOpenTabLink) {
+    els.installOpenTabLink.href = appUrl;
+  }
+  if (els.installModeStatus) {
+    if (isInstalled) {
+      els.installModeStatus.textContent =
+        'Already running as an installed app. Scan the QR code or copy the link to share it with friends.';
+    } else if (deferredPrompt) {
+      els.installModeStatus.textContent =
+        'Tap Install on Phone Now above for 1-tap installation, or scan this QR code on any iPhone or Android phone.';
+    } else if (isIOS) {
+      els.installModeStatus.textContent =
+        'On iPhone and iPad, tap Install on Phone Now above or use Safari Share -> Add to Home Screen.';
+    } else {
+      els.installModeStatus.textContent =
+        'Point your phone camera at this QR code or copy the link to install on iPhone, iPad, or Android for $0.';
+    }
+  }
+}
+
+function openInstallModal() {
+  if (!els.installAppModal) return;
+  if (els.installIosProfileNote) {
+    els.installIosProfileNote.classList.add('hidden');
+  }
+  updatePWAInstallUI();
+  renderInstallQRCode();
+  els.installAppModal.classList.remove('hidden');
+  if (els.installNowBtn && !els.installNowBtn.classList.contains('hidden')) {
+    els.installNowBtn.focus();
+  } else if (els.installModalCloseBtn) {
+    els.installModalCloseBtn.focus();
+  }
+}
+
+function closeInstallModal() {
+  if (!els.installAppModal) return;
+  els.installAppModal.classList.add('hidden');
+}
+
+async function triggerNativePWAInstall() {
+  const promptEvent = state.pwa.deferredPrompt;
+  if (!promptEvent) {
+    openInstallModal();
+    return false;
+  }
+  try {
+    await promptEvent.prompt();
+    const { outcome } = await promptEvent.userChoice;
+    if (outcome === 'accepted') {
+      state.pwa.isInstalled = true;
+      state.pwa.deferredPrompt = null;
+      closeInstallModal();
+      updatePWAInstallUI();
+      return true;
+    }
+  } catch (err) {
+    console.warn('Install prompt failed:', err);
+  }
+  return false;
+}
+
+async function handleInstallOnPhoneNowClick() {
+  if (state.pwa.deferredPrompt) {
+    await triggerNativePWAInstall();
+    return;
+  }
+  if (isInEmbeddedFrame() && els.installOpenTabLink) {
+    els.installOpenTabLink.click();
+    return;
+  }
+  if (state.pwa.isIOS) {
+    downloadIOSMobileConfig();
+    return;
+  }
+  if (els.installCopyLinkBtn) {
+    try {
+      await navigator.clipboard.writeText(getAppShareUrl());
+      if (els.installNowBtn) {
+        els.installNowBtn.textContent = 'Link Copied — Open or Scan QR on Phone';
+        setTimeout(() => {
+          if (els.installNowBtn) els.installNowBtn.textContent = 'Install on Phone Now';
+        }, 2200);
+      }
+    } catch {
+      els.installQrCanvas?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+function updateOfflineBanner() {
+  if (!els.offlineBanner) return;
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  els.offlineBanner.classList.toggle('hidden', !offline);
+}
+
+function initPWAAndMobileInstall() {
+  try {
+    registerSW({
+      immediate: true,
+      onRegisterError(error) {
+        console.warn('Service worker registration skipped:', error);
+      },
+    });
+  } catch (err) {
+    console.warn('PWA service worker setup skipped:', err);
+  }
+
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : '').toLowerCase();
+  const isIPadOS =
+    typeof navigator !== 'undefined' &&
+    navigator.platform === 'MacIntel' &&
+    typeof navigator.maxTouchPoints === 'number' &&
+    navigator.maxTouchPoints > 1;
+  state.pwa.isIOS = /iphone|ipad|ipod/.test(ua) || isIPadOS;
+  state.pwa.isAndroid = /android/.test(ua);
+  state.pwa.isInstalled =
+    (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator?.standalone === true;
+
+  updatePWAInstallUI();
+  updateOfflineBanner();
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.pwa.deferredPrompt = e;
+    updatePWAInstallUI();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    state.pwa.isInstalled = true;
+    state.pwa.deferredPrompt = null;
+    closeInstallModal();
+    updatePWAInstallUI();
+  });
+
+  window.addEventListener('online', updateOfflineBanner);
+  window.addEventListener('offline', updateOfflineBanner);
+
+  if (els.heroInstallAppBtn) {
+    els.heroInstallAppBtn.addEventListener('click', () => {
+      if (state.pwa.deferredPrompt) {
+        triggerNativePWAInstall();
+      } else {
+        openInstallModal();
+      }
+    });
+  }
+  if (els.footerInstallAppBtn) {
+    els.footerInstallAppBtn.addEventListener('click', () => openInstallModal());
+  }
+  if (els.installNowBtn) {
+    els.installNowBtn.addEventListener('click', handleInstallOnPhoneNowClick);
+  }
+  if (els.installModalCloseBtn) {
+    els.installModalCloseBtn.addEventListener('click', closeInstallModal);
+  }
+  if (els.installDoneBtn) {
+    els.installDoneBtn.addEventListener('click', closeInstallModal);
+  }
+  if (els.installAppModal) {
+    els.installAppModal.addEventListener('click', (e) => {
+      if (e.target === els.installAppModal) {
+        closeInstallModal();
+      }
+    });
+  }
+  if (els.installCopyLinkBtn) {
+    els.installCopyLinkBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(getAppShareUrl());
+        els.installCopyLinkBtn.textContent = 'Link Copied!';
+        setTimeout(() => {
+          if (els.installCopyLinkBtn) els.installCopyLinkBtn.textContent = 'Copy App Link';
+        }, 1500);
+      } catch {
+        els.installCopyLinkBtn.textContent = 'Copy failed';
+      }
+    });
+  }
+  if (els.installIosProfileBtn) {
+    els.installIosProfileBtn.addEventListener('click', downloadIOSMobileConfig);
+  }
+}
+
 loadLocalStorageState();
 initWallpaperLooper();
 initCatalogScrollObserver();
 initHeroVisibilityObserver();
 wireEvents();
+initPWAAndMobileInstall();
 initAccountAuthSync();
+openWhatsNewModal();
 fetchGamesCatalog();

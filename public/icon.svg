@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#112041" />
+  <ellipse cx="256" cy="346" rx="134" ry="34" fill="#d97706" />
+  <ellipse cx="256" cy="334" rx="134" ry="34" fill="#f59e0b" />
+  <ellipse cx="256" cy="294" rx="134" ry="34" fill="#d97706" />
+  <ellipse cx="256" cy="282" rx="134" ry="34" fill="#fbbf24" />
+  <ellipse cx="256" cy="242" rx="134" ry="34" fill="#d97706" />
+  <ellipse cx="256" cy="230" rx="134" ry="34" fill="#fbbf24" />
+  <ellipse cx="256" cy="186" rx="134" ry="34" fill="#f59e0b" />
+  <ellipse cx="256" cy="176" rx="134" ry="32" fill="#fcd34d" />
+  <path d="M180 166c22-14 130-14 152 0 10 6 12 24 0 28-14 5-18 28-28 28-10 0-12-20-26-22-18-3-34-3-52 0-14 2-16 14-26 14s-14-18-24-22c-12-4-8-18 4-26Z" fill="#0f172a" opacity="0.88" />
+  <rect x="224" y="128" width="64" height="36" rx="10" fill="#fde68a" stroke="#0f172a" stroke-width="8" />
+  <path d="M226 206h60v44h44v60h-44v44h-60v-44h-44v-60h44v-44Z" fill="#f59e0b" stroke="#0f172a" stroke-width="14" stroke-linejoin="round" />
+  <polygon points="256,220 268,236 244,236" fill="#0f172a" />
+  <polygon points="256,340 268,324 244,324" fill="#0f172a" />
+  <polygon points="196,280 212,268 212,292" fill="#0f172a" />
+  <polygon points="316,280 300,268 300,292" fill="#0f172a" />
+</svg>

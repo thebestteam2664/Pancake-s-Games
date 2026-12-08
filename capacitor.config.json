@@ -1,0 +1,18 @@
+{
+  "appId": "com.pancakesgames.app",
+  "appName": "Pancake's Games",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true
+  },
+  "android": {
+    "backgroundColor": "#020617",
+    "allowMixedContent": false
+  }
+}

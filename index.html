@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Pancake's Games — Unblocked Browser Games</title>
     <meta
       name="description"
@@ -15,6 +15,13 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#020617" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Pancakes" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -327,6 +334,18 @@
                 >
                   Open Web Browser
                 </a>
+                <button
+                  type="button"
+                  id="hero-install-app-btn"
+                  class="btn-tactile inline-flex items-center gap-2 px-5 py-3 min-h-[44px] text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span id="hero-install-app-label">Install App</span>
+                </button>
               </div>
             </div>
 
@@ -523,17 +542,23 @@
     <footer class="relative z-10 border-t border-slate-800/90 bg-slate-950/95">
       <div class="mx-auto max-w-[1320px] px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
         <p>Pancake's Games · Unblocked browser arcade with saved progress &amp; fullscreen play.</p>
-        <div class="flex items-center gap-5">
-          <a href="./browser.html" class="text-slate-200 hover:text-amber-300 transition-colors">
+        <div class="flex flex-wrap items-center justify-center sm:justify-end gap-5">
+          <button type="button" id="footer-install-app-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap">
+            Get Mobile App
+          </button>
+          <a href="./browser.html" class="text-slate-200 hover:text-amber-300 transition-colors whitespace-nowrap">
             Web Browser
           </a>
-          <button type="button" id="footer-suggest-game-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer">
+          <button type="button" id="footer-suggest-game-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap">
             Suggest or Report a Bug
           </button>
-          <button type="button" id="footer-tour-btn" class="hover:text-amber-300 transition-colors cursor-pointer">
+          <button type="button" id="footer-whats-new-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap">
+            What's New
+          </button>
+          <button type="button" id="footer-tour-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap">
             Take Tour
           </button>
-          <button type="button" id="footer-top-btn" class="hover:text-amber-300 transition-colors cursor-pointer">
+          <button type="button" id="footer-top-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap">
             Back to Top
           </button>
         </div>
@@ -1150,6 +1175,229 @@
           Got it
         </button>
       </div>
+    </div>
+
+    <div
+      id="install-app-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="install-app-title"
+      aria-describedby="install-app-subtitle"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 overflow-y-auto"
+    >
+      <div class="w-full max-w-lg rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl my-auto">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <img
+              src="/pwa-192x192.png"
+              alt="Pancake's Games app icon"
+              referrerpolicy="no-referrer"
+              class="h-11 w-11 shrink-0 rounded-xl border border-amber-400/35 object-cover bg-slate-950"
+            />
+            <div class="min-w-0">
+              <h2 id="install-app-title" class="font-display text-lg font-bold text-slate-50">
+                Get Pancake's Games on Phone
+              </h2>
+              <p id="install-app-subtitle" class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-300">
+                Install directly on iPhone, iPad, or Android right now for $0.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="install-modal-close-btn"
+            aria-label="Close app install window"
+            class="btn-tactile min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-50 hover:border-slate-500 cursor-pointer shrink-0"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="install-panel-now" class="mt-5 space-y-4">
+          <button
+            type="button"
+            id="install-now-btn"
+            class="btn-tactile min-h-[44px] w-full py-2.5 px-4 text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.45)]"
+          >
+            Install on Phone Now
+          </button>
+
+          <div id="install-iframe-notice" class="hidden rounded-xl border border-amber-400/45 bg-amber-400/10 p-4 space-y-2.5">
+            <p class="text-xs font-semibold text-amber-300">Open Full Browser Tab to Unlock Phone Install</p>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              Browsers block app installation inside embedded preview frames. Open the full tab directly or scan the QR code with your phone camera.
+            </p>
+            <a
+              id="install-open-tab-link"
+              href="./"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-tactile inline-flex items-center justify-center w-full min-h-[40px] py-2 px-4 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/35 whitespace-nowrap"
+            >
+              Open Full Tab to Install
+            </a>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div class="shrink-0 rounded-xl bg-white p-2 shadow-sm">
+              <canvas id="install-qr-canvas" width="112" height="112" class="block h-[112px] w-[112px]" aria-label="QR code to open Pancake's Games on your phone"></canvas>
+            </div>
+            <div class="min-w-0 flex-1 text-center sm:text-left">
+              <h3 class="font-display text-sm font-bold text-slate-100">Scan on Phone Camera ($0)</h3>
+              <p id="install-mode-status" class="mt-1 text-xs leading-relaxed text-slate-300"></p>
+              <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <button
+                  type="button"
+                  id="install-copy-link-btn"
+                  class="btn-tactile min-h-[40px] px-3.5 py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap"
+                >
+                  Copy App Link
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 flex flex-col justify-between gap-3">
+              <div>
+                <h3 class="font-display text-sm font-bold text-slate-100">iPhone &amp; iPad</h3>
+                <ol class="mt-2 space-y-1.5 text-xs text-slate-300 leading-relaxed list-decimal list-inside">
+                  <li>Open the link in <strong class="text-slate-100">Safari</strong>.</li>
+                  <li>Tap <strong class="text-slate-100">Share</strong> then <strong class="text-slate-100">Add to Home Screen</strong>.</li>
+                </ol>
+              </div>
+              <button
+                type="button"
+                id="install-ios-profile-btn"
+                class="btn-tactile w-full min-h-[40px] px-3 py-2 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer whitespace-nowrap"
+              >
+                Download iOS Home Profile
+              </button>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+              <h3 class="font-display text-sm font-bold text-slate-100">Android (Chrome / Edge)</h3>
+              <ol class="mt-2 space-y-1.5 text-xs text-slate-300 leading-relaxed list-decimal list-inside">
+                <li>Open the link in <strong class="text-slate-100">Chrome</strong>.</li>
+                <li>Tap <strong class="text-slate-100">Install App</strong> or open the <strong class="text-slate-100">⋮</strong> menu.</li>
+                <li>Tap <strong class="text-slate-100">Install app</strong> to add it to your app drawer.</li>
+              </ol>
+            </div>
+          </div>
+          <p id="install-ios-profile-note" class="hidden text-[11px] leading-relaxed text-emerald-300"></p>
+        </div>
+
+
+        <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-end">
+          <button
+            type="button"
+            id="install-done-btn"
+            class="btn-tactile min-h-[40px] px-4 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg whitespace-nowrap cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="whats-new-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="whats-new-title"
+      aria-describedby="whats-new-subtitle"
+      class="hidden fixed inset-0 z-[55] flex items-center justify-center p-4 bg-slate-950/85 overflow-y-auto"
+    >
+      <div class="w-full max-w-md rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl my-auto">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <div
+              class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300"
+              aria-hidden="true"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="whats-new-title" class="font-display text-lg font-bold text-slate-50">
+                What's New
+              </h2>
+              <p id="whats-new-subtitle" class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-300">
+                Here is a quick look at what just changed on Pancake's Games.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="whats-new-close-btn"
+            aria-label="Close What's New"
+            class="btn-tactile min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-50 hover:border-slate-500 cursor-pointer shrink-0"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <ul class="mt-5 divide-y divide-slate-800/90 text-sm">
+          <li class="py-3 first:pt-0">
+            <p class="font-semibold text-slate-100">1v1.LOL Is Back</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-300">
+              Play 1v1.LOL right here without GitHub links, with smoother loading and saved progress.
+            </p>
+          </li>
+          <li class="py-3">
+            <p class="font-semibold text-slate-100">Install on Your Phone</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-300">
+              Use the Get Mobile App button to add Pancake's Games to your iPhone, iPad, or Android Home Screen.
+            </p>
+          </li>
+          <li class="py-3">
+            <p class="font-semibold text-slate-100">Quick Site Tour</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-300">
+              New visitors get a short walkthrough showing how to search games, save favorites, and use the built-in browser.
+            </p>
+          </li>
+          <li class="py-3 last:pb-0">
+            <p class="font-semibold text-slate-100">More Reliable Games</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-300">
+              Removed blocked GitHub-hosted games so the catalog stays playable everywhere.
+            </p>
+          </li>
+        </ul>
+
+        <div class="mt-5 pt-4 border-t border-slate-800">
+          <button
+            type="button"
+            id="whats-new-got-it-btn"
+            class="btn-tactile min-h-[44px] w-full py-2.5 px-4 text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.45)]"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="offline-banner"
+      role="status"
+      aria-live="polite"
+      class="hidden fixed bottom-4 left-4 z-[65] flex items-center gap-2 rounded-xl border border-amber-400/45 bg-slate-900/95 px-3.5 py-2 text-xs font-medium text-amber-200 shadow-xl"
+    >
+      <svg class="h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="2" y1="2" x2="22" y2="22" />
+        <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+        <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+        <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
+        <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
+        <path d="M5 12.86a10 10 0 0 1 5.17-2.89" />
+        <line x1="12" y1="20" x2="12.01" y2="20" />
+      </svg>
+      <span>Offline Mode — Cached app &amp; local saves active</span>
     </div>
 
     <script type="module" src="./src/app.js"></script>

@@ -486,3 +486,16 @@
 .wt-toast-enter {
   animation: wtCardEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+.btn-tactile,
+button,
+a {
+  touch-action: manipulation;
+}
+
+@media (display-mode: standalone) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
