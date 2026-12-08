@@ -1784,7 +1784,31 @@ function launchGame(gameId, options = {}) {
   renderCatalog();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  iframeEl.addEventListener('load', () => {
+  iframeEl.addEventListener('load', async () => {
+    try {
+      const doc = iframeEl.contentDocument;
+      if (doc && doc.getElementById('hero-section') && !iframeEl.dataset.swRecovered) {
+        iframeEl.dataset.swRecovered = '1';
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((reg) => reg.unregister()));
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys
+              .filter((k) => k.includes('workbox') || k.includes('local-games'))
+              .map((k) => caches.delete(k))
+          );
+        }
+        const bustUrl = new URL(iframeConfig.src, window.location.href);
+        bustUrl.searchParams.set('_swfix', String(Date.now()));
+        iframeEl.src = bustUrl.toString();
+        return;
+      }
+    } catch {
+      // Cross-origin iframes throw on contentDocument access
+    }
     try {
       iframeEl.focus();
     } catch {
@@ -4517,6 +4541,9 @@ function initPWAAndMobileInstall() {
   try {
     registerSW({
       immediate: false,
+      onRegisteredSW(_swUrl, registration) {
+        registration?.update?.().catch(() => {});
+      },
       onRegisterError(error) {
         console.warn('Service worker registration skipped:', error);
       },

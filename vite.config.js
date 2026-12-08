@@ -17,7 +17,6 @@ export default defineConfig(() => {
         includeAssets: [
           'favicon.ico',
           'apple-touch-icon.png',
-          'icon.svg',
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
@@ -57,8 +56,13 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          navigateFallback: 'index.html',
+          navigateFallbackAllowlist: [/^\/$/, /^\/index\.html$/],
+          navigateFallbackDenylist: [/^\/games\//, /^\/browser\.html/, /^\/logos\//, /^\/assets\//],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          globIgnores: ['**/assets/**', '**/games/**', '**/logos/**'],
+          globIgnores: ['**/assets/aistudio/**', '**/games/**', '**/logos/**'],
           runtimeCaching: [
             {
               urlPattern: /\/games\.json$/i,
@@ -76,9 +80,9 @@ export default defineConfig(() => {
             },
             {
               urlPattern: /\/(logos|games)\/.+/i,
-              handler: 'StaleWhileRevalidate',
+              handler: 'NetworkFirst',
               options: {
-                cacheName: 'local-games-assets-cache',
+                cacheName: 'local-games-assets-v2',
                 expiration: {
                   maxEntries: 120,
                   maxAgeSeconds: 60 * 60 * 24 * 14,
