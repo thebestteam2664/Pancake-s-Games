@@ -30,6 +30,44 @@ const STORAGE_WALKTHROUGH_DONE_KEY = 'pancakes_games_walkthrough_done_v1';
 const SESSION_WHATS_NEW_KEY = 'pancakes_games_whats_new_session_v1';
 const STORAGE_WHATS_NEW_SEEN_AT_KEY = 'pancakes_games_whats_new_seen_at_v1';
 const WHATS_NEW_COOLDOWN_MS = 10 * 60 * 1000;
+const WHATS_NEW_ITEMS = [
+  {
+    title: 'Updated What’s New & Mobile Layout',
+    description:
+      'Every new feature, game, and fix now includes its date underneath, and the whole site fits better on phones, tablets, and PCs.',
+    date: 'December 8, 2026',
+  },
+  {
+    title: 'Restored the Hamster Website Logo',
+    description:
+      'Brought back your hamster photo for the browser tab icon, phone Home Screen icon, and app shortcuts.',
+    date: 'December 8, 2026',
+  },
+  {
+    title: 'Fixed Some Bugs in 1v1.lol & Game Loading',
+    description:
+      'Fixed a caching issue so 1v1.lol and other games open properly inside the player instead of loading the homepage.',
+    date: 'December 8, 2026',
+  },
+  {
+    title: 'Added Phone & PC Shortcuts',
+    description:
+      'Use Get App & PC Shortcut to add Pancake’s Games to your phone Home Screen or download a Windows or Mac desktop shortcut.',
+    date: 'December 8, 2026',
+  },
+  {
+    title: 'Rebuilt 1v1.lol Without GitHub Links',
+    description:
+      'Removed blocked GitHub-hosted games and rebuilt 1v1.lol so it loads reliably everywhere with saved progress.',
+    date: 'December 8, 2026',
+  },
+  {
+    title: 'Added New-User Walkthrough',
+    description:
+      'New visitors and guests get an optional interactive tour showing how to search, save favorites, use the browser, and report bugs.',
+    date: 'December 8, 2026',
+  },
+];
 const FEATURED_GAME_IDS = ['1v1-lol', 'football-bros', 'ragdoll-hit', 'fnaf-1', 'slope'];
 const FEATURED_AUTO_MS = 5000;
 const CLOUD_AUTOSYNC_INTERVAL_MS = 25000;
@@ -276,6 +314,7 @@ const els = {
   installModeStatus: document.getElementById('install-mode-status'),
   installDoneBtn: document.getElementById('install-done-btn'),
   whatsNewModal: document.getElementById('whats-new-modal'),
+  whatsNewList: document.getElementById('whats-new-list'),
   whatsNewCloseBtn: document.getElementById('whats-new-close-btn'),
   whatsNewGotItBtn: document.getElementById('whats-new-got-it-btn'),
   footerWhatsNewBtn: document.getElementById('footer-whats-new-btn'),
@@ -1448,21 +1487,21 @@ function createCatalogCardElement(game, idxInBatch) {
   thumbBtn.addEventListener('click', () => launchGame(game.id));
 
   const body = document.createElement('div');
-  body.className = 'flex flex-1 flex-col justify-between p-5';
+  body.className = 'flex flex-1 flex-col justify-between p-3 sm:p-5';
 
   const top = document.createElement('div');
 
   const meta = document.createElement('p');
-  meta.className = 'card-meta-line text-xs text-slate-400 truncate';
+  meta.className = 'card-meta-line text-[11px] sm:text-xs text-slate-400 truncate';
   meta.textContent = buildCatalogCardMetaText(game, savedInfo, isFav);
 
   const title = document.createElement('h3');
   title.className =
-    'mt-1.5 font-display text-lg font-bold text-slate-50 leading-snug group-hover:text-amber-200 transition-colors';
+    'mt-1 sm:mt-1.5 font-display text-sm sm:text-lg font-bold text-slate-50 leading-snug line-clamp-2 sm:line-clamp-none group-hover:text-amber-200 transition-colors';
   title.textContent = game.title;
 
   const desc = document.createElement('p');
-  desc.className = 'mt-2 text-xs leading-relaxed text-slate-400 line-clamp-2';
+  desc.className = 'mt-1.5 sm:mt-2 text-[11px] sm:text-xs leading-relaxed text-slate-400 line-clamp-2';
   desc.textContent = game.description || '';
 
   top.appendChild(meta);
@@ -1470,11 +1509,11 @@ function createCatalogCardElement(game, idxInBatch) {
   top.appendChild(desc);
 
   const footer = document.createElement('div');
-  footer.className = 'mt-5 pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-2';
+  footer.className = 'mt-3.5 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 sm:gap-2';
 
   const playBtn = document.createElement('button');
   playBtn.type = 'button';
-  playBtn.className = `card-play-btn btn-tactile px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
+  playBtn.className = `card-play-btn btn-tactile min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
     isPlaying
       ? 'bg-emerald-500 text-slate-950'
       : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
@@ -1485,14 +1524,14 @@ function createCatalogCardElement(game, idxInBatch) {
   const fsBtn = document.createElement('button');
   fsBtn.type = 'button';
   fsBtn.className =
-    'btn-tactile px-3 py-2 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer';
+    'btn-tactile min-h-[36px] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-slate-100 bg-slate-800 hover:bg-slate-700 rounded-lg whitespace-nowrap shrink-0 cursor-pointer';
   fsBtn.textContent = 'Fullscreen';
   fsBtn.setAttribute('aria-label', `Play ${game.title} in fullscreen`);
   fsBtn.addEventListener('click', () => launchGame(game.id, { fullscreen: true }));
 
   const favBtn = document.createElement('button');
   favBtn.type = 'button';
-  favBtn.className = `card-fav-btn btn-tactile ml-auto px-3 py-2 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 cursor-pointer ${
+  favBtn.className = `card-fav-btn btn-tactile sm:ml-auto min-h-[36px] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium rounded-lg border whitespace-nowrap shrink-0 cursor-pointer ${
     isFav
       ? 'border-amber-400/60 text-amber-300 bg-amber-400/10'
       : 'border-slate-700 text-slate-300 hover:border-slate-500'
@@ -1508,7 +1547,7 @@ function createCatalogCardElement(game, idxInBatch) {
     const deleteSaveBtn = document.createElement('button');
     deleteSaveBtn.type = 'button';
     deleteSaveBtn.className =
-      'btn-tactile px-2.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:border-red-400 hover:bg-red-500/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer';
+      'btn-tactile min-h-[36px] px-2.5 py-1.5 sm:py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:border-red-400 hover:bg-red-500/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer';
     deleteSaveBtn.textContent = 'Delete Save';
     deleteSaveBtn.setAttribute('aria-label', `Delete saved progress for ${game.title}`);
     deleteSaveBtn.addEventListener('click', () => confirmDeleteSingleSave(game.id));
@@ -4144,6 +4183,38 @@ function markWhatsNewSeen() {
   }
 }
 
+function renderWhatsNewList() {
+  if (!els.whatsNewList) return;
+  const frag = document.createDocumentFragment();
+  WHATS_NEW_ITEMS.forEach((item, index) => {
+    const li = document.createElement('li');
+    li.className =
+      index === 0
+        ? 'py-3 first:pt-0'
+        : index === WHATS_NEW_ITEMS.length - 1
+          ? 'py-3 last:pb-0'
+          : 'py-3';
+
+    const titleEl = document.createElement('p');
+    titleEl.className = 'font-semibold text-slate-100';
+    titleEl.textContent = item.title;
+
+    const descEl = document.createElement('p');
+    descEl.className = 'mt-0.5 text-xs leading-relaxed text-slate-300';
+    descEl.textContent = item.description;
+
+    const dateEl = document.createElement('p');
+    dateEl.className = 'mt-1 text-[11px] font-mono text-amber-300/90';
+    dateEl.textContent = item.date;
+
+    li.appendChild(titleEl);
+    li.appendChild(descEl);
+    li.appendChild(dateEl);
+    frag.appendChild(li);
+  });
+  els.whatsNewList.replaceChildren(frag);
+}
+
 function isWhatsNewModalOpen() {
   return Boolean(els.whatsNewModal && !els.whatsNewModal.classList.contains('hidden'));
 }
@@ -4152,6 +4223,7 @@ function openWhatsNewModal({ force = false } = {}) {
   if (!els.whatsNewModal) return;
   if (!force && hasSeenWhatsNewRecently()) return;
   markWhatsNewSeen();
+  renderWhatsNewList();
   els.whatsNewModal.classList.remove('hidden');
   if (els.whatsNewGotItBtn) {
     els.whatsNewGotItBtn.focus();

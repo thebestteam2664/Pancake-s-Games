@@ -316,10 +316,6 @@
     color 180ms ease;
 }
 
-.btn-tactile:hover {
-  transform: translateY(-2px);
-}
-
 .btn-tactile:active {
   transform: scale(0.97);
 }
@@ -333,16 +329,30 @@
     border-color 200ms ease;
 }
 
-.game-card:hover {
-  transform: translateY(-4px);
-}
-
 .game-card-thumb {
   transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.group:hover .game-card-thumb {
-  transform: scale(1.045);
+@media (hover: hover) {
+  .btn-tactile:hover {
+    transform: translateY(-2px);
+  }
+  .game-card:hover {
+    transform: translateY(-4px);
+  }
+  .group:hover .game-card-thumb {
+    transform: scale(1.045);
+  }
+}
+
+.no-scrollbar {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Theater iframe sizing */
