@@ -27,6 +27,9 @@ const STORAGE_FAVORITES_KEY = 'pancakes_games_favorites_v1';
 const STORAGE_SAVES_KEY = 'pancakes_games_saves_v1';
 const STORAGE_ONBOARDED_KEY = 'pancakes_games_onboarded_v1';
 const STORAGE_WALKTHROUGH_DONE_KEY = 'pancakes_games_walkthrough_done_v1';
+const SESSION_WHATS_NEW_KEY = 'pancakes_games_whats_new_session_v1';
+const STORAGE_WHATS_NEW_SEEN_AT_KEY = 'pancakes_games_whats_new_seen_at_v1';
+const WHATS_NEW_COOLDOWN_MS = 10 * 60 * 1000;
 const FEATURED_GAME_IDS = ['1v1-lol', 'football-bros', 'ragdoll-hit', 'fnaf-1', 'slope'];
 const FEATURED_AUTO_MS = 5000;
 const CLOUD_AUTOSYNC_INTERVAL_MS = 25000;
@@ -266,6 +269,10 @@ const els = {
   installCopyLinkBtn: document.getElementById('install-copy-link-btn'),
   installIosProfileBtn: document.getElementById('install-ios-profile-btn'),
   installIosProfileNote: document.getElementById('install-ios-profile-note'),
+  installPcPwaBtn: document.getElementById('install-pc-pwa-btn'),
+  installPcWinBtn: document.getElementById('install-pc-win-btn'),
+  installPcMacBtn: document.getElementById('install-pc-mac-btn'),
+  installPcShortcutNote: document.getElementById('install-pc-shortcut-note'),
   installModeStatus: document.getElementById('install-mode-status'),
   installDoneBtn: document.getElementById('install-done-btn'),
   whatsNewModal: document.getElementById('whats-new-modal'),
@@ -2241,7 +2248,7 @@ function wireEvents() {
     });
   }
   if (els.footerWhatsNewBtn) {
-    els.footerWhatsNewBtn.addEventListener('click', openWhatsNewModal);
+    els.footerWhatsNewBtn.addEventListener('click', () => openWhatsNewModal({ force: true }));
   }
   if (els.whatsNewCloseBtn) {
     els.whatsNewCloseBtn.addEventListener('click', closeWhatsNewModal);
@@ -4081,12 +4088,46 @@ function closeWalkthroughPromptModal() {
   els.walkthroughPromptModal.classList.add('hidden');
 }
 
+function hasSeenWhatsNewRecently() {
+  try {
+    if (sessionStorage.getItem(SESSION_WHATS_NEW_KEY) === '1') {
+      return true;
+    }
+  } catch {
+    // Ignore restricted sessionStorage
+  }
+  try {
+    const lastSeenAt = Number(localStorage.getItem(STORAGE_WHATS_NEW_SEEN_AT_KEY) || 0);
+    if (lastSeenAt > 0 && Date.now() - lastSeenAt < WHATS_NEW_COOLDOWN_MS) {
+      return true;
+    }
+  } catch {
+    // Ignore restricted localStorage
+  }
+  return false;
+}
+
+function markWhatsNewSeen() {
+  try {
+    sessionStorage.setItem(SESSION_WHATS_NEW_KEY, '1');
+  } catch {
+    // Ignore restricted sessionStorage
+  }
+  try {
+    localStorage.setItem(STORAGE_WHATS_NEW_SEEN_AT_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
 function isWhatsNewModalOpen() {
   return Boolean(els.whatsNewModal && !els.whatsNewModal.classList.contains('hidden'));
 }
 
-function openWhatsNewModal() {
+function openWhatsNewModal({ force = false } = {}) {
   if (!els.whatsNewModal) return;
+  if (!force && hasSeenWhatsNewRecently()) return;
+  markWhatsNewSeen();
   els.whatsNewModal.classList.remove('hidden');
   if (els.whatsNewGotItBtn) {
     els.whatsNewGotItBtn.focus();
@@ -4095,6 +4136,7 @@ function openWhatsNewModal() {
 
 function closeWhatsNewModal() {
   if (!els.whatsNewModal) return;
+  markWhatsNewSeen();
   els.whatsNewModal.classList.add('hidden');
   if (state.whatsNew.pendingWelcome) {
     state.whatsNew.pendingWelcome = false;
@@ -4307,6 +4349,47 @@ function isInEmbeddedFrame() {
   }
 }
 
+function downloadDesktopShortcutFile(type) {
+  const appUrl = getAppShareUrl();
+  const isMac = type === 'mac';
+  const filename = isMac ? 'PancakesGames.webloc' : 'PancakesGames.url';
+  const content = isMac
+    ? [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+        '<plist version="1.0">',
+        '<dict>',
+        '  <key>URL</key>',
+        `  <string>${escapeXml(appUrl)}</string>`,
+        '</dict>',
+        '</plist>',
+      ].join('\n')
+    : `[InternetShortcut]\r\nURL=${appUrl}\r\n`;
+  const mimeType = isMac ? 'application/x-apple-aspen-config' : 'application/internet-shortcut';
+
+  try {
+    const blob = new Blob([content], { type: mimeType });
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+
+    if (els.installPcShortcutNote) {
+      els.installPcShortcutNote.textContent = `Downloaded ${filename}! Drag it from your Downloads folder onto your Desktop to open Pancake's Games in one click.`;
+      els.installPcShortcutNote.classList.remove('hidden');
+    }
+  } catch {
+    if (els.installPcShortcutNote) {
+      els.installPcShortcutNote.textContent = 'Could not download the shortcut file — use Chrome or Edge ⋮ -> Create shortcut instead.';
+      els.installPcShortcutNote.classList.remove('hidden');
+    }
+  }
+}
+
 function updatePWAInstallUI() {
   const { isInstalled, isIOS, deferredPrompt } = state.pwa;
   const inIframe = isInEmbeddedFrame();
@@ -4320,10 +4403,13 @@ function updatePWAInstallUI() {
       ? 'Install App'
       : isIOS
         ? 'Install on iPhone / iPad'
-        : 'Get Mobile App';
+        : 'Get App & PC Shortcut';
   }
   if (els.installNowBtn) {
     els.installNowBtn.classList.toggle('hidden', isInstalled);
+  }
+  if (els.installPcPwaBtn) {
+    els.installPcPwaBtn.classList.toggle('hidden', isInstalled || !deferredPrompt);
   }
   if (els.installIframeNotice) {
     els.installIframeNotice.classList.toggle('hidden', !inIframe || isInstalled);
@@ -4343,7 +4429,7 @@ function updatePWAInstallUI() {
         'On iPhone and iPad, tap Install on Phone Now above or use Safari Share -> Add to Home Screen.';
     } else {
       els.installModeStatus.textContent =
-        'Point your phone camera at this QR code or copy the link to install on iPhone, iPad, or Android for $0.';
+        'Point your phone camera at this QR code or use the PC shortcut buttons below to add it for $0.';
     }
   }
 }
@@ -4352,6 +4438,9 @@ function openInstallModal() {
   if (!els.installAppModal) return;
   if (els.installIosProfileNote) {
     els.installIosProfileNote.classList.add('hidden');
+  }
+  if (els.installPcShortcutNote) {
+    els.installPcShortcutNote.classList.add('hidden');
   }
   updatePWAInstallUI();
   renderInstallQRCode();
@@ -4427,7 +4516,7 @@ function updateOfflineBanner() {
 function initPWAAndMobileInstall() {
   try {
     registerSW({
-      immediate: true,
+      immediate: false,
       onRegisterError(error) {
         console.warn('Service worker registration skipped:', error);
       },
@@ -4510,6 +4599,15 @@ function initPWAAndMobileInstall() {
   }
   if (els.installIosProfileBtn) {
     els.installIosProfileBtn.addEventListener('click', downloadIOSMobileConfig);
+  }
+  if (els.installPcPwaBtn) {
+    els.installPcPwaBtn.addEventListener('click', triggerNativePWAInstall);
+  }
+  if (els.installPcWinBtn) {
+    els.installPcWinBtn.addEventListener('click', () => downloadDesktopShortcutFile('win'));
+  }
+  if (els.installPcMacBtn) {
+    els.installPcMacBtn.addEventListener('click', () => downloadDesktopShortcutFile('mac'));
   }
 }
 
