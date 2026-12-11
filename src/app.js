@@ -7,8 +7,10 @@ import {
   signOutAccount,
   loadUserAccountData,
   ensureUserProfile,
-  ensureOwnerLock,
+  ensureStaffLock,
   isOwnerAccount,
+  isStaffAdminAccount,
+  getAccountRole,
   syncFavoritesToCloud,
   syncSingleGameToCloud,
   deleteRemoteSingleGameSave,
@@ -18,9 +20,40 @@ import {
   adminFetchAllAccounts,
   adminInspectUserAccount,
   adminDeleteUserAccount,
+  ownerWipeUserSaves,
+  ownerDeleteSingleGameSave,
   submitGameSuggestion,
   adminFetchGameSuggestions,
+  updateSuggestionStatus,
   adminDeleteGameSuggestion,
+  validatePinFormat,
+  fetchPanelPinState,
+  verifyPanelPin,
+  setPanelPin,
+  removePanelPin,
+  fetchAdminMatthewPinStatus,
+  submitDeletionRequest,
+  fetchDeletionRequests,
+  resolveDeletionRequest,
+  withdrawDeletionRequest,
+  clearResolvedDeletionRequests,
+  fetchModeratedUsers,
+  moderateUserAccount,
+  clearUserModeration,
+  fetchDeletedAccountsHistory,
+  fetchSiteAnnouncement,
+  subscribeToSiteAnnouncement,
+  saveSiteAnnouncement,
+  fetchSiteSettings,
+  saveSiteSettings,
+  logStaffAction,
+  fetchStaffLogs,
+  clearStaffLogs,
+  fetchStaffMessages,
+  sendStaffMessage,
+  deleteStaffMessage,
+  clearAllStaffMessages,
+  subscribeToStaffRealtimeFeed,
 } from './firebaseAccount.js';
 
 const STORAGE_FAVORITES_KEY = 'pancakes_games_favorites_v1';
@@ -29,8 +62,39 @@ const STORAGE_ONBOARDED_KEY = 'pancakes_games_onboarded_v1';
 const STORAGE_WALKTHROUGH_DONE_KEY = 'pancakes_games_walkthrough_done_v1';
 const SESSION_WHATS_NEW_KEY = 'pancakes_games_whats_new_session_v1';
 const STORAGE_WHATS_NEW_SEEN_AT_KEY = 'pancakes_games_whats_new_seen_at_v1';
+const SESSION_ANNOUNCEMENT_SEEN_KEY = 'pancakes_games_announcement_seen_sig_v1';
 const WHATS_NEW_COOLDOWN_MS = 10 * 60 * 1000;
 const WHATS_NEW_ITEMS = [
+  {
+    title: 'Owner ↔ Admin Chat, Live Panel Notifications & Announcement Type',
+    description:
+      'Fixed live site-wide announcements with a dedicated Announcement type, added direct Owner ↔ Admin messaging inside the panel, and added an unread notification dot on the panel button.',
+    date: 'December 11, 2026',
+  },
+  {
+    title: 'Featured Game Spotlight, Game Maintenance Badges & Staff Controls',
+    description:
+      'Added a rotating Featured Game Spotlight pick, clear Under Maintenance badges for games undergoing repairs, plus staff audit logs, report replies, and faster management tools.',
+    date: 'December 11, 2026',
+  },
+  {
+    title: 'Site-Wide Announcements, Scrollable Panel & Auto-Locking PINs',
+    description:
+      'Added site-wide announcement popups after What’s New for everyone, smooth scrolling across the Control Panel menu, and automatic Panel PIN locking whenever you close your panel.',
+    date: 'December 11, 2026',
+  },
+  {
+    title: 'Admin Panel, Moderation & Custom Panel PINs',
+    description:
+      'Added tiered staff admin tools, account deletion requests with owner review, player moderation & save management, and custom Panel Access PINs.',
+    date: 'December 11, 2026',
+  },
+  {
+    title: 'Fixed Game Pictures, HTML Games & Auto-Closing Reports',
+    description:
+      'Fixed missing game thumbnails with auto-retry and cover art fallbacks, switched Stickman Hook, Cluster Rush, and FNAF 4 to cleaner builds, and made the Suggest/Report box close automatically after sending.',
+    date: 'December 11, 2026',
+  },
   {
     title: 'Updated What’s New & Mobile Layout',
     description:
@@ -104,12 +168,35 @@ const state = {
     user: null,
     username: '',
     isOwner: false,
+    isAdmin: false,
+    role: 'player',
     mode: 'signup',
     busy: false,
     suppressNextAuthSync: false,
     onboardPromptChecked: false,
     lastCloudSyncAt: {},
     noteSyncTimer: null,
+  },
+  panelPin: {
+    hasPin: false,
+    unlocked: false,
+    checking: false,
+    busy: false,
+  },
+  announcement: {
+    data: null,
+    dismissed: false,
+    unsub: null,
+  },
+  siteSettings: {
+    featuredGameId: '',
+    featuredTagline: '',
+    disabledGameIds: [],
+    disabledSet: new Set(),
+    maintenanceMode: false,
+    maintenanceMessage: '',
+    updatedByUsername: '',
+    updatedAtMs: 0,
   },
   suggest: {
     mode: 'game',
@@ -119,15 +206,48 @@ const state = {
   },
   admin: {
     activeTab: 'accounts',
+    accountsFilter: 'all',
+    accountsSort: 'default',
+    requestsFilter: 'pending',
     suggestionsFilter: 'all',
+    suggestionsStatusFilter: 'all',
+    suggestionsSearchQuery: '',
+    spotlightSearch: '',
+    gameToggleSearch: '',
     accounts: [],
+    deletionRequests: [],
+    moderatedMap: new Map(),
+    deletedAccounts: [],
     suggestions: [],
+    staffLogs: [],
+    messages: [],
+    matthewPinStatus: null,
     selectedUid: null,
     selectedDetails: null,
+    inspectorActionMode: null,
     searchQuery: '',
     loading: false,
+    requestsLoading: false,
     suggestionsLoading: false,
+    messagesLoading: false,
+    messagesBusy: false,
+    toolsLoading: false,
     inspectLoading: false,
+    staffFeedUnsub: null,
+    staffFeedUid: '',
+    unreadCounts: {
+      total: 0,
+      messages: 0,
+      suggestions: 0,
+      requests: 0,
+      logs: 0,
+    },
+    seenTimestamps: {
+      messagesMs: 0,
+      suggestionsMs: 0,
+      requestsMs: 0,
+      logsMs: 0,
+    },
   },
   loading: true,
   error: null,
@@ -231,18 +351,108 @@ const els = {
   accountCancelBtn: document.getElementById('account-cancel-btn'),
   accountSubmitBtn: document.getElementById('account-submit-btn'),
   openAdminPanelBtn: document.getElementById('open-admin-panel-btn'),
+  openAdminPanelLabel: document.getElementById('open-admin-panel-label'),
+  adminPanelNotifBadge: document.getElementById('admin-panel-notif-badge'),
+  panelPinModal: document.getElementById('panel-pin-modal'),
+  panelPinModalTitle: document.getElementById('panel-pin-modal-title'),
+  panelPinModalSubtitle: document.getElementById('panel-pin-modal-subtitle'),
+  panelPinUnlockForm: document.getElementById('panel-pin-unlock-form'),
+  panelPinUnlockInput: document.getElementById('panel-pin-unlock-input'),
+  panelPinUnlockError: document.getElementById('panel-pin-unlock-error'),
+  panelPinUnlockCancelBtn: document.getElementById('panel-pin-unlock-cancel-btn'),
+  panelPinUnlockSubmitBtn: document.getElementById('panel-pin-unlock-submit-btn'),
   adminPanelModal: document.getElementById('admin-panel-modal'),
+  adminPanelTitle: document.getElementById('admin-panel-title'),
+  adminRoleBadge: document.getElementById('admin-role-badge'),
+  adminPanelSubtitle: document.getElementById('admin-panel-subtitle'),
   adminAccountCount: document.getElementById('admin-account-count'),
+  adminMarkReadBtn: document.getElementById('admin-mark-read-btn'),
   adminRefreshBtn: document.getElementById('admin-refresh-btn'),
   adminCloseBtn: document.getElementById('admin-close-btn'),
+  adminPinSetupNudge: document.getElementById('admin-pin-setup-nudge'),
+  adminPinNudgeBtn: document.getElementById('admin-pin-nudge-btn'),
+  adminStatAccounts: document.getElementById('admin-stat-accounts'),
+  adminStatRequests: document.getElementById('admin-stat-requests'),
+  adminStatReports: document.getElementById('admin-stat-reports'),
+  adminStatModerated: document.getElementById('admin-stat-moderated'),
   adminTabAccounts: document.getElementById('admin-tab-accounts'),
+  adminTabRequests: document.getElementById('admin-tab-requests'),
   adminTabSuggestions: document.getElementById('admin-tab-suggestions'),
+  adminTabMessages: document.getElementById('admin-tab-messages'),
+  adminTabTools: document.getElementById('admin-tab-tools'),
+  adminTabPin: document.getElementById('admin-tab-pin'),
   adminSearchInput: document.getElementById('admin-search-input'),
   adminStatusBox: document.getElementById('admin-status-box'),
   adminAccountsView: document.getElementById('admin-accounts-view'),
   adminAccountsList: document.getElementById('admin-accounts-list'),
   adminAccountInspector: document.getElementById('admin-account-inspector'),
+  adminRequestsView: document.getElementById('admin-requests-view'),
   adminSuggestionsView: document.getElementById('admin-suggestions-view'),
+  adminMessagesView: document.getElementById('admin-messages-view'),
+  adminChatPartnerLabel: document.getElementById('admin-chat-partner-label'),
+  adminChatClearBtn: document.getElementById('admin-chat-clear-btn'),
+  adminMessagesList: document.getElementById('admin-messages-list'),
+  adminMessageForm: document.getElementById('admin-message-form'),
+  adminMessageInput: document.getElementById('admin-message-input'),
+  adminMessageSendBtn: document.getElementById('admin-message-send-btn'),
+  adminToolsView: document.getElementById('admin-tools-view'),
+  adminPinView: document.getElementById('admin-pin-view'),
+  adminAnnounceStatusBadge: document.getElementById('admin-announce-status-badge'),
+  adminAnnounceEnabled: document.getElementById('admin-announce-enabled'),
+  adminAnnounceTitle: document.getElementById('admin-announce-title'),
+  adminAnnounceTone: document.getElementById('admin-announce-tone'),
+  adminAnnounceMessage: document.getElementById('admin-announce-message'),
+  adminAnnounceFeedback: document.getElementById('admin-announce-feedback'),
+  adminAnnouncePreviewBtn: document.getElementById('admin-announce-preview-btn'),
+  adminAnnounceClearBtn: document.getElementById('admin-announce-clear-btn'),
+  adminAnnounceSaveBtn: document.getElementById('admin-announce-save-btn'),
+  adminSpotlightSearch: document.getElementById('admin-spotlight-search'),
+  adminSpotlightSelect: document.getElementById('admin-spotlight-select'),
+  adminSpotlightTagline: document.getElementById('admin-spotlight-tagline'),
+  adminSpotlightClearBtn: document.getElementById('admin-spotlight-clear-btn'),
+  adminSpotlightSaveBtn: document.getElementById('admin-spotlight-save-btn'),
+  adminSpotlightFeedback: document.getElementById('admin-spotlight-feedback'),
+  adminDisabledGamesCount: document.getElementById('admin-disabled-games-count'),
+  adminDisabledGamesChips: document.getElementById('admin-disabled-games-chips'),
+  adminGameToggleSearch: document.getElementById('admin-game-toggle-search'),
+  adminGameToggleResults: document.getElementById('admin-game-toggle-results'),
+  adminGameToggleFeedback: document.getElementById('admin-game-toggle-feedback'),
+  adminMaintenanceCard: document.getElementById('admin-maintenance-card'),
+  adminMaintenanceEnabled: document.getElementById('admin-maintenance-enabled'),
+  adminMaintenanceMessage: document.getElementById('admin-maintenance-message'),
+  adminMaintenanceSaveBtn: document.getElementById('admin-maintenance-save-btn'),
+  adminMaintenanceFeedback: document.getElementById('admin-maintenance-feedback'),
+  adminOwnerStaffCard: document.getElementById('admin-owner-staff-card'),
+  adminMatthewPinStatus: document.getElementById('admin-matthew-pin-status'),
+  adminResetMatthewPinBtn: document.getElementById('admin-reset-matthew-pin-btn'),
+  adminExportAccountsBtn: document.getElementById('admin-export-accounts-btn'),
+  adminExportReportsBtn: document.getElementById('admin-export-reports-btn'),
+  adminClearLogsBtn: document.getElementById('admin-clear-logs-btn'),
+  adminStaffLogList: document.getElementById('admin-staff-log-list'),
+  adminDeletedLogList: document.getElementById('admin-deleted-log-list'),
+  panelPinStatusText: document.getElementById('panel-pin-status-text'),
+  panelPinStatusBadge: document.getElementById('panel-pin-status-badge'),
+  panelPinSettingsForm: document.getElementById('panel-pin-settings-form'),
+  panelPinNewInput: document.getElementById('panel-pin-new-input'),
+  panelPinConfirmInput: document.getElementById('panel-pin-confirm-input'),
+  panelPinSettingsFeedback: document.getElementById('panel-pin-settings-feedback'),
+  panelPinRemoveBtn: document.getElementById('panel-pin-remove-btn'),
+  panelPinSaveBtn: document.getElementById('panel-pin-save-btn'),
+  siteAnnouncementBanner: document.getElementById('site-announcement-banner'),
+  siteAnnouncementBadge: document.getElementById('site-announcement-badge'),
+  siteAnnouncementTitle: document.getElementById('site-announcement-title'),
+  siteAnnouncementBody: document.getElementById('site-announcement-body'),
+  siteAnnouncementDismissBtn: document.getElementById('site-announcement-dismiss-btn'),
+  siteMaintenanceBanner: document.getElementById('site-maintenance-banner'),
+  siteMaintenanceMessage: document.getElementById('site-maintenance-message'),
+  siteAnnouncementModal: document.getElementById('site-announcement-modal'),
+  siteAnnouncementModalCard: document.getElementById('site-announcement-modal-card'),
+  siteAnnouncementModalBadge: document.getElementById('site-announcement-modal-badge'),
+  siteAnnouncementModalMeta: document.getElementById('site-announcement-modal-meta'),
+  siteAnnouncementModalTitle: document.getElementById('site-announcement-modal-title'),
+  siteAnnouncementModalBody: document.getElementById('site-announcement-modal-body'),
+  siteAnnouncementModalCloseBtn: document.getElementById('site-announcement-modal-close-btn'),
+  siteAnnouncementModalOkBtn: document.getElementById('site-announcement-modal-ok-btn'),
   heroSuggestGameBtn: document.getElementById('hero-suggest-game-btn'),
   catalogSuggestGameBtn: document.getElementById('catalog-suggest-game-btn'),
   footerSuggestGameBtn: document.getElementById('footer-suggest-game-btn'),
@@ -293,6 +503,7 @@ const els = {
   wtBackBtn: document.getElementById('wt-back-btn'),
   wtNextBtn: document.getElementById('wt-next-btn'),
   walkthroughToast: document.getElementById('walkthrough-toast'),
+  walkthroughToastTitle: document.getElementById('walkthrough-toast-title'),
   walkthroughToastBody: document.getElementById('walkthrough-toast-body'),
   walkthroughToastClose: document.getElementById('walkthrough-toast-close'),
   heroInstallAppBtn: document.getElementById('hero-install-app-btn'),
@@ -588,34 +799,127 @@ function getGameById(gameId) {
   return state.gameById.get(gameId) || state.games.find((g) => g.id === gameId) || null;
 }
 
+function escapeSvgText(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getGamePalette(category) {
+  switch (String(category || '').toLowerCase()) {
+    case 'sports':
+      return { bg1: '#064e3b', bg2: '#0f172a', accent: '#34d399' };
+    case 'action':
+      return { bg1: '#7c2d12', bg2: '#0f172a', accent: '#fb923c' };
+    case 'horror':
+      return { bg1: '#4c0519', bg2: '#09090b', accent: '#f43f5e' };
+    case 'racing':
+      return { bg1: '#1e3a8a', bg2: '#0f172a', accent: '#38bdf8' };
+    case 'idle':
+      return { bg1: '#4c1d95', bg2: '#0f172a', accent: '#c084fc' };
+    default:
+      return { bg1: '#78350f', bg2: '#0f172a', accent: '#fbbf24' };
+  }
+}
+
+function buildFallbackGameCoverDataUrl(game) {
+  const title = (game && game.title) ? String(game.title).trim() : 'Game';
+  const category = (game && game.category) ? String(game.category).trim() : 'Arcade';
+  const { bg1, bg2, accent } = getGamePalette(category);
+  const words = title.split(/\s+/).filter(Boolean);
+  const monogram = (words.length >= 2 ? words[0][0] + words[1][0] : title.slice(0, 2)).toUpperCase();
+  const safeTitle = escapeSvgText(title.length > 22 ? `${title.slice(0, 20)}...` : title);
+  const safeCategory = escapeSvgText(category.toUpperCase());
+  const safeMonogram = escapeSvgText(monogram);
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 256" width="320" height="256">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${bg1}"/>
+        <stop offset="100%" stop-color="${bg2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="320" height="256" rx="16" fill="url(#g)"/>
+    <circle cx="160" cy="108" r="68" fill="${accent}" fill-opacity="0.14"/>
+    <circle cx="160" cy="108" r="46" fill="#020617" fill-opacity="0.72" stroke="${accent}" stroke-width="3"/>
+    <text x="160" y="121" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="34" font-weight="800" fill="${accent}">${safeMonogram}</text>
+    <rect x="110" y="20" width="100" height="22" rx="11" fill="#020617" fill-opacity="0.65" stroke="${accent}" stroke-opacity="0.45"/>
+    <text x="160" y="35" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="${accent}">${safeCategory}</text>
+    <text x="160" y="202" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="700" fill="#f8fafc">${safeTitle}</text>
+    <text x="160" y="226" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="#94a3b8">PLAY NOW</text>
+  </svg>`;
+
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+async function clearStaleLocalAssetCaches() {
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((k) => k.includes('local-games-assets') && !k.includes('v3'))
+          .map((k) => caches.delete(k))
+      );
+    }
+  } catch {
+    // Ignore CacheStorage restrictions
+  }
+}
+
+function attachResilientGameImage(img, game, { fallbackClassName } = {}) {
+  const resolved = game && game.thumbnail ? resolveAssetUrl(game.thumbnail) : '';
+  if (!resolved) {
+    img.src = buildFallbackGameCoverDataUrl(game);
+    if (fallbackClassName) img.className = fallbackClassName;
+    return;
+  }
+
+  img.referrerPolicy = 'no-referrer';
+  img.dataset.imgAttempt = '0';
+
+  img.addEventListener('error', async () => {
+    const attempt = Number(img.dataset.imgAttempt || '0');
+    if (attempt === 0) {
+      img.dataset.imgAttempt = '1';
+      if (resolved.startsWith('./') || resolved.startsWith('/')) {
+        await clearStaleLocalAssetCaches();
+      } else {
+        img.referrerPolicy = '';
+      }
+      const sep = resolved.includes('?') ? '&' : '?';
+      img.src = `${resolved}${sep}_imgfix=${Date.now()}`;
+      return;
+    }
+
+    if (attempt === 1) {
+      img.dataset.imgAttempt = '2';
+      img.referrerPolicy = '';
+      if (fallbackClassName) img.className = fallbackClassName;
+      img.src = buildFallbackGameCoverDataUrl(game);
+    }
+  });
+
+  img.src = resolved;
+}
+
 function buildThumbnailContainer(game) {
   const wrapper = document.createElement('div');
   wrapper.className =
     'relative aspect-[5/4] w-full overflow-hidden bg-slate-950/95 border-b border-slate-800/80 flex items-center justify-center';
 
-  if (game.thumbnail) {
-    const img = document.createElement('img');
-    img.src = resolveAssetUrl(game.thumbnail);
-    img.alt = `${game.title} official logo`;
-    img.referrerPolicy = 'no-referrer';
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.className = 'game-card-thumb h-full w-full object-contain p-1.5';
-    img.addEventListener('error', () => {
-      img.remove();
-      const fallback = document.createElement('span');
-      fallback.className = 'font-display text-lg font-bold text-slate-400 px-4 text-center';
-      fallback.textContent = game.title;
-      wrapper.appendChild(fallback);
-    });
-    wrapper.appendChild(img);
-    return wrapper;
-  }
-
-  const fallback = document.createElement('span');
-  fallback.className = 'font-display text-lg font-bold text-slate-400 px-4 text-center';
-  fallback.textContent = game.title;
-  wrapper.appendChild(fallback);
+  const img = document.createElement('img');
+  img.alt = `${game.title} official logo`;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.className = 'game-card-thumb h-full w-full object-contain p-1.5';
+  attachResilientGameImage(img, game, {
+    fallbackClassName: 'game-card-thumb h-full w-full object-cover',
+  });
+  wrapper.appendChild(img);
   return wrapper;
 }
 
@@ -663,13 +967,36 @@ function syncHeroFeaturedCta(animateSwap = false) {
   }
 }
 
+function isGameDisabled(gameId) {
+  return Boolean(
+    gameId &&
+      state.siteSettings &&
+      state.siteSettings.disabledSet instanceof Set &&
+      state.siteSettings.disabledSet.has(gameId)
+  );
+}
+
+function isBlockedByMaintenance() {
+  return Boolean(state.siteSettings && state.siteSettings.maintenanceMode && !hasStaffPanelAccess());
+}
+
 function getFeaturedGames() {
   const picked = [];
   const usedIds = new Set();
 
+  const spotlightId = state.siteSettings && state.siteSettings.featuredGameId;
+  if (spotlightId && !isGameDisabled(spotlightId)) {
+    const spotlightMatch = state.games.find((g) => g.id === spotlightId);
+    if (spotlightMatch) {
+      picked.push(spotlightMatch);
+      usedIds.add(spotlightMatch.id);
+    }
+  }
+
   FEATURED_GAME_IDS.forEach((id) => {
+    if (picked.length >= 5) return;
     const match = state.games.find((g) => g.id === id);
-    if (match && !usedIds.has(match.id)) {
+    if (match && !usedIds.has(match.id) && !isGameDisabled(match.id)) {
       picked.push(match);
       usedIds.add(match.id);
     }
@@ -677,9 +1004,15 @@ function getFeaturedGames() {
 
   for (const game of state.games) {
     if (picked.length >= 5) break;
-    if (!usedIds.has(game.id)) {
+    if (!usedIds.has(game.id) && !isGameDisabled(game.id)) {
       picked.push(game);
       usedIds.add(game.id);
+    }
+  }
+
+  if (picked.length === 0) {
+    for (const game of state.games.slice(0, 5)) {
+      picked.push(game);
     }
   }
 
@@ -814,26 +1147,11 @@ function createFeaturedSlideElement(game) {
   const slide = document.createElement('div');
   slide.className = 'featured-slide relative w-full h-full shrink-0 flex items-center justify-center group';
 
-  if (game.thumbnail) {
-    const img = document.createElement('img');
-    img.src = resolveAssetUrl(game.thumbnail);
-    img.alt = `${game.title} featured game logo`;
-    img.referrerPolicy = 'no-referrer';
-    img.className = 'featured-slide-img h-full w-full max-h-[260px] object-contain p-5 pb-16 bg-slate-900/70';
-    img.addEventListener('error', () => {
-      img.remove();
-      const fallback = document.createElement('span');
-      fallback.className = 'font-display text-2xl font-bold text-slate-400 px-6 text-center pb-14';
-      fallback.textContent = game.title;
-      slide.prepend(fallback);
-    });
-    slide.appendChild(img);
-  } else {
-    const fallback = document.createElement('span');
-    fallback.className = 'font-display text-2xl font-bold text-slate-400 px-6 text-center pb-14';
-    fallback.textContent = game.title;
-    slide.appendChild(fallback);
-  }
+  const img = document.createElement('img');
+  img.alt = `${game.title} featured game logo`;
+  img.className = 'featured-slide-img h-full w-full max-h-[260px] object-contain p-5 pb-16 bg-slate-900/70';
+  attachResilientGameImage(img, game);
+  slide.appendChild(img);
 
   const overlay = document.createElement('div');
   overlay.className =
@@ -845,7 +1163,15 @@ function createFeaturedSlideElement(game) {
   const textWrap = document.createElement('div');
   const kicker = document.createElement('p');
   kicker.className = 'featured-slide-kicker text-xs font-medium text-amber-400';
-  kicker.textContent = `Featured Pick · ${game.category}`;
+  const isStaffSpotlight =
+    state.siteSettings && state.siteSettings.featuredGameId === game.id;
+  if (isStaffSpotlight && state.siteSettings.featuredTagline) {
+    kicker.textContent = `Staff Spotlight · ${state.siteSettings.featuredTagline} · ${game.category}`;
+  } else if (isStaffSpotlight) {
+    kicker.textContent = `Staff Spotlight · ${game.category}`;
+  } else {
+    kicker.textContent = `Featured Pick · ${game.category}`;
+  }
 
   const title = document.createElement('p');
   title.className = 'featured-slide-title mt-1 font-display text-2xl font-bold text-slate-50';
@@ -1268,16 +1594,15 @@ function renderSavedGames() {
     const left = document.createElement('div');
     left.className = 'flex items-center gap-3 min-w-0';
 
-    if (game.thumbnail) {
-      const icon = document.createElement('img');
-      icon.src = resolveAssetUrl(game.thumbnail);
-      icon.alt = game.title;
-      icon.referrerPolicy = 'no-referrer';
-      icon.loading = 'lazy';
-      icon.decoding = 'async';
-      icon.className = 'h-12 w-12 rounded-lg object-contain bg-slate-950/90 border border-slate-800 p-1 shrink-0';
-      left.appendChild(icon);
-    }
+    const icon = document.createElement('img');
+    icon.alt = game.title;
+    icon.loading = 'lazy';
+    icon.decoding = 'async';
+    icon.className = 'h-12 w-12 rounded-lg object-contain bg-slate-950/90 border border-slate-800 p-1 shrink-0';
+    attachResilientGameImage(icon, game, {
+      fallbackClassName: 'h-12 w-12 rounded-lg object-cover bg-slate-950/90 border border-slate-800 shrink-0',
+    });
+    left.appendChild(icon);
 
     const textWrap = document.createElement('div');
     textWrap.className = 'min-w-0 flex-1';
@@ -1465,6 +1790,8 @@ function createCatalogCardElement(game, idxInBatch) {
   const isPlaying = state.activeGameId === game.id;
   const isFav = state.favorites.has(game.id);
   const savedInfo = state.saves[game.id];
+  const disabledGame = isGameDisabled(game.id);
+  const staffUser = hasStaffPanelAccess();
 
   const card = document.createElement('article');
   card.dataset.gameId = game.id;
@@ -1475,7 +1802,9 @@ function createCatalogCardElement(game, idxInBatch) {
   card.className = `game-card${useEnterAnim ? ' game-card-enter' : ''} group flex flex-col rounded-2xl border ${
     isPlaying
       ? 'border-amber-400'
-      : 'border-slate-800/90 hover:border-amber-400/65'
+      : disabledGame
+        ? 'border-red-500/40'
+        : 'border-slate-800/90 hover:border-amber-400/65'
   } bg-slate-900/95 overflow-hidden`;
 
   const thumbBtn = document.createElement('button');
@@ -1505,6 +1834,13 @@ function createCatalogCardElement(game, idxInBatch) {
   desc.textContent = game.description || '';
 
   top.appendChild(meta);
+  if (disabledGame) {
+    const maintBadge = document.createElement('span');
+    maintBadge.className =
+      'mt-1 inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded bg-red-500/15 text-red-300 border border-red-500/35';
+    maintBadge.textContent = staffUser ? 'Maintenance (Staff Test)' : 'Under Maintenance';
+    top.appendChild(maintBadge);
+  }
   top.appendChild(title);
   top.appendChild(desc);
 
@@ -1516,9 +1852,17 @@ function createCatalogCardElement(game, idxInBatch) {
   playBtn.className = `card-play-btn btn-tactile min-h-[36px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer ${
     isPlaying
       ? 'bg-emerald-500 text-slate-950'
-      : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+      : disabledGame && !staffUser
+        ? 'bg-slate-800 text-slate-400 border border-slate-700'
+        : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
   }`;
-  playBtn.textContent = isPlaying ? 'Playing' : savedInfo ? 'Resume' : 'Play';
+  playBtn.textContent = isPlaying
+    ? 'Playing'
+    : disabledGame && !staffUser
+      ? 'Maintenance'
+      : savedInfo
+        ? 'Resume'
+        : 'Play';
   playBtn.addEventListener('click', () => launchGame(game.id));
 
   const fsBtn = document.createElement('button');
@@ -1762,6 +2106,23 @@ function launchGame(gameId, options = {}) {
   const game = state.games.find((g) => g.id === gameId);
   if (!game) return;
 
+  if (isBlockedByMaintenance()) {
+    const maintMsg =
+      (state.siteSettings && state.siteSettings.maintenanceMessage) ||
+      'Games are temporarily paused while the owner updates the site.';
+    showToastNotification('Maintenance Mode', maintMsg, 4500);
+    return;
+  }
+
+  if (isGameDisabled(game.id) && !hasStaffPanelAccess()) {
+    showToastNotification(
+      'Under Maintenance',
+      `${game.title} is temporarily disabled while staff fix it. Please try another game!`,
+      4500
+    );
+    return;
+  }
+
   const iframeConfig = parseIframeConfig(game.iframe, game.title);
   if (!iframeConfig) {
     state.error = `Unable to load "${game.title}".`;
@@ -1960,6 +2321,9 @@ async function fetchGamesCatalog() {
     state.error = null;
     renderFeaturedCarousel();
     renderCatalog();
+    if (els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
+      renderAdminToolsView();
+    }
     if (state.walkthrough.startPending && state.games.length > 0) {
       state.walkthrough.startPending = false;
       startWalkthrough();
@@ -2139,6 +2503,8 @@ function wireEvents() {
         stopWalkthrough({ skipped: true });
       } else if (isWhatsNewModalOpen()) {
         closeWhatsNewModal();
+      } else if (isSiteAnnouncementModalOpen()) {
+        closeSiteAnnouncementModal();
       } else if (els.walkthroughPromptModal && !els.walkthroughPromptModal.classList.contains('hidden')) {
         closeWalkthroughPromptModal();
         markWalkthroughDone();
@@ -2156,6 +2522,8 @@ function wireEvents() {
         }
       } else if (els.installAppModal && !els.installAppModal.classList.contains('hidden')) {
         closeInstallModal();
+      } else if (els.panelPinModal && !els.panelPinModal.classList.contains('hidden') && !state.panelPin.busy) {
+        closePanelPinModal();
       } else if (els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
         closeAdminPanel();
       }
@@ -2347,19 +2715,43 @@ function wireEvents() {
   }
 
   if (els.openAdminPanelBtn) {
-    els.openAdminPanelBtn.addEventListener('click', openAdminPanel);
+    els.openAdminPanelBtn.addEventListener('click', handleOpenPanelClick);
   }
   if (els.adminCloseBtn) {
     els.adminCloseBtn.addEventListener('click', closeAdminPanel);
   }
+  if (els.adminMarkReadBtn) {
+    els.adminMarkReadBtn.addEventListener('click', markAllStaffNotificationsRead);
+  }
   if (els.adminRefreshBtn) {
     els.adminRefreshBtn.addEventListener('click', refreshAdminAll);
+  }
+  if (els.adminPinNudgeBtn) {
+    els.adminPinNudgeBtn.addEventListener('click', () => setAdminPanelTab('pin'));
   }
   if (els.adminTabAccounts) {
     els.adminTabAccounts.addEventListener('click', () => setAdminPanelTab('accounts'));
   }
+  if (els.adminTabRequests) {
+    els.adminTabRequests.addEventListener('click', () => setAdminPanelTab('requests'));
+  }
   if (els.adminTabSuggestions) {
     els.adminTabSuggestions.addEventListener('click', () => setAdminPanelTab('suggestions'));
+  }
+  if (els.adminTabMessages) {
+    els.adminTabMessages.addEventListener('click', () => setAdminPanelTab('messages'));
+  }
+  if (els.adminTabTools) {
+    els.adminTabTools.addEventListener('click', () => setAdminPanelTab('tools'));
+  }
+  if (els.adminTabPin) {
+    els.adminTabPin.addEventListener('click', () => setAdminPanelTab('pin'));
+  }
+  if (els.adminMessageForm) {
+    els.adminMessageForm.addEventListener('submit', handleSendStaffMessageSubmit);
+  }
+  if (els.adminChatClearBtn) {
+    els.adminChatClearBtn.addEventListener('click', confirmClearAllStaffMessages);
   }
   if (els.adminSearchInput) {
     els.adminSearchInput.addEventListener('input', (e) => {
@@ -2371,6 +2763,88 @@ function wireEvents() {
     els.adminPanelModal.addEventListener('click', (e) => {
       if (e.target === els.adminPanelModal) {
         closeAdminPanel();
+      }
+    });
+  }
+  if (els.panelPinUnlockCancelBtn) {
+    els.panelPinUnlockCancelBtn.addEventListener('click', () => {
+      if (!state.panelPin.busy) closePanelPinModal();
+    });
+  }
+  if (els.panelPinModal) {
+    els.panelPinModal.addEventListener('click', (e) => {
+      if (e.target === els.panelPinModal && !state.panelPin.busy) {
+        closePanelPinModal();
+      }
+    });
+  }
+  if (els.panelPinUnlockForm) {
+    els.panelPinUnlockForm.addEventListener('submit', handlePanelPinUnlockSubmit);
+  }
+  if (els.panelPinSettingsForm) {
+    els.panelPinSettingsForm.addEventListener('submit', handleSavePanelPinSubmit);
+  }
+  if (els.panelPinRemoveBtn) {
+    els.panelPinRemoveBtn.addEventListener('click', confirmRemoveOwnPanelPin);
+  }
+  if (els.adminAnnouncePreviewBtn) {
+    els.adminAnnouncePreviewBtn.addEventListener('click', handlePreviewAnnouncementClick);
+  }
+  if (els.adminAnnounceSaveBtn) {
+    els.adminAnnounceSaveBtn.addEventListener('click', handleSaveAnnouncementClick);
+  }
+  if (els.adminAnnounceClearBtn) {
+    els.adminAnnounceClearBtn.addEventListener('click', handleClearAnnouncementClick);
+  }
+  if (els.adminSpotlightSearch) {
+    els.adminSpotlightSearch.addEventListener('input', (e) => {
+      state.admin.spotlightSearch = e.target.value;
+      renderSpotlightGameOptions();
+    });
+  }
+  if (els.adminSpotlightSaveBtn) {
+    els.adminSpotlightSaveBtn.addEventListener('click', handleSaveSpotlightClick);
+  }
+  if (els.adminSpotlightClearBtn) {
+    els.adminSpotlightClearBtn.addEventListener('click', handleClearSpotlightClick);
+  }
+  if (els.adminGameToggleSearch) {
+    els.adminGameToggleSearch.addEventListener('input', (e) => {
+      state.admin.gameToggleSearch = e.target.value;
+      renderGameMaintenanceToggleResults();
+    });
+  }
+  if (els.adminMaintenanceSaveBtn) {
+    els.adminMaintenanceSaveBtn.addEventListener('click', handleSaveMaintenanceModeClick);
+  }
+  if (els.adminExportAccountsBtn) {
+    els.adminExportAccountsBtn.addEventListener('click', handleExportAccountsJson);
+  }
+  if (els.adminExportReportsBtn) {
+    els.adminExportReportsBtn.addEventListener('click', handleExportReportsJson);
+  }
+  if (els.adminClearLogsBtn) {
+    els.adminClearLogsBtn.addEventListener('click', confirmClearStaffLogs);
+  }
+  if (els.adminResetMatthewPinBtn) {
+    els.adminResetMatthewPinBtn.addEventListener('click', confirmResetAdminMatthewPin);
+  }
+  if (els.siteAnnouncementDismissBtn) {
+    els.siteAnnouncementDismissBtn.addEventListener('click', () => {
+      state.announcement.dismissed = true;
+      renderSiteAnnouncementBanner();
+    });
+  }
+  if (els.siteAnnouncementModalCloseBtn) {
+    els.siteAnnouncementModalCloseBtn.addEventListener('click', closeSiteAnnouncementModal);
+  }
+  if (els.siteAnnouncementModalOkBtn) {
+    els.siteAnnouncementModalOkBtn.addEventListener('click', closeSiteAnnouncementModal);
+  }
+  if (els.siteAnnouncementModal) {
+    els.siteAnnouncementModal.addEventListener('click', (e) => {
+      if (e.target === els.siteAnnouncementModal) {
+        closeSiteAnnouncementModal();
       }
     });
   }
@@ -2444,9 +2918,13 @@ function initWallpaperLooper() {
   ensurePlaying();
 }
 
+function hasStaffPanelAccess() {
+  return Boolean(state.account.user && (state.account.isOwner || state.account.isAdmin));
+}
+
 function updateAccountHeaderUI() {
   const isSignedIn = Boolean(state.account.user);
-  const showOwnerPanel = Boolean(isSignedIn && state.account.isOwner);
+  const showPanelBtn = Boolean(isSignedIn && (state.account.isOwner || state.account.isAdmin));
   if (els.headerGuestActions) {
     els.headerGuestActions.classList.toggle('hidden', isSignedIn);
   }
@@ -2454,11 +2932,27 @@ function updateAccountHeaderUI() {
     els.headerUserActions.classList.toggle('hidden', !isSignedIn);
   }
   if (els.openAdminPanelBtn) {
-    els.openAdminPanelBtn.classList.toggle('hidden', !showOwnerPanel);
+    els.openAdminPanelBtn.classList.toggle('hidden', !showPanelBtn);
+    const labelText = state.account.isOwner ? 'Control Panel' : 'Admin Panel';
+    if (els.openAdminPanelLabel) {
+      els.openAdminPanelLabel.textContent = labelText;
+    } else {
+      els.openAdminPanelBtn.textContent = labelText;
+    }
   }
+  updateStaffNotificationUI();
   if (els.headerUsernameBadge) {
-    els.headerUsernameBadge.textContent = isSignedIn ? state.account.username || 'Player' : '';
+    if (!isSignedIn) {
+      els.headerUsernameBadge.textContent = '';
+    } else if (state.account.isOwner) {
+      els.headerUsernameBadge.textContent = `${state.account.username || 'Owner'} · Owner`;
+    } else if (state.account.isAdmin) {
+      els.headerUsernameBadge.textContent = `${state.account.username || 'matthew'} · Admin`;
+    } else {
+      els.headerUsernameBadge.textContent = state.account.username || 'Player';
+    }
   }
+  renderSiteMaintenanceBanner();
 }
 
 function setAccountError(message) {
@@ -2540,6 +3034,7 @@ function openAccountModal(mode = 'signup') {
 
 function closeAccountModal({ keepPendingSuggest = false, keepPendingWalkthrough = false } = {}) {
   if (!els.accountModal) return;
+  const wasOpen = !els.accountModal.classList.contains('hidden');
   els.accountModal.classList.add('hidden');
   setAccountError('');
   if (els.accountPasswordInput) {
@@ -2550,6 +3045,9 @@ function closeAccountModal({ keepPendingSuggest = false, keepPendingWalkthrough 
   }
   if (!keepPendingWalkthrough) {
     state.walkthrough.pendingAfterSignup = false;
+  }
+  if (wasOpen && !keepPendingSuggest && !keepPendingWalkthrough) {
+    maybeShowSiteAnnouncementAfterWhatsNew();
   }
 }
 
@@ -2582,8 +3080,19 @@ function applyAccountDataToWebsite(accountData, user) {
   state.account.user = user;
   state.account.username = getDisplayUsername(user, accountData ? accountData.profile : null);
   state.account.isOwner = isOwnerAccount(accountData ? accountData.profile : null, user);
+  state.account.isAdmin = isStaffAdminAccount(accountData ? accountData.profile : null, user);
+  state.account.role = getAccountRole(accountData ? accountData.profile : null, user);
   updateAccountHeaderUI();
   updateSuggestAuthUI();
+
+  if (accountData && accountData.moderation && accountData.moderation.action === 'warned') {
+    const warnReason = accountData.moderation.reason || 'Please follow site rules.';
+    showToastNotification(
+      `Account Notice (${accountData.moderation.updatedByUsername || 'Staff'})`,
+      warnReason,
+      9000
+    );
+  }
 
   if (state.activeGameId) {
     const activeSave = state.saves[state.activeGameId] || { savedAt: Date.now(), playSeconds: 0, note: '' };
@@ -2620,6 +3129,9 @@ async function handleAccountFormSubmit(event) {
       state.account.user = result.user;
       state.account.username = getDisplayUsername(result.user, result.profile);
       state.account.isOwner = isOwnerAccount(result.profile, result.user);
+      state.account.isAdmin = isStaffAdminAccount(result.profile, result.user);
+      state.account.role = getAccountRole(result.profile, result.user);
+      state.panelPin = { hasPin: false, unlocked: false, checking: false, busy: false };
       const shouldStartTour =
         (state.walkthrough.pendingAfterSignup || !hasCompletedWalkthrough()) && !state.suggest.pendingOpen;
       state.walkthrough.pendingAfterSignup = false;
@@ -2635,9 +3147,15 @@ async function handleAccountFormSubmit(event) {
       } else if (shouldStartTour) {
         openWalkthroughPromptModal();
       }
+      if (hasStaffPanelAccess() && result.user) {
+        startStaffRealtimeListeners(result.user.uid);
+      } else {
+        stopStaffRealtimeListeners();
+      }
     } else {
       const result = await signInWithUsername(username, password);
       state.walkthrough.pendingAfterSignup = false;
+      state.panelPin = { hasPin: false, unlocked: false, checking: false, busy: false };
       markWalkthroughDone();
       applyAccountDataToWebsite(result, result.user);
       markOnboarded();
@@ -2647,6 +3165,11 @@ async function handleAccountFormSubmit(event) {
       closeAccountModal({ keepPendingSuggest: true });
       if (pending) {
         openSuggestModal(pending.mode, pending.prefillTitle);
+      }
+      if (hasStaffPanelAccess() && result.user) {
+        startStaffRealtimeListeners(result.user.uid);
+      } else {
+        stopStaffRealtimeListeners();
       }
     }
   } catch (error) {
@@ -2674,15 +3197,28 @@ async function handleSignOut() {
     state.account.suppressNextAuthSync = false;
   }
 
+  stopStaffRealtimeListeners();
   state.account.user = null;
   state.account.username = '';
   state.account.isOwner = false;
+  state.account.isAdmin = false;
+  state.account.role = 'player';
   state.account.lastCloudSyncAt = {};
+  state.panelPin = { hasPin: false, unlocked: false, checking: false, busy: false };
+  closePanelPinModal();
   closeAdminPanel();
   state.admin.accounts = [];
+  state.admin.deletionRequests = [];
+  state.admin.moderatedMap = new Map();
+  state.admin.deletedAccounts = [];
   state.admin.suggestions = [];
+  state.admin.staffLogs = [];
+  state.admin.messages = [];
+  state.admin.matthewPinStatus = null;
   state.admin.selectedUid = null;
   state.admin.selectedDetails = null;
+  state.admin.inspectorActionMode = null;
+  recomputeStaffNotifications();
   setAdminPanelTab('accounts');
   state.favorites = new Set();
   state.saves = {};
@@ -2725,6 +3261,540 @@ function formatAdminDate(ms) {
   }
 }
 
+function getStaffSeenStorageKey(uid) {
+  return `pancakes_games_staff_seen_${uid}_v1`;
+}
+
+function loadStaffSeenTimestamps(uid) {
+  const defaults = { messagesMs: 0, suggestionsMs: 0, requestsMs: 0, logsMs: 0 };
+  if (!uid) {
+    state.admin.seenTimestamps = defaults;
+    return defaults;
+  }
+  try {
+    const raw = localStorage.getItem(getStaffSeenStorageKey(uid));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state.admin.seenTimestamps = {
+          messagesMs: Number(parsed.messagesMs) || 0,
+          suggestionsMs: Number(parsed.suggestionsMs) || 0,
+          requestsMs: Number(parsed.requestsMs) || 0,
+          logsMs: Number(parsed.logsMs) || 0,
+        };
+        return state.admin.seenTimestamps;
+      }
+    }
+  } catch {
+    // Ignore localStorage issues
+  }
+  state.admin.seenTimestamps = defaults;
+  return defaults;
+}
+
+function saveStaffSeenTimestamps(uid) {
+  if (!uid) return;
+  try {
+    localStorage.setItem(getStaffSeenStorageKey(uid), JSON.stringify(state.admin.seenTimestamps));
+  } catch {
+    // Ignore localStorage issues
+  }
+}
+
+function isAdminPanelOpen() {
+  return Boolean(els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden'));
+}
+
+function getLatestSectionTimestamp(section) {
+  let maxMs = Date.now();
+  if (section === 'messages') {
+    for (const m of state.admin.messages || []) {
+      if ((m.createdAtMs || 0) > maxMs) maxMs = m.createdAtMs;
+    }
+  } else if (section === 'suggestions') {
+    for (const s of state.admin.suggestions || []) {
+      if ((s.createdAtMs || 0) > maxMs) maxMs = s.createdAtMs;
+    }
+  } else if (section === 'requests') {
+    for (const r of state.admin.deletionRequests || []) {
+      const ts = r.updatedAtMs || r.createdAtMs || 0;
+      if (ts > maxMs) maxMs = ts;
+    }
+  } else if (section === 'logs') {
+    for (const l of state.admin.staffLogs || []) {
+      if ((l.createdAtMs || 0) > maxMs) maxMs = l.createdAtMs;
+    }
+  }
+  return maxMs;
+}
+
+function markStaffSectionRead(section) {
+  if (!hasStaffPanelAccess() || !state.account.user) return;
+  const keyMap = {
+    messages: 'messagesMs',
+    suggestions: 'suggestionsMs',
+    requests: 'requestsMs',
+    logs: 'logsMs',
+  };
+  const field = keyMap[section];
+  if (!field) return;
+  const nextTs = Math.max(Number(state.admin.seenTimestamps?.[field]) || 0, getLatestSectionTimestamp(section));
+  state.admin.seenTimestamps = {
+    ...state.admin.seenTimestamps,
+    [field]: nextTs,
+  };
+  saveStaffSeenTimestamps(state.account.user.uid);
+  recomputeStaffNotifications();
+}
+
+function markAllStaffNotificationsRead() {
+  if (!hasStaffPanelAccess() || !state.account.user) return;
+  state.admin.seenTimestamps = {
+    messagesMs: Math.max(Number(state.admin.seenTimestamps?.messagesMs) || 0, getLatestSectionTimestamp('messages')),
+    suggestionsMs: Math.max(Number(state.admin.seenTimestamps?.suggestionsMs) || 0, getLatestSectionTimestamp('suggestions')),
+    requestsMs: Math.max(Number(state.admin.seenTimestamps?.requestsMs) || 0, getLatestSectionTimestamp('requests')),
+    logsMs: Math.max(Number(state.admin.seenTimestamps?.logsMs) || 0, getLatestSectionTimestamp('logs')),
+  };
+  saveStaffSeenTimestamps(state.account.user.uid);
+  recomputeStaffNotifications();
+  setAdminStatus('Marked all panel notifications as read.', false);
+}
+
+function updateStaffNotificationUI() {
+  const counts = state.admin.unreadCounts || { total: 0, messages: 0, suggestions: 0, requests: 0, logs: 0 };
+  const showBadge = hasStaffPanelAccess() && counts.total > 0;
+  if (els.adminPanelNotifBadge) {
+    if (showBadge) {
+      els.adminPanelNotifBadge.textContent = counts.total > 99 ? '99+' : String(counts.total);
+      els.adminPanelNotifBadge.setAttribute(
+        'aria-label',
+        `${counts.total} unread panel ${counts.total === 1 ? 'notification' : 'notifications'}`
+      );
+      els.adminPanelNotifBadge.className =
+        'absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-none flex items-center justify-center shadow-md ring-2 ring-slate-950 tabular-nums pointer-events-none';
+    } else {
+      els.adminPanelNotifBadge.textContent = '0';
+      els.adminPanelNotifBadge.className = 'hidden';
+    }
+  }
+  if (els.adminMarkReadBtn) {
+    els.adminMarkReadBtn.classList.toggle('hidden', !showBadge);
+  }
+}
+
+function recomputeStaffNotifications() {
+  if (!hasStaffPanelAccess() || !state.account.user) {
+    state.admin.unreadCounts = { total: 0, messages: 0, suggestions: 0, requests: 0, logs: 0 };
+    updateStaffNotificationUI();
+    updateAdminTabCounts();
+    return state.admin.unreadCounts;
+  }
+
+  const myUid = state.account.user.uid;
+  const seen = state.admin.seenTimestamps || { messagesMs: 0, suggestionsMs: 0, requestsMs: 0, logsMs: 0 };
+
+  if (isAdminPanelOpen()) {
+    let changed = false;
+    if (state.admin.activeTab === 'messages') {
+      const latest = getLatestSectionTimestamp('messages');
+      if (latest > (seen.messagesMs || 0)) {
+        seen.messagesMs = latest;
+        changed = true;
+      }
+    } else if (state.admin.activeTab === 'suggestions') {
+      const latest = getLatestSectionTimestamp('suggestions');
+      if (latest > (seen.suggestionsMs || 0)) {
+        seen.suggestionsMs = latest;
+        changed = true;
+      }
+    } else if (state.admin.activeTab === 'requests') {
+      const latest = getLatestSectionTimestamp('requests');
+      if (latest > (seen.requestsMs || 0)) {
+        seen.requestsMs = latest;
+        changed = true;
+      }
+    } else if (state.admin.activeTab === 'tools') {
+      const latest = getLatestSectionTimestamp('logs');
+      if (latest > (seen.logsMs || 0)) {
+        seen.logsMs = latest;
+        changed = true;
+      }
+    }
+    if (changed) {
+      state.admin.seenTimestamps = { ...seen };
+      saveStaffSeenTimestamps(myUid);
+    }
+  }
+
+  const unreadMessages = (state.admin.messages || []).filter(
+    (m) => m.senderUid && m.senderUid !== myUid && (m.createdAtMs || 0) > (seen.messagesMs || 0)
+  ).length;
+
+  const unreadSuggestions = (state.admin.suggestions || []).filter(
+    (s) => s.status === 'open' && (s.createdAtMs || 0) > (seen.suggestionsMs || 0)
+  ).length;
+
+  const unreadRequests = (state.admin.deletionRequests || []).filter((r) => {
+    if (state.account.isOwner) {
+      return r.status === 'pending' && (r.createdAtMs || 0) > (seen.requestsMs || 0);
+    }
+    return (
+      (r.status === 'approved' || r.status === 'rejected') &&
+      r.requestedByUid === myUid &&
+      (r.updatedAtMs || r.createdAtMs || 0) > (seen.requestsMs || 0)
+    );
+  }).length;
+
+  const unreadLogs = (state.admin.staffLogs || []).filter(
+    (l) => l.actorUid && l.actorUid !== myUid && (l.createdAtMs || 0) > (seen.logsMs || 0)
+  ).length;
+
+  const total = unreadMessages + unreadSuggestions + unreadRequests + unreadLogs;
+  state.admin.unreadCounts = {
+    total,
+    messages: unreadMessages,
+    suggestions: unreadSuggestions,
+    requests: unreadRequests,
+    logs: unreadLogs,
+  };
+
+  updateStaffNotificationUI();
+  updateAdminTabCounts();
+  return state.admin.unreadCounts;
+}
+
+function stopStaffRealtimeListeners() {
+  if (typeof state.admin.staffFeedUnsub === 'function') {
+    try {
+      state.admin.staffFeedUnsub();
+    } catch {
+      // Ignore cleanup issues
+    }
+  }
+  state.admin.staffFeedUnsub = null;
+  state.admin.staffFeedUid = '';
+}
+
+function startStaffRealtimeListeners(uid) {
+  if (!uid || !hasStaffPanelAccess()) {
+    stopStaffRealtimeListeners();
+    return;
+  }
+  if (state.admin.staffFeedUnsub && state.admin.staffFeedUid === uid) {
+    recomputeStaffNotifications();
+    return;
+  }
+  stopStaffRealtimeListeners();
+  loadStaffSeenTimestamps(uid);
+  state.admin.staffFeedUid = uid;
+  state.admin.staffFeedUnsub = subscribeToStaffRealtimeFeed({
+    onMessages(messages) {
+      state.admin.messages = messages;
+      state.admin.messagesLoading = false;
+      recomputeStaffNotifications();
+      if (isAdminPanelOpen() && state.admin.activeTab === 'messages') {
+        renderAdminMessagesList();
+      }
+    },
+    onSuggestions(suggestions) {
+      state.admin.suggestions = suggestions;
+      state.admin.suggestionsLoading = false;
+      recomputeStaffNotifications();
+      if (isAdminPanelOpen() && state.admin.activeTab === 'suggestions') {
+        renderAdminSuggestionsList();
+      }
+    },
+    onRequests(requests) {
+      state.admin.deletionRequests = requests;
+      state.admin.requestsLoading = false;
+      recomputeStaffNotifications();
+      if (isAdminPanelOpen() && state.admin.activeTab === 'requests') {
+        renderDeletionRequestsList();
+      }
+    },
+    onLogs(logs) {
+      state.admin.staffLogs = logs;
+      recomputeStaffNotifications();
+      if (isAdminPanelOpen() && state.admin.activeTab === 'tools') {
+        renderStaffLogsList();
+      }
+    },
+  });
+}
+
+function renderAdminMessagesList() {
+  const listEl = els.adminMessagesList;
+  if (!listEl) return;
+  listEl.replaceChildren();
+
+  if (els.adminChatPartnerLabel) {
+    els.adminChatPartnerLabel.textContent = state.account.isOwner
+      ? 'Private staff chat with Admin (matthew).'
+      : 'Private staff chat with Owner (TheGGhampter).';
+  }
+
+  const messages = Array.isArray(state.admin.messages) ? state.admin.messages : [];
+  if (els.adminChatClearBtn) {
+    els.adminChatClearBtn.classList.toggle('hidden', !state.account.isOwner || messages.length === 0);
+  }
+
+  if (state.admin.messagesLoading && messages.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'text-xs text-slate-400';
+    p.textContent = 'Loading messages...';
+    listEl.appendChild(p);
+    return;
+  }
+
+  if (messages.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'py-8 text-center space-y-1';
+    const t = document.createElement('p');
+    t.className = 'text-xs font-semibold text-slate-300';
+    t.textContent = 'No messages yet';
+    const sub = document.createElement('p');
+    sub.className = 'text-[11px] text-slate-500';
+    sub.textContent = 'Send a message below to coordinate directly between Owner and Admin.';
+    empty.appendChild(t);
+    empty.appendChild(sub);
+    listEl.appendChild(empty);
+    return;
+  }
+
+  const myUid = state.account.user?.uid || '';
+  messages.forEach((msg) => {
+    const isMine = Boolean(myUid && msg.senderUid === myUid);
+    const isOwnerMsg = msg.senderRole === 'owner';
+
+    const row = document.createElement('div');
+    row.className = isMine ? 'flex flex-col items-end' : 'flex flex-col items-start';
+
+    const bubble = document.createElement('div');
+    bubble.className = [
+      'max-w-[85%] sm:max-w-[75%] rounded-2xl border px-3.5 py-2.5 space-y-1',
+      isOwnerMsg
+        ? isMine
+          ? 'border-amber-400/50 bg-amber-400/20 text-slate-50'
+          : 'border-amber-400/40 bg-amber-400/10 text-slate-100'
+        : isMine
+          ? 'border-sky-400/50 bg-sky-500/20 text-slate-50'
+          : 'border-sky-400/40 bg-sky-500/10 text-slate-100',
+    ].join(' ');
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'flex items-center justify-between gap-2';
+
+    const senderWrap = document.createElement('div');
+    senderWrap.className = 'flex items-center gap-1.5';
+
+    const roleTag = document.createElement('span');
+    roleTag.className = isOwnerMsg
+      ? 'px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-amber-400 text-slate-950'
+      : 'px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-sky-400 text-slate-950';
+    roleTag.textContent = isOwnerMsg ? 'Owner' : 'Admin';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'text-[11px] font-semibold text-slate-200';
+    nameEl.textContent = msg.senderUsername || (isOwnerMsg ? 'TheGGhampter' : 'matthew');
+
+    const timeEl = document.createElement('span');
+    timeEl.className = 'text-[10px] font-mono text-slate-400';
+    timeEl.textContent = msg.createdAtMs ? formatRelativeTime(msg.createdAtMs) : 'Sending...';
+
+    senderWrap.appendChild(roleTag);
+    senderWrap.appendChild(nameEl);
+    metaRow.appendChild(senderWrap);
+    metaRow.appendChild(timeEl);
+
+    if (state.account.isOwner || isMine) {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className =
+        'ml-1 text-slate-400 hover:text-red-300 text-xs font-bold leading-none cursor-pointer px-1';
+      delBtn.title = 'Delete message';
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => confirmDeleteSingleStaffMessage(msg));
+      metaRow.appendChild(delBtn);
+    }
+
+    const bodyEl = document.createElement('p');
+    bodyEl.className = 'text-xs sm:text-sm leading-relaxed break-words whitespace-pre-wrap';
+    bodyEl.textContent = msg.body;
+
+    bubble.appendChild(metaRow);
+    bubble.appendChild(bodyEl);
+    row.appendChild(bubble);
+    listEl.appendChild(row);
+  });
+
+  listEl.scrollTop = listEl.scrollHeight;
+}
+
+async function handleSendStaffMessageSubmit(event) {
+  event.preventDefault();
+  if (!hasStaffPanelAccess() || !state.account.user || state.admin.messagesBusy) return;
+  const rawBody = els.adminMessageInput ? els.adminMessageInput.value.trim() : '';
+  if (!rawBody) return;
+
+  state.admin.messagesBusy = true;
+  if (els.adminMessageSendBtn) {
+    els.adminMessageSendBtn.disabled = true;
+    els.adminMessageSendBtn.textContent = 'Sending...';
+  }
+  try {
+    setAdminStatus('');
+    await sendStaffMessage({
+      body: rawBody,
+      senderUsername: state.account.username || (state.account.isOwner ? 'TheGGhampter' : 'matthew'),
+      senderRole: state.account.isOwner ? 'owner' : 'admin',
+    });
+    if (els.adminMessageInput) {
+      els.adminMessageInput.value = '';
+      els.adminMessageInput.focus();
+    }
+    markStaffSectionRead('messages');
+    state.admin.messages = await fetchStaffMessages();
+    renderAdminMessagesList();
+  } catch (err) {
+    setAdminStatus(err instanceof Error ? err.message : 'Unable to send message.', true);
+  } finally {
+    state.admin.messagesBusy = false;
+    if (els.adminMessageSendBtn) {
+      els.adminMessageSendBtn.disabled = false;
+      els.adminMessageSendBtn.textContent = 'Send Message';
+    }
+  }
+}
+
+function confirmDeleteSingleStaffMessage(msg) {
+  if (!hasStaffPanelAccess() || !msg || !msg.messageId) return;
+  openDeleteConfirmModal({
+    title: 'Delete Staff Message?',
+    message: 'Remove this message from the Owner & Admin chat?',
+    onConfirm: async () => {
+      try {
+        setAdminStatus('');
+        await deleteStaffMessage(msg.messageId);
+        state.admin.messages = state.admin.messages.filter((m) => m.messageId !== msg.messageId);
+        recomputeStaffNotifications();
+        renderAdminMessagesList();
+      } catch (err) {
+        setAdminStatus(err instanceof Error ? err.message : 'Unable to delete message.', true);
+      }
+    },
+  });
+}
+
+function confirmClearAllStaffMessages() {
+  if (!state.account.isOwner) return;
+  const ids = (state.admin.messages || []).map((m) => m.messageId).filter(Boolean);
+  if (ids.length === 0) return;
+  openDeleteConfirmModal({
+    title: 'Clear Owner ↔ Admin Chat?',
+    message: `Permanently delete all ${ids.length} messages from the staff chat?`,
+    onConfirm: async () => {
+      try {
+        setAdminStatus('');
+        await clearAllStaffMessages(ids);
+        state.admin.messages = [];
+        recomputeStaffNotifications();
+        renderAdminMessagesList();
+        setAdminStatus('Cleared Owner & Admin chat history.', false);
+      } catch (err) {
+        setAdminStatus(err instanceof Error ? err.message : 'Unable to clear chat.', true);
+      }
+    },
+  });
+}
+
+async function recordStaffLog(action, target = '', details = '') {
+  if (!hasStaffPanelAccess() || !state.account.user) return;
+  const actorUsername = state.account.username || (state.account.isOwner ? 'Owner' : 'matthew');
+  const actorRole = state.account.isOwner ? 'owner' : 'admin';
+  const logId = await logStaffAction({ action, target, details, actorUsername, actorRole });
+  if (logId) {
+    state.admin.staffLogs = [
+      {
+        logId,
+        action,
+        target: String(target || '').slice(0, 128),
+        details: String(details || '').slice(0, 240),
+        actorUid: state.account.user.uid,
+        actorUsername,
+        actorRole,
+        createdAtMs: Date.now(),
+      },
+      ...(Array.isArray(state.admin.staffLogs) ? state.admin.staffLogs : []),
+    ].slice(0, 100);
+    renderStaffLogsList();
+  }
+}
+
+function updateAdminHeaderAndStats() {
+  const isOwner = state.account.isOwner;
+  if (els.adminPanelTitle) {
+    els.adminPanelTitle.textContent = isOwner ? 'Owner Control Panel' : 'Admin Control Panel';
+  }
+  if (els.adminRoleBadge) {
+    els.adminRoleBadge.textContent = isOwner ? 'Owner' : 'Admin';
+    els.adminRoleBadge.className = isOwner
+      ? 'px-2 py-0.5 text-[11px] font-semibold text-amber-950 bg-amber-400 rounded-md'
+      : 'px-2 py-0.5 text-[11px] font-semibold text-sky-950 bg-sky-400 rounded-md';
+  }
+  if (els.adminPanelSubtitle) {
+    els.adminPanelSubtitle.textContent = isOwner
+      ? 'Signed in as Owner · Full control over accounts, delete requests, chat, banners & PIN'
+      : 'Signed in as Admin · Inspect accounts, request deletions, chat with Owner & configure PIN';
+  }
+
+  const totalAccounts = state.admin.accounts.length;
+  const pendingReqs = state.admin.deletionRequests.filter((r) => r.status === 'pending').length;
+  const openReports = state.admin.suggestions.filter((s) => s.status !== 'fixed').length;
+  const moderatedCount = state.admin.moderatedMap instanceof Map ? state.admin.moderatedMap.size : 0;
+
+  if (els.adminAccountCount) {
+    els.adminAccountCount.textContent = `${totalAccounts} ${totalAccounts === 1 ? 'account' : 'accounts'}`;
+  }
+  if (els.adminStatAccounts) els.adminStatAccounts.textContent = String(totalAccounts);
+  if (els.adminStatRequests) els.adminStatRequests.textContent = String(pendingReqs);
+  if (els.adminStatReports) els.adminStatReports.textContent = String(openReports);
+  if (els.adminStatModerated) els.adminStatModerated.textContent = String(moderatedCount);
+
+  if (els.adminPinSetupNudge) {
+    els.adminPinSetupNudge.classList.toggle('hidden', state.panelPin.hasPin);
+  }
+}
+
+function updateAdminTabCounts() {
+  const unread = state.admin.unreadCounts || { total: 0, messages: 0, suggestions: 0, requests: 0, logs: 0 };
+  const pendingCount = state.admin.deletionRequests.filter((r) => r.status === 'pending').length;
+  if (els.adminTabRequests) {
+    const baseReq =
+      pendingCount > 0
+        ? `Delete Requests (${pendingCount})`
+        : `Delete Requests (${state.admin.deletionRequests.length})`;
+    els.adminTabRequests.textContent = unread.requests > 0 ? `${baseReq} · ${unread.requests} new` : baseReq;
+  }
+  if (els.adminTabSuggestions) {
+    const baseSug = `Reports & Ideas (${state.admin.suggestions.length})`;
+    els.adminTabSuggestions.textContent = unread.suggestions > 0 ? `${baseSug} · ${unread.suggestions} new` : baseSug;
+  }
+  if (els.adminTabMessages) {
+    const msgTotal = (state.admin.messages || []).length;
+    if (unread.messages > 0) {
+      els.adminTabMessages.textContent = `Messages (${unread.messages} new)`;
+    } else if (msgTotal > 0) {
+      els.adminTabMessages.textContent = `Messages (${msgTotal})`;
+    } else {
+      els.adminTabMessages.textContent = 'Messages';
+    }
+  }
+  if (els.adminTabTools) {
+    els.adminTabTools.textContent = unread.logs > 0 ? `Site Controls (${unread.logs} new)` : 'Site Controls';
+  }
+  updateAdminHeaderAndStats();
+}
+
 function renderAdminInspector() {
   const container = els.adminAccountInspector;
   if (!container) return;
@@ -2735,17 +3805,23 @@ function renderAdminInspector() {
     const empty = document.createElement('p');
     empty.className = 'text-xs text-slate-400';
     empty.textContent =
-      'Select an account on the left to view their saved games, playtime, checkpoint notes, and favorites.';
+      'Select an account on the left to inspect saves, moderate the account, or request deletion.';
     container.appendChild(empty);
     return;
   }
 
+  const isSelf = selected.uid === state.account.user?.uid;
+  const canOwnerManage = state.account.isOwner && !selected.isOwner && !isSelf;
+  const canAdminManage = state.account.isAdmin && !selected.isOwner && !selected.isAdmin && !isSelf;
+  const canModerate = canOwnerManage || canAdminManage;
+  const modInfo = state.admin.moderatedMap instanceof Map ? state.admin.moderatedMap.get(selected.uid) : null;
+
   const header = document.createElement('div');
-  header.className = 'flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800';
+  header.className = 'flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-800';
 
   const titleWrap = document.createElement('div');
   const titleRow = document.createElement('div');
-  titleRow.className = 'flex items-center gap-2';
+  titleRow.className = 'flex flex-wrap items-center gap-2';
 
   const nameEl = document.createElement('h3');
   nameEl.className = 'font-display text-lg font-bold text-slate-50';
@@ -2758,6 +3834,22 @@ function renderAdminInspector() {
       'px-2 py-0.5 text-[10px] font-semibold text-amber-300 bg-amber-400/15 border border-amber-400/40 rounded-md';
     badge.textContent = 'Owner';
     titleRow.appendChild(badge);
+  } else if (selected.isAdmin) {
+    const badge = document.createElement('span');
+    badge.className =
+      'px-2 py-0.5 text-[10px] font-semibold text-sky-300 bg-sky-400/15 border border-sky-400/40 rounded-md';
+    badge.textContent = 'Admin';
+    titleRow.appendChild(badge);
+  }
+
+  if (modInfo) {
+    const modBadge = document.createElement('span');
+    modBadge.className =
+      modInfo.action === 'suspended'
+        ? 'px-2 py-0.5 text-[10px] font-semibold text-red-300 bg-red-500/15 border border-red-500/40 rounded-md'
+        : 'px-2 py-0.5 text-[10px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-500/40 rounded-md';
+    modBadge.textContent = modInfo.action === 'suspended' ? 'Suspended' : 'Warned';
+    titleRow.appendChild(modBadge);
   }
 
   const metaEl = document.createElement('p');
@@ -2768,17 +3860,261 @@ function renderAdminInspector() {
   titleWrap.appendChild(metaEl);
   header.appendChild(titleWrap);
 
-  if (!selected.isOwner && selected.uid !== state.account.user?.uid) {
+  const btnGroup = document.createElement('div');
+  btnGroup.className = 'flex flex-wrap items-center gap-2';
+
+  if (canModerate) {
+    const modBtn = document.createElement('button');
+    modBtn.type = 'button';
+    modBtn.className =
+      'btn-tactile px-3 py-1.5 text-xs font-semibold text-amber-200 bg-amber-400/10 border border-amber-400/35 hover:bg-amber-400/20 rounded-lg whitespace-nowrap cursor-pointer';
+    modBtn.textContent = modInfo ? 'Edit Moderation' : 'Warn / Suspend';
+    modBtn.addEventListener('click', () => {
+      state.admin.inspectorActionMode =
+        state.admin.inspectorActionMode === 'moderate' ? null : 'moderate';
+      renderAdminInspector();
+    });
+    btnGroup.appendChild(modBtn);
+
+    if (modInfo) {
+      const clearModBtn = document.createElement('button');
+      clearModBtn.type = 'button';
+      clearModBtn.className =
+        'btn-tactile px-3 py-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/35 hover:bg-emerald-500/20 rounded-lg whitespace-nowrap cursor-pointer';
+      clearModBtn.textContent = 'Lift Moderation';
+      clearModBtn.addEventListener('click', async () => {
+        try {
+          setAdminStatus('');
+          await clearUserModeration(selected.uid);
+          state.admin.moderatedMap.delete(selected.uid);
+          updateAdminTabCounts();
+          renderAdminAccountsList();
+          renderAdminInspector();
+          setAdminStatus(`Cleared moderation for "${selected.username}".`, false);
+          recordStaffLog('moderation_clear', selected.username, 'Lifted account warning/suspension');
+        } catch (err) {
+          setAdminStatus(err instanceof Error ? err.message : 'Unable to clear moderation.', true);
+        }
+      });
+      btnGroup.appendChild(clearModBtn);
+    }
+  }
+
+  if (canOwnerManage) {
+    const wipeBtn = document.createElement('button');
+    wipeBtn.type = 'button';
+    wipeBtn.className =
+      'btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 border border-slate-700 hover:border-amber-400 rounded-lg whitespace-nowrap cursor-pointer';
+    wipeBtn.textContent = 'Wipe Saves';
+    wipeBtn.addEventListener('click', () => confirmOwnerWipeUserSaves(selected));
+    btnGroup.appendChild(wipeBtn);
+
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className =
-      'btn-tactile px-3.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 rounded-lg whitespace-nowrap cursor-pointer';
+      'btn-tactile px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 rounded-lg whitespace-nowrap cursor-pointer';
     delBtn.textContent = 'Delete Account';
     delBtn.addEventListener('click', () => confirmAdminDeleteAccount(selected));
-    header.appendChild(delBtn);
+    btnGroup.appendChild(delBtn);
+  } else if (canAdminManage) {
+    const reqDelBtn = document.createElement('button');
+    reqDelBtn.type = 'button';
+    reqDelBtn.className =
+      'btn-tactile px-3 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 rounded-lg whitespace-nowrap cursor-pointer';
+    reqDelBtn.textContent = 'Request Deletion';
+    reqDelBtn.addEventListener('click', () => {
+      state.admin.inspectorActionMode =
+        state.admin.inspectorActionMode === 'delete-request' ? null : 'delete-request';
+      renderAdminInspector();
+    });
+    btnGroup.appendChild(reqDelBtn);
+  }
+
+  if (btnGroup.children.length > 0) {
+    header.appendChild(btnGroup);
   }
 
   container.appendChild(header);
+
+  if (modInfo) {
+    const noticeBox = document.createElement('div');
+    noticeBox.className =
+      modInfo.action === 'suspended'
+        ? 'mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200'
+        : 'mt-3 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3.5 py-2.5 text-xs text-amber-200';
+    noticeBox.textContent = `${
+      modInfo.action === 'suspended' ? 'Suspended' : 'Warning'
+    } by ${modInfo.updatedByUsername}: ${modInfo.reason}`;
+    container.appendChild(noticeBox);
+  }
+
+  if (state.admin.inspectorActionMode === 'delete-request' && canAdminManage) {
+    const formCard = document.createElement('form');
+    formCard.className =
+      'mt-3 rounded-xl border border-red-500/40 bg-slate-900/90 p-3.5 space-y-2.5';
+
+    const title = document.createElement('p');
+    title.className = 'text-xs font-bold text-red-200';
+    title.textContent = `Request Account Deletion for "${selected.username}"`;
+
+    const reasonInput = document.createElement('textarea');
+    reasonInput.rows = 2;
+    reasonInput.maxLength = 500;
+    reasonInput.required = true;
+    reasonInput.placeholder = 'Explain to the Owner why this account should be deleted...';
+    reasonInput.className =
+      'w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-red-400 resize-none';
+
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-end gap-2';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className =
+      'btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg cursor-pointer';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', () => {
+      state.admin.inspectorActionMode = null;
+      renderAdminInspector();
+    });
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'submit';
+    submitBtn.className =
+      'btn-tactile px-3.5 py-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-500 rounded-lg cursor-pointer';
+    submitBtn.textContent = 'Send Request to Owner';
+
+    row.appendChild(cancelBtn);
+    row.appendChild(submitBtn);
+    formCard.appendChild(title);
+    formCard.appendChild(reasonInput);
+    formCard.appendChild(row);
+
+    formCard.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      try {
+        setAdminStatus('');
+        const reasonText = reasonInput.value.trim();
+        await submitDeletionRequest(
+          {
+            targetUid: selected.uid,
+            targetUsername: selected.username,
+            reason: reasonText,
+          },
+          state.account.username
+        );
+        state.admin.inspectorActionMode = null;
+        await refreshDeletionRequests();
+        renderAdminInspector();
+        setAdminStatus(`Sent deletion request for "${selected.username}" to Owner.`, false);
+        recordStaffLog('deletion_request_create', selected.username, reasonText);
+      } catch (err) {
+        setAdminStatus(err instanceof Error ? err.message : 'Unable to send deletion request.', true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    container.appendChild(formCard);
+  } else if (state.admin.inspectorActionMode === 'moderate' && canModerate) {
+    const formCard = document.createElement('form');
+    formCard.className =
+      'mt-3 rounded-xl border border-amber-400/40 bg-slate-900/90 p-3.5 space-y-2.5';
+
+    const title = document.createElement('p');
+    title.className = 'text-xs font-bold text-amber-200';
+    title.textContent = `Moderate "${selected.username}"`;
+
+    const actionSelect = document.createElement('select');
+    actionSelect.className =
+      'w-full px-3 py-1.5 text-xs text-slate-100 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400';
+    const warnOpt = document.createElement('option');
+    warnOpt.value = 'warned';
+    warnOpt.textContent = 'Send Account Warning (shown on sign-in)';
+    const suspOpt = document.createElement('option');
+    suspOpt.value = 'suspended';
+    suspOpt.textContent = 'Suspend Account (blocks sign-in & staff access)';
+    actionSelect.appendChild(warnOpt);
+    actionSelect.appendChild(suspOpt);
+    if (modInfo && modInfo.action === 'suspended') {
+      actionSelect.value = 'suspended';
+    }
+
+    const reasonInput = document.createElement('input');
+    reasonInput.type = 'text';
+    reasonInput.maxLength = 300;
+    reasonInput.required = true;
+    reasonInput.value = modInfo ? modInfo.reason : '';
+    reasonInput.placeholder = 'Reason shown to the user...';
+    reasonInput.className =
+      'w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400';
+
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-end gap-2';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className =
+      'btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg cursor-pointer';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', () => {
+      state.admin.inspectorActionMode = null;
+      renderAdminInspector();
+    });
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'submit';
+    submitBtn.className =
+      'btn-tactile px-3.5 py-1.5 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer';
+    submitBtn.textContent = 'Save Moderation';
+
+    row.appendChild(cancelBtn);
+    row.appendChild(submitBtn);
+    formCard.appendChild(title);
+    formCard.appendChild(actionSelect);
+    formCard.appendChild(reasonInput);
+    formCard.appendChild(row);
+
+    formCard.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      try {
+        setAdminStatus('');
+        const modAction = actionSelect.value === 'suspended' ? 'suspended' : 'warned';
+        const modReason = reasonInput.value.trim();
+        await moderateUserAccount(
+          {
+            targetUid: selected.uid,
+            targetUsername: selected.username,
+            action: modAction,
+            reason: modReason,
+          },
+          state.account.username
+        );
+        state.admin.moderatedMap.set(selected.uid, {
+          uid: selected.uid,
+          username: selected.username,
+          action: modAction,
+          reason: modReason,
+          updatedByUsername: state.account.username,
+          updatedAtMs: Date.now(),
+        });
+        state.admin.inspectorActionMode = null;
+        updateAdminTabCounts();
+        renderAdminAccountsList();
+        renderAdminInspector();
+        setAdminStatus(`Updated moderation status for "${selected.username}".`, false);
+        recordStaffLog('moderation_set', selected.username, `${modAction}: ${modReason}`);
+      } catch (err) {
+        setAdminStatus(err instanceof Error ? err.message : 'Unable to moderate account.', true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    container.appendChild(formCard);
+  }
 
   if (state.admin.inspectLoading) {
     const loadingEl = document.createElement('p');
@@ -2826,21 +4162,38 @@ function renderAdminInspector() {
     savesList.className = 'mt-2 space-y-2';
     details.saves.forEach((save) => {
       const gameObj = state.games.find((g) => g.id === save.gameId);
+      const displayTitle = gameObj ? gameObj.title : save.gameId;
       const row = document.createElement('div');
       row.className = 'rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2';
 
       const topLine = document.createElement('div');
       topLine.className = 'flex items-center justify-between gap-2';
       const gameName = document.createElement('span');
-      gameName.className = 'text-xs font-semibold text-slate-100 truncate';
-      gameName.textContent = gameObj ? gameObj.title : save.gameId;
+      gameName.className = 'text-xs font-semibold text-slate-100 truncate flex-1 min-w-0';
+      gameName.textContent = displayTitle;
+
+      const rightWrap = document.createElement('div');
+      rightWrap.className = 'flex items-center gap-2 shrink-0';
 
       const timeEl = document.createElement('span');
-      timeEl.className = 'text-[11px] font-mono text-slate-400 shrink-0';
+      timeEl.className = 'text-[11px] font-mono text-slate-400';
       timeEl.textContent = `${formatDuration(save.playSeconds)} · ${formatRelativeTime(save.savedAt)}`;
+      rightWrap.appendChild(timeEl);
+
+      if (canOwnerManage) {
+        const rmSaveBtn = document.createElement('button');
+        rmSaveBtn.type = 'button';
+        rmSaveBtn.className =
+          'btn-tactile px-2 py-0.5 text-[10px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded cursor-pointer';
+        rmSaveBtn.textContent = 'Remove Save';
+        rmSaveBtn.addEventListener('click', () =>
+          confirmOwnerDeleteSingleSave(selected, save.gameId, displayTitle)
+        );
+        rightWrap.appendChild(rmSaveBtn);
+      }
 
       topLine.appendChild(gameName);
-      topLine.appendChild(timeEl);
+      topLine.appendChild(rightWrap);
       row.appendChild(topLine);
 
       if (save.note) {
@@ -2878,11 +4231,7 @@ function renderAdminAccountsList() {
   const listEl = els.adminAccountsList;
   if (!listEl) return;
   listEl.replaceChildren();
-
-  const totalCount = state.admin.accounts.length;
-  if (els.adminAccountCount) {
-    els.adminAccountCount.textContent = `${totalCount} ${totalCount === 1 ? 'account' : 'accounts'}`;
-  }
+  updateAdminHeaderAndStats();
 
   if (state.admin.loading) {
     const p = document.createElement('p');
@@ -2892,21 +4241,103 @@ function renderAdminAccountsList() {
     return;
   }
 
+  const filterBar = document.createElement('div');
+  filterBar.className = 'flex flex-wrap items-center justify-between gap-1.5 pb-1';
+
+  const chipWrap = document.createElement('div');
+  chipWrap.className = 'flex flex-wrap items-center gap-1.5';
+  const staffCount = state.admin.accounts.filter((a) => a.isOwner || a.isAdmin).length;
+  [
+    { id: 'all', label: `All (${state.admin.accounts.length})` },
+    {
+      id: 'moderated',
+      label: `Moderated (${state.admin.accounts.filter((a) => state.admin.moderatedMap.has(a.uid)).length})`,
+    },
+    { id: 'staff', label: `Staff (${staffCount})` },
+  ].forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const active = state.admin.accountsFilter === opt.id;
+    btn.className = active
+      ? 'btn-tactile px-2.5 py-1 text-[11px] font-bold rounded-md bg-amber-400 text-slate-950 cursor-pointer'
+      : 'btn-tactile px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 cursor-pointer';
+    btn.textContent = opt.label;
+    btn.addEventListener('click', () => {
+      state.admin.accountsFilter = opt.id;
+      renderAdminAccountsList();
+    });
+    chipWrap.appendChild(btn);
+  });
+
+  const sortSelect = document.createElement('select');
+  sortSelect.setAttribute('aria-label', 'Sort accounts');
+  sortSelect.className =
+    'px-2 py-1 text-[11px] font-semibold text-slate-200 bg-slate-900 border border-slate-700 rounded-md focus:outline-none focus:border-amber-400 cursor-pointer';
+  [
+    { id: 'default', label: 'Sort: Staff First' },
+    { id: 'newest', label: 'Sort: Newest' },
+    { id: 'favorites', label: 'Sort: Most Favs' },
+    { id: 'az', label: 'Sort: A–Z' },
+  ].forEach((opt) => {
+    const option = document.createElement('option');
+    option.value = opt.id;
+    option.textContent = opt.label;
+    sortSelect.appendChild(option);
+  });
+  sortSelect.value = state.admin.accountsSort || 'default';
+  sortSelect.addEventListener('change', (e) => {
+    state.admin.accountsSort = e.target.value;
+    renderAdminAccountsList();
+  });
+
+  filterBar.appendChild(chipWrap);
+  filterBar.appendChild(sortSelect);
+  listEl.appendChild(filterBar);
+
   const q = state.admin.searchQuery.trim().toLowerCase();
-  const filtered = q
-    ? state.admin.accounts.filter((a) => a.username.toLowerCase().includes(q))
-    : state.admin.accounts;
+  const filtered = state.admin.accounts.filter((a) => {
+    if (state.admin.accountsFilter === 'moderated' && !state.admin.moderatedMap.has(a.uid)) {
+      return false;
+    }
+    if (state.admin.accountsFilter === 'staff' && !a.isOwner && !a.isAdmin) {
+      return false;
+    }
+    if (q && !a.username.toLowerCase().includes(q)) {
+      return false;
+    }
+    return true;
+  });
+
+  if (state.admin.accountsSort === 'newest') {
+    filtered.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  } else if (state.admin.accountsSort === 'favorites') {
+    filtered.sort(
+      (a, b) =>
+        b.favorites.length - a.favorites.length || a.username.localeCompare(b.username)
+    );
+  } else if (state.admin.accountsSort === 'az') {
+    filtered.sort((a, b) => a.username.localeCompare(b.username));
+  }
 
   if (filtered.length === 0) {
     const p = document.createElement('p');
     p.className = 'text-xs text-slate-400';
-    p.textContent = q ? 'No accounts match that username.' : 'No accounts created yet.';
+    p.textContent = q
+      ? 'No accounts match that username.'
+      : state.admin.accountsFilter === 'moderated'
+        ? 'No moderated accounts right now.'
+        : state.admin.accountsFilter === 'staff'
+          ? 'No staff accounts loaded.'
+          : 'No accounts created yet.';
     listEl.appendChild(p);
     return;
   }
 
   filtered.forEach((account) => {
     const isSelected = account.uid === state.admin.selectedUid;
+    const modInfo = state.admin.moderatedMap.get(account.uid);
+    const isSelf = account.uid === state.account.user?.uid;
+
     const row = document.createElement('div');
     row.className = `rounded-xl border p-3 transition-colors ${
       isSelected
@@ -2921,7 +4352,7 @@ function renderAdminAccountsList() {
     info.className = 'min-w-0';
 
     const nameLine = document.createElement('div');
-    nameLine.className = 'flex items-center gap-1.5';
+    nameLine.className = 'flex flex-wrap items-center gap-1.5';
     const nameEl = document.createElement('p');
     nameEl.className = 'text-sm font-semibold text-slate-100 truncate';
     nameEl.textContent = account.username;
@@ -2933,6 +4364,22 @@ function renderAdminAccountsList() {
         'px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 bg-amber-400/15 border border-amber-400/35 rounded';
       badge.textContent = 'Owner';
       nameLine.appendChild(badge);
+    } else if (account.isAdmin) {
+      const badge = document.createElement('span');
+      badge.className =
+        'px-1.5 py-0.5 text-[10px] font-semibold text-sky-300 bg-sky-400/15 border border-sky-400/35 rounded';
+      badge.textContent = 'Admin';
+      nameLine.appendChild(badge);
+    }
+
+    if (modInfo) {
+      const modBadge = document.createElement('span');
+      modBadge.className =
+        modInfo.action === 'suspended'
+          ? 'px-1.5 py-0.5 text-[10px] font-semibold text-red-300 bg-red-500/15 border border-red-500/35 rounded'
+          : 'px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-500/35 rounded';
+      modBadge.textContent = modInfo.action === 'suspended' ? 'Suspended' : 'Warned';
+      nameLine.appendChild(modBadge);
     }
 
     const sub = document.createElement('p');
@@ -2954,7 +4401,7 @@ function renderAdminAccountsList() {
     viewBtn.addEventListener('click', () => selectAdminAccount(account.uid));
     actions.appendChild(viewBtn);
 
-    if (!account.isOwner && account.uid !== state.account.user?.uid) {
+    if (state.account.isOwner && !account.isOwner && !isSelf) {
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className =
@@ -2962,6 +4409,17 @@ function renderAdminAccountsList() {
       delBtn.textContent = 'Delete';
       delBtn.addEventListener('click', () => confirmAdminDeleteAccount(account));
       actions.appendChild(delBtn);
+    } else if (state.account.isAdmin && !account.isOwner && !account.isAdmin && !isSelf) {
+      const reqBtn = document.createElement('button');
+      reqBtn.type = 'button';
+      reqBtn.className =
+        'btn-tactile ml-auto px-2.5 py-1 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-md cursor-pointer';
+      reqBtn.textContent = 'Req Delete';
+      reqBtn.addEventListener('click', () => {
+        state.admin.inspectorActionMode = 'delete-request';
+        selectAdminAccount(account.uid, { preserveActionMode: true });
+      });
+      actions.appendChild(reqBtn);
     }
 
     row.appendChild(topRow);
@@ -2970,10 +4428,13 @@ function renderAdminAccountsList() {
   });
 }
 
-async function selectAdminAccount(uid) {
-  if (!state.account.isOwner) return;
+async function selectAdminAccount(uid, { preserveActionMode = false } = {}) {
+  if (!hasStaffPanelAccess()) return;
   state.admin.selectedUid = uid;
   state.admin.selectedDetails = null;
+  if (!preserveActionMode) {
+    state.admin.inspectorActionMode = null;
+  }
   state.admin.inspectLoading = true;
   renderAdminAccountsList();
   renderAdminInspector();
@@ -2991,6 +4452,48 @@ async function selectAdminAccount(uid) {
   }
 }
 
+function confirmOwnerDeleteSingleSave(account, gameId, gameTitle) {
+  if (!state.account.isOwner || !account || account.isOwner || !gameId) return;
+  openDeleteConfirmModal({
+    title: `Remove "${gameTitle}" Save?`,
+    message: `This deletes only the saved progress for ${gameTitle} on ${account.username}'s account.`,
+    onConfirm: async () => {
+      try {
+        setAdminStatus('');
+        await ownerDeleteSingleGameSave(account.uid, gameId);
+        if (state.admin.selectedUid === account.uid) {
+          await selectAdminAccount(account.uid);
+        }
+        setAdminStatus(`Removed "${gameTitle}" save for "${account.username}".`, false);
+        recordStaffLog('remove_single_save', account.username, `Removed save for ${gameTitle}`);
+      } catch (err) {
+        setAdminStatus(err instanceof Error ? err.message : 'Failed to remove saved game.', true);
+      }
+    },
+  });
+}
+
+function confirmOwnerWipeUserSaves(account) {
+  if (!state.account.isOwner || !account || account.isOwner) return;
+  openDeleteConfirmModal({
+    title: `Wipe Saves for "${account.username}"?`,
+    message: `This will erase all cloud saves and stored game data for ${account.username}, while keeping their account open.`,
+    onConfirm: async () => {
+      try {
+        setAdminStatus('');
+        const count = await ownerWipeUserSaves(account.uid);
+        if (state.admin.selectedUid === account.uid) {
+          await selectAdminAccount(account.uid);
+        }
+        setAdminStatus(`Wiped ${count} saved entries for "${account.username}".`, false);
+        recordStaffLog('wipe_user_saves', account.username, `Wiped ${count} save entries`);
+      } catch (err) {
+        setAdminStatus(err instanceof Error ? err.message : 'Failed to wipe user saves.', true);
+      }
+    },
+  });
+}
+
 function confirmAdminDeleteAccount(account) {
   if (!state.account.isOwner || !account || account.isOwner) return;
   openDeleteConfirmModal({
@@ -3001,13 +4504,16 @@ function confirmAdminDeleteAccount(account) {
         setAdminStatus('');
         await adminDeleteUserAccount(account.uid, account.username);
         state.admin.accounts = state.admin.accounts.filter((a) => a.uid !== account.uid);
+        state.admin.moderatedMap.delete(account.uid);
         if (state.admin.selectedUid === account.uid) {
           state.admin.selectedUid = null;
           state.admin.selectedDetails = null;
         }
         renderAdminAccountsList();
         renderAdminInspector();
+        await Promise.all([refreshDeletionRequests(), refreshAdminToolsData()]);
         setAdminStatus(`Deleted account "${account.username}".`, false);
+        recordStaffLog('delete_account', account.username, 'Permanently deleted account and saves');
       } catch (err) {
         setAdminStatus(err instanceof Error ? err.message : 'Failed to delete account.', true);
       }
@@ -3030,26 +4536,33 @@ function validateHttpUrl(rawUrl) {
   return null;
 }
 
-function updateAdminTabCounts() {
-  if (els.adminTabSuggestions) {
-    els.adminTabSuggestions.textContent = `Suggestions (${state.admin.suggestions.length})`;
-  }
-}
-
 function setAdminPanelTab(tabName) {
-  const normalized = tabName === 'suggestions' ? 'suggestions' : 'accounts';
+  const validTabs = ['accounts', 'requests', 'suggestions', 'messages', 'tools', 'pin'];
+  const normalized = validTabs.includes(tabName) ? tabName : 'accounts';
   state.admin.activeTab = normalized;
 
   const activeCls =
-    'btn-tactile px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 cursor-pointer';
+    'btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 cursor-pointer';
   const inactiveCls =
-    'btn-tactile px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer';
+    'btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer';
 
   if (els.adminTabAccounts) {
     els.adminTabAccounts.className = normalized === 'accounts' ? activeCls : inactiveCls;
   }
+  if (els.adminTabRequests) {
+    els.adminTabRequests.className = normalized === 'requests' ? activeCls : inactiveCls;
+  }
   if (els.adminTabSuggestions) {
     els.adminTabSuggestions.className = normalized === 'suggestions' ? activeCls : inactiveCls;
+  }
+  if (els.adminTabMessages) {
+    els.adminTabMessages.className = normalized === 'messages' ? activeCls : inactiveCls;
+  }
+  if (els.adminTabTools) {
+    els.adminTabTools.className = normalized === 'tools' ? activeCls : inactiveCls;
+  }
+  if (els.adminTabPin) {
+    els.adminTabPin.className = normalized === 'pin' ? activeCls : inactiveCls;
   }
   if (els.adminSearchInput) {
     els.adminSearchInput.classList.toggle('hidden', normalized !== 'accounts');
@@ -3057,9 +4570,294 @@ function setAdminPanelTab(tabName) {
   if (els.adminAccountsView) {
     els.adminAccountsView.classList.toggle('hidden', normalized !== 'accounts');
   }
+  if (els.adminRequestsView) {
+    els.adminRequestsView.classList.toggle('hidden', normalized !== 'requests');
+  }
   if (els.adminSuggestionsView) {
     els.adminSuggestionsView.classList.toggle('hidden', normalized !== 'suggestions');
   }
+  if (els.adminMessagesView) {
+    els.adminMessagesView.classList.toggle('hidden', normalized !== 'messages');
+  }
+  if (els.adminToolsView) {
+    els.adminToolsView.classList.toggle('hidden', normalized !== 'tools');
+  }
+  if (els.adminPinView) {
+    els.adminPinView.classList.toggle('hidden', normalized !== 'pin');
+  }
+
+  if (isAdminPanelOpen()) {
+    if (normalized === 'requests') markStaffSectionRead('requests');
+    if (normalized === 'suggestions') markStaffSectionRead('suggestions');
+    if (normalized === 'messages') markStaffSectionRead('messages');
+    if (normalized === 'tools') markStaffSectionRead('logs');
+  }
+
+  if (normalized === 'messages') {
+    renderAdminMessagesList();
+    if (els.adminMessageInput) els.adminMessageInput.focus();
+  }
+  if (normalized === 'pin') {
+    renderPanelPinSettingsUI();
+  }
+}
+
+function renderDeletionRequestsList() {
+  const container = els.adminRequestsView;
+  if (!container) return;
+  container.replaceChildren();
+  updateAdminTabCounts();
+
+  if (state.admin.requestsLoading) {
+    const p = document.createElement('p');
+    p.className = 'text-xs text-slate-400';
+    p.textContent = 'Loading deletion requests...';
+    container.appendChild(p);
+    return;
+  }
+
+  const allReqs = state.admin.deletionRequests;
+  const pendingCount = allReqs.filter((r) => r.status === 'pending').length;
+  const approvedCount = allReqs.filter((r) => r.status === 'approved').length;
+  const rejectedCount = allReqs.filter((r) => r.status === 'rejected').length;
+
+  const filterBar = document.createElement('div');
+  filterBar.className = 'flex flex-wrap items-center gap-2 pb-1';
+  [
+    { id: 'pending', label: `Pending (${pendingCount})` },
+    { id: 'all', label: `All (${allReqs.length})` },
+    { id: 'approved', label: `Approved (${approvedCount})` },
+    { id: 'rejected', label: `Rejected (${rejectedCount})` },
+  ].forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isActive = state.admin.requestsFilter === opt.id;
+    btn.className = isActive
+      ? 'btn-tactile px-3 py-1 text-[11px] font-bold rounded-md bg-amber-400 text-slate-950 cursor-pointer'
+      : 'btn-tactile px-3 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer';
+    btn.textContent = opt.label;
+    btn.addEventListener('click', () => {
+      state.admin.requestsFilter = opt.id;
+      renderDeletionRequestsList();
+    });
+    filterBar.appendChild(btn);
+  });
+
+  if (state.account.isOwner && approvedCount + rejectedCount > 0) {
+    const resolvedIds = allReqs
+      .filter((r) => r.status === 'approved' || r.status === 'rejected')
+      .map((r) => r.requestId);
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className =
+      'btn-tactile ml-auto px-3 py-1 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-md cursor-pointer';
+    clearBtn.textContent = `Clear Resolved (${resolvedIds.length})`;
+    clearBtn.addEventListener('click', () => {
+      openDeleteConfirmModal({
+        title: 'Clear Resolved Deletion Requests?',
+        message: `Remove ${resolvedIds.length} already-approved and rejected requests from history? Pending requests will stay intact.`,
+        onConfirm: async () => {
+          try {
+            setAdminStatus('');
+            const removed = await clearResolvedDeletionRequests(resolvedIds);
+            state.admin.deletionRequests = state.admin.deletionRequests.filter(
+              (r) => !resolvedIds.includes(r.requestId)
+            );
+            renderDeletionRequestsList();
+            setAdminStatus(`Cleared ${removed} resolved deletion requests.`, false);
+            recordStaffLog('clear_resolved_requests', 'Delete Requests', `Cleared ${removed} resolved entries`);
+          } catch (err) {
+            setAdminStatus(
+              err instanceof Error ? err.message : 'Unable to clear resolved requests.',
+              true
+            );
+          }
+        },
+      });
+    });
+    filterBar.appendChild(clearBtn);
+  }
+  container.appendChild(filterBar);
+
+  const visible = allReqs.filter((req) =>
+    state.admin.requestsFilter === 'all' ? true : req.status === state.admin.requestsFilter
+  );
+
+  if (visible.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'text-xs text-slate-400';
+    empty.textContent =
+      allReqs.length === 0
+        ? 'No account deletion requests yet. Admins can request deletions from the Accounts tab.'
+        : 'No deletion requests in this filter.';
+    container.appendChild(empty);
+    return;
+  }
+
+  visible.forEach((req) => {
+    const card = document.createElement('div');
+    card.className = 'rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5';
+
+    const top = document.createElement('div');
+    top.className = 'flex flex-wrap items-start justify-between gap-2';
+
+    const info = document.createElement('div');
+    const titleLine = document.createElement('div');
+    titleLine.className = 'flex flex-wrap items-center gap-2';
+
+    const statusBadge = document.createElement('span');
+    if (req.status === 'approved') {
+      statusBadge.className =
+        'px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-md';
+      statusBadge.textContent = 'Approved & Deleted';
+    } else if (req.status === 'rejected') {
+      statusBadge.className =
+        'px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-300 bg-slate-700/60 border border-slate-600 rounded-md';
+      statusBadge.textContent = 'Rejected';
+    } else {
+      statusBadge.className =
+        'px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-300 bg-amber-400/15 border border-amber-400/35 rounded-md';
+      statusBadge.textContent = 'Pending Owner Review';
+    }
+
+    const targetName = document.createElement('h3');
+    targetName.className = 'text-sm font-bold text-slate-50';
+    targetName.textContent = `Account: ${req.targetUsername}`;
+
+    titleLine.appendChild(statusBadge);
+    titleLine.appendChild(targetName);
+
+    const meta = document.createElement('p');
+    meta.className = 'mt-1 text-[11px] text-slate-400';
+    meta.textContent = `Requested by ${req.requestedByUsername} · ${
+      req.createdAtMs ? formatRelativeTime(req.createdAtMs) : 'Recently'
+    }`;
+
+    info.appendChild(titleLine);
+    info.appendChild(meta);
+    top.appendChild(info);
+
+    if (
+      req.status === 'pending' &&
+      !state.account.isOwner &&
+      req.requestedByUid === state.account.user?.uid
+    ) {
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className =
+        'btn-tactile px-2.5 py-1 text-[11px] font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md cursor-pointer';
+      cancelBtn.textContent = 'Withdraw Request';
+      cancelBtn.addEventListener('click', async () => {
+        try {
+          setAdminStatus('');
+          await withdrawDeletionRequest(req.requestId);
+          state.admin.deletionRequests = state.admin.deletionRequests.filter(
+            (item) => item.requestId !== req.requestId
+          );
+          renderDeletionRequestsList();
+          setAdminStatus(`Withdrew deletion request for "${req.targetUsername}".`, false);
+          recordStaffLog('deletion_request_withdraw', req.targetUsername, 'Admin withdrew pending request');
+        } catch (err) {
+          setAdminStatus(err instanceof Error ? err.message : 'Unable to withdraw request.', true);
+        }
+      });
+      top.appendChild(cancelBtn);
+    }
+
+    card.appendChild(top);
+
+    const reasonEl = document.createElement('p');
+    reasonEl.className =
+      'rounded-lg border border-slate-800/80 bg-slate-950/70 px-3 py-2 text-xs text-slate-200 whitespace-pre-wrap break-words';
+    reasonEl.textContent = `Reason: ${req.reason}`;
+    card.appendChild(reasonEl);
+
+    if (req.reviewNote) {
+      const noteEl = document.createElement('p');
+      noteEl.className = 'text-xs text-amber-300/90';
+      noteEl.textContent = `Owner Note: ${req.reviewNote}`;
+      card.appendChild(noteEl);
+    }
+
+    if (state.account.isOwner && req.status === 'pending') {
+      const actionBar = document.createElement('div');
+      actionBar.className = 'pt-1 flex flex-wrap items-center gap-2';
+
+      const noteInput = document.createElement('input');
+      noteInput.type = 'text';
+      noteInput.maxLength = 300;
+      noteInput.placeholder = 'Optional review note...';
+      noteInput.className =
+        'flex-1 min-w-[180px] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400';
+
+      const rejectBtn = document.createElement('button');
+      rejectBtn.type = 'button';
+      rejectBtn.className =
+        'btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer';
+      rejectBtn.textContent = 'Reject';
+      rejectBtn.addEventListener('click', async () => {
+        rejectBtn.disabled = true;
+        try {
+          setAdminStatus('');
+          const noteText = noteInput.value.trim();
+          await resolveDeletionRequest({
+            requestId: req.requestId,
+            decision: 'rejected',
+            targetUid: req.targetUid,
+            targetUsername: req.targetUsername,
+            reviewNote: noteText,
+          });
+          await refreshDeletionRequests();
+          setAdminStatus(`Rejected deletion request for "${req.targetUsername}".`, false);
+          recordStaffLog('deletion_request_reject', req.targetUsername, noteText || 'Rejected by Owner');
+        } catch (err) {
+          setAdminStatus(err instanceof Error ? err.message : 'Unable to reject request.', true);
+          rejectBtn.disabled = false;
+        }
+      });
+
+      const approveBtn = document.createElement('button');
+      approveBtn.type = 'button';
+      approveBtn.className =
+        'btn-tactile px-3.5 py-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-500 rounded-lg cursor-pointer';
+      approveBtn.textContent = 'Approve & Delete';
+      approveBtn.addEventListener('click', () => {
+        openDeleteConfirmModal({
+          title: `Approve & Delete "${req.targetUsername}"?`,
+          message: `This will approve ${req.requestedByUsername}'s request and permanently delete ${req.targetUsername}'s account and saves.`,
+          onConfirm: async () => {
+            try {
+              setAdminStatus('');
+              const noteText = noteInput.value.trim();
+              await resolveDeletionRequest({
+                requestId: req.requestId,
+                decision: 'approved',
+                targetUid: req.targetUid,
+                targetUsername: req.targetUsername,
+                reviewNote: noteText,
+              });
+              await refreshAdminAll();
+              setAdminStatus(`Approved & deleted account "${req.targetUsername}".`, false);
+              recordStaffLog(
+                'deletion_request_approve',
+                req.targetUsername,
+                noteText || 'Approved and deleted account'
+              );
+            } catch (err) {
+              setAdminStatus(err instanceof Error ? err.message : 'Unable to approve request.', true);
+            }
+          },
+        });
+      });
+
+      actionBar.appendChild(noteInput);
+      actionBar.appendChild(rejectBtn);
+      actionBar.appendChild(approveBtn);
+      card.appendChild(actionBar);
+    }
+
+    container.appendChild(card);
+  });
 }
 
 function renderAdminSuggestionsList() {
@@ -3083,8 +4881,14 @@ function renderAdminSuggestionsList() {
   const featureCount = allSuggestions.filter((s) => s.suggestionType === 'feature').length;
   const bugCount = allSuggestions.filter((s) => s.suggestionType === 'bug').length;
 
-  const filterBar = document.createElement('div');
-  filterBar.className = 'flex flex-wrap items-center gap-2 pb-1';
+  const controlsWrap = document.createElement('div');
+  controlsWrap.className = 'space-y-2 pb-1';
+
+  const typeBar = document.createElement('div');
+  typeBar.className = 'flex flex-wrap items-center justify-between gap-2';
+
+  const typeChips = document.createElement('div');
+  typeChips.className = 'flex flex-wrap items-center gap-1.5';
   [
     { id: 'all', label: `All (${allSuggestions.length})` },
     { id: 'game', label: `Games (${gameCount})` },
@@ -3102,141 +4906,307 @@ function renderAdminSuggestionsList() {
       state.admin.suggestionsFilter = opt.id;
       renderAdminSuggestionsList();
     });
-    filterBar.appendChild(btn);
-  });
-  container.appendChild(filterBar);
-
-  const visibleSuggestions = allSuggestions.filter((sug) => {
-    if (state.admin.suggestionsFilter === 'bug') return sug.suggestionType === 'bug';
-    if (state.admin.suggestionsFilter === 'feature') return sug.suggestionType === 'feature';
-    if (state.admin.suggestionsFilter === 'game') {
-      return sug.suggestionType !== 'feature' && sug.suggestionType !== 'bug';
-    }
-    return true;
+    typeChips.appendChild(btn);
   });
 
-  if (visibleSuggestions.length === 0) {
-    const empty = document.createElement('p');
-    empty.className = 'text-xs text-slate-400';
-    empty.textContent =
-      allSuggestions.length === 0
-        ? 'No game suggestions, feature ideas, or bug reports submitted yet.'
-        : 'No submissions in this category yet.';
-    container.appendChild(empty);
-    return;
-  }
+  const statusChips = document.createElement('div');
+  statusChips.className = 'flex flex-wrap items-center gap-1.5';
+  [
+    { id: 'all', label: 'Any Status' },
+    { id: 'open', label: 'Open' },
+    { id: 'planned', label: 'Planned' },
+    { id: 'fixed', label: 'Fixed' },
+  ].forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isActive = (state.admin.suggestionsStatusFilter || 'all') === opt.id;
+    btn.className = isActive
+      ? 'btn-tactile px-2.5 py-1 text-[11px] font-bold rounded-md bg-sky-400 text-slate-950 cursor-pointer'
+      : 'btn-tactile px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 cursor-pointer';
+    btn.textContent = opt.label;
+    btn.addEventListener('click', () => {
+      state.admin.suggestionsStatusFilter = opt.id;
+      renderAdminSuggestionsList();
+    });
+    statusChips.appendChild(btn);
+  });
 
-  visibleSuggestions.forEach((sug) => {
-    const typeKey =
-      sug.suggestionType === 'bug'
-        ? 'bug'
-        : sug.suggestionType === 'feature'
-          ? 'feature'
-          : 'game';
-    const card = document.createElement('div');
-    card.className = 'rounded-xl border border-slate-800 bg-slate-900/80 p-4';
+  typeBar.appendChild(typeChips);
+  typeBar.appendChild(statusChips);
+  controlsWrap.appendChild(typeBar);
 
-    const topRow = document.createElement('div');
-    topRow.className = 'flex items-start justify-between gap-3';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'search';
+  searchInput.value = state.admin.suggestionsSearchQuery || '';
+  searchInput.placeholder = 'Search reports, ideas, notes, or submitter username...';
+  searchInput.className =
+    'w-full px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400';
+  controlsWrap.appendChild(searchInput);
 
-    const titleWrap = document.createElement('div');
-    titleWrap.className = 'min-w-0 flex-1';
+  const itemsWrap = document.createElement('div');
+  itemsWrap.className = 'space-y-3';
 
-    const titleLine = document.createElement('div');
-    titleLine.className = 'flex flex-wrap items-center gap-2';
+  const renderItems = () => {
+    itemsWrap.replaceChildren();
+    const statusFilter = state.admin.suggestionsStatusFilter || 'all';
+    const searchQ = (state.admin.suggestionsSearchQuery || '').trim().toLowerCase();
 
-    const typeBadge = document.createElement('span');
-    if (typeKey === 'bug') {
-      typeBadge.className =
-        'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-300 bg-red-500/15 border border-red-500/35 rounded-md shrink-0';
-      typeBadge.textContent = 'Bug';
-    } else if (typeKey === 'feature') {
-      typeBadge.className =
-        'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-md shrink-0';
-      typeBadge.textContent = 'Feature';
-    } else {
-      typeBadge.className =
-        'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300 bg-amber-400/15 border border-amber-400/35 rounded-md shrink-0';
-      typeBadge.textContent = 'Game';
+    const visibleSuggestions = allSuggestions.filter((sug) => {
+      if (state.admin.suggestionsFilter === 'bug' && sug.suggestionType !== 'bug') return false;
+      if (state.admin.suggestionsFilter === 'feature' && sug.suggestionType !== 'feature') return false;
+      if (
+        state.admin.suggestionsFilter === 'game' &&
+        (sug.suggestionType === 'feature' || sug.suggestionType === 'bug')
+      ) {
+        return false;
+      }
+      if (statusFilter !== 'all' && sug.status !== statusFilter) return false;
+      if (searchQ) {
+        const hay = `${sug.title} ${sug.notes || ''} ${sug.submittedByUsername} ${sug.staffReply || ''}`.toLowerCase();
+        if (!hay.includes(searchQ)) return false;
+      }
+      return true;
+    });
+
+    if (visibleSuggestions.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'text-xs text-slate-400';
+      empty.textContent =
+        allSuggestions.length === 0
+          ? 'No game suggestions, feature ideas, or bug reports submitted yet.'
+          : 'No submissions match these filters.';
+      itemsWrap.appendChild(empty);
+      return;
     }
 
-    const titleEl = document.createElement('h3');
-    titleEl.className = 'text-sm font-semibold text-slate-50 break-words';
-    titleEl.textContent = sug.title;
+    visibleSuggestions.forEach((sug) => {
+      const typeKey =
+        sug.suggestionType === 'bug'
+          ? 'bug'
+          : sug.suggestionType === 'feature'
+            ? 'feature'
+            : 'game';
+      const card = document.createElement('div');
+      card.className = 'rounded-xl border border-slate-800 bg-slate-900/80 p-4';
 
-    titleLine.appendChild(typeBadge);
-    titleLine.appendChild(titleEl);
+      const topRow = document.createElement('div');
+      topRow.className = 'flex flex-wrap items-start justify-between gap-3';
 
-    const metaEl = document.createElement('p');
-    metaEl.className = 'mt-1 text-[11px] text-slate-400';
-    const timeLabel = sug.createdAtMs ? formatRelativeTime(sug.createdAtMs) : 'Recently';
-    metaEl.textContent = `Submitted by ${sug.submittedByUsername} · ${timeLabel}`;
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'min-w-0 flex-1';
 
-    titleWrap.appendChild(titleLine);
-    titleWrap.appendChild(metaEl);
+      const titleLine = document.createElement('div');
+      titleLine.className = 'flex flex-wrap items-center gap-2';
 
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className =
-      'btn-tactile px-2.5 py-1 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-md whitespace-nowrap shrink-0 cursor-pointer';
-    delBtn.textContent = 'Delete';
-    delBtn.addEventListener('click', () => confirmAdminDeleteSuggestion(sug));
+      const typeBadge = document.createElement('span');
+      if (typeKey === 'bug') {
+        typeBadge.className =
+          'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-300 bg-red-500/15 border border-red-500/35 rounded-md shrink-0';
+        typeBadge.textContent = 'Bug';
+      } else if (typeKey === 'feature') {
+        typeBadge.className =
+          'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-md shrink-0';
+        typeBadge.textContent = 'Feature';
+      } else {
+        typeBadge.className =
+          'px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300 bg-amber-400/15 border border-amber-400/35 rounded-md shrink-0';
+        typeBadge.textContent = 'Game';
+      }
 
-    topRow.appendChild(titleWrap);
-    topRow.appendChild(delBtn);
-    card.appendChild(topRow);
+      const statusBadge = document.createElement('span');
+      if (sug.status === 'fixed') {
+        statusBadge.className =
+          'px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-md shrink-0';
+        statusBadge.textContent = 'Fixed';
+      } else if (sug.status === 'planned') {
+        statusBadge.className =
+          'px-2 py-0.5 text-[10px] font-semibold uppercase text-sky-300 bg-sky-500/15 border border-sky-500/35 rounded-md shrink-0';
+        statusBadge.textContent = 'Planned';
+      } else {
+        statusBadge.className =
+          'px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-300 bg-slate-800 border border-slate-700 rounded-md shrink-0';
+        statusBadge.textContent = 'Open';
+      }
 
-    const safeUrl = validateHttpUrl(sug.siteUrl);
-    if (safeUrl) {
-      const linkRow = document.createElement('div');
-      linkRow.className = 'mt-2.5 flex flex-wrap items-center gap-2';
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'text-sm font-semibold text-slate-50 break-words';
+      titleEl.textContent = sug.title;
 
-      const anchor = document.createElement('a');
-      anchor.href = safeUrl;
-      anchor.target = '_blank';
-      anchor.rel = 'noopener noreferrer';
-      anchor.className = 'text-xs text-amber-300 hover:text-amber-200 underline break-all';
-      anchor.textContent = safeUrl;
+      titleLine.appendChild(typeBadge);
+      titleLine.appendChild(statusBadge);
+      titleLine.appendChild(titleEl);
 
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className =
-        'btn-tactile px-2 py-0.5 text-[11px] font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded cursor-pointer';
-      copyBtn.textContent = 'Copy Link';
-      copyBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(safeUrl);
-          copyBtn.textContent = 'Copied';
-          setTimeout(() => {
-            copyBtn.textContent = 'Copy Link';
-          }, 1500);
-        } catch {
-          // Ignore clipboard permissions
-        }
+      const metaEl = document.createElement('p');
+      metaEl.className = 'mt-1 text-[11px] text-slate-400';
+      const timeLabel = sug.createdAtMs ? formatRelativeTime(sug.createdAtMs) : 'Recently';
+      metaEl.textContent = sug.handledByUsername
+        ? `Submitted by ${sug.submittedByUsername} · ${timeLabel} · Updated by ${sug.handledByUsername}`
+        : `Submitted by ${sug.submittedByUsername} · ${timeLabel}`;
+
+      titleWrap.appendChild(titleLine);
+      titleWrap.appendChild(metaEl);
+
+      const actionBtns = document.createElement('div');
+      actionBtns.className = 'flex flex-wrap items-center gap-1.5 shrink-0';
+
+      [
+        { status: 'planned', label: 'Planned' },
+        { status: 'fixed', label: 'Fixed' },
+        { status: 'open', label: 'Reopen' },
+      ].forEach((act) => {
+        if (sug.status === act.status) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'btn-tactile px-2.5 py-1 text-[11px] font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md cursor-pointer';
+        btn.textContent = act.label;
+        btn.addEventListener('click', async () => {
+          try {
+            setAdminStatus('');
+            await updateSuggestionStatus(
+              sug.suggestionId,
+              act.status,
+              state.account.username,
+              sug.staffReply || ''
+            );
+            sug.status = act.status;
+            sug.handledByUsername = state.account.username;
+            updateAdminTabCounts();
+            renderItems();
+            setAdminStatus(`Marked "${sug.title}" as ${act.status}.`, false);
+            recordStaffLog('report_status', sug.title, `Changed status to ${act.status}`);
+          } catch (err) {
+            setAdminStatus(err instanceof Error ? err.message : 'Unable to update status.', true);
+          }
+        });
+        actionBtns.appendChild(btn);
       });
 
-      linkRow.appendChild(anchor);
-      linkRow.appendChild(copyBtn);
-      card.appendChild(linkRow);
-    }
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className =
+        'btn-tactile px-2.5 py-1 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-md whitespace-nowrap shrink-0 cursor-pointer';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => confirmAdminDeleteSuggestion(sug));
+      actionBtns.appendChild(delBtn);
 
-    if (sug.notes) {
-      const notesEl = document.createElement('p');
-      notesEl.className =
-        'mt-2.5 rounded-lg border border-slate-800/80 bg-slate-950/70 px-3 py-2 text-xs text-slate-200 whitespace-pre-wrap break-words';
-      notesEl.textContent = sug.notes;
-      card.appendChild(notesEl);
-    }
+      topRow.appendChild(titleWrap);
+      topRow.appendChild(actionBtns);
+      card.appendChild(topRow);
 
-    container.appendChild(card);
+      const safeUrl = validateHttpUrl(sug.siteUrl);
+      if (safeUrl) {
+        const linkRow = document.createElement('div');
+        linkRow.className = 'mt-2.5 flex flex-wrap items-center gap-2';
+
+        const anchor = document.createElement('a');
+        anchor.href = safeUrl;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.className = 'text-xs text-amber-300 hover:text-amber-200 underline break-all';
+        anchor.textContent = safeUrl;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className =
+          'btn-tactile px-2 py-0.5 text-[11px] font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded cursor-pointer';
+        copyBtn.textContent = 'Copy Link';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(safeUrl);
+            copyBtn.textContent = 'Copied';
+            setTimeout(() => {
+              copyBtn.textContent = 'Copy Link';
+            }, 1500);
+          } catch {
+            // Ignore clipboard permissions
+          }
+        });
+
+        linkRow.appendChild(anchor);
+        linkRow.appendChild(copyBtn);
+        card.appendChild(linkRow);
+      }
+
+      if (sug.notes) {
+        const notesEl = document.createElement('p');
+        notesEl.className =
+          'mt-2.5 rounded-lg border border-slate-800/80 bg-slate-950/70 px-3 py-2 text-xs text-slate-200 whitespace-pre-wrap break-words';
+        notesEl.textContent = sug.notes;
+        card.appendChild(notesEl);
+      }
+
+      if (sug.staffReply) {
+        const replyBanner = document.createElement('p');
+        replyBanner.className =
+          'mt-2 rounded-lg border border-sky-500/35 bg-sky-500/10 px-3 py-1.5 text-xs text-sky-200 break-words';
+        replyBanner.textContent = `Staff Note (${sug.handledByUsername || 'Staff'}): ${sug.staffReply}`;
+        card.appendChild(replyBanner);
+      }
+
+      const replyBar = document.createElement('form');
+      replyBar.className = 'mt-2.5 flex flex-wrap items-center gap-2';
+
+      const replyInput = document.createElement('input');
+      replyInput.type = 'text';
+      replyInput.maxLength = 300;
+      replyInput.value = sug.staffReply || '';
+      replyInput.placeholder = 'Write a staff triage note or reply (up to 300 chars)...';
+      replyInput.className =
+        'flex-1 min-w-[200px] px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-sky-400';
+
+      const replyBtn = document.createElement('button');
+      replyBtn.type = 'submit';
+      replyBtn.className =
+        'btn-tactile px-3 py-1.5 text-[11px] font-semibold text-sky-200 bg-sky-500/15 border border-sky-500/35 hover:bg-sky-500/25 rounded-lg cursor-pointer whitespace-nowrap';
+      replyBtn.textContent = 'Save Note';
+
+      replyBar.appendChild(replyInput);
+      replyBar.appendChild(replyBtn);
+      replyBar.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        replyBtn.disabled = true;
+        try {
+          setAdminStatus('');
+          const cleanNote = replyInput.value.trim();
+          await updateSuggestionStatus(
+            sug.suggestionId,
+            sug.status,
+            state.account.username,
+            cleanNote
+          );
+          sug.staffReply = cleanNote;
+          sug.handledByUsername = state.account.username;
+          renderItems();
+          setAdminStatus(`Saved staff note on "${sug.title}".`, false);
+          recordStaffLog('report_reply', sug.title, cleanNote || 'Cleared staff note');
+        } catch (err) {
+          setAdminStatus(err instanceof Error ? err.message : 'Unable to save note.', true);
+        } finally {
+          replyBtn.disabled = false;
+        }
+      });
+      card.appendChild(replyBar);
+
+      itemsWrap.appendChild(card);
+    });
+  };
+
+  searchInput.addEventListener('input', (e) => {
+    state.admin.suggestionsSearchQuery = e.target.value;
+    renderItems();
   });
+
+  container.appendChild(controlsWrap);
+  container.appendChild(itemsWrap);
+  renderItems();
 }
 
 function confirmAdminDeleteSuggestion(sug) {
-  if (!state.account.isOwner || !sug) return;
+  if (!hasStaffPanelAccess() || !sug) return;
   openDeleteConfirmModal({
-    title: `Remove Suggestion "${sug.title}"?`,
-    message: 'This will remove the suggestion from the owner suggestions list.',
+    title: `Remove Report / Idea "${sug.title}"?`,
+    message: 'This will remove the item from the staff reports & suggestions list.',
     onConfirm: async () => {
       try {
         setAdminStatus('');
@@ -3245,23 +5215,1114 @@ function confirmAdminDeleteSuggestion(sug) {
           (item) => item.suggestionId !== sug.suggestionId
         );
         renderAdminSuggestionsList();
-        setAdminStatus(`Removed suggestion "${sug.title}".`, false);
+        setAdminStatus(`Removed "${sug.title}".`, false);
+        recordStaffLog('report_delete', sug.title, 'Removed suggestion or bug report');
       } catch (err) {
-        setAdminStatus(err instanceof Error ? err.message : 'Failed to remove suggestion.', true);
+        setAdminStatus(err instanceof Error ? err.message : 'Failed to remove item.', true);
       }
     },
   });
 }
 
+function getAnnouncementToneStyle(rawTone) {
+  if (rawTone === 'emerald') {
+    return {
+      tone: 'emerald',
+      label: 'Update',
+      bannerCls: 'mt-4 rounded-xl border border-emerald-400/45 bg-emerald-500/10 px-4 py-3 shadow-lg',
+      bannerBadgeCls:
+        'mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-emerald-400 text-slate-950',
+      modalBorderCls: 'border-emerald-400/50',
+      modalBadgeCls:
+        'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md bg-emerald-400 text-slate-950',
+    };
+  }
+  if (rawTone === 'red') {
+    return {
+      tone: 'red',
+      label: 'Alert',
+      bannerCls: 'mt-4 rounded-xl border border-red-400/45 bg-red-500/10 px-4 py-3 shadow-lg',
+      bannerBadgeCls:
+        'mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-red-500 text-white',
+      modalBorderCls: 'border-red-400/50',
+      modalBadgeCls:
+        'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md bg-red-500 text-white',
+    };
+  }
+  if (rawTone === 'amber') {
+    return {
+      tone: 'amber',
+      label: 'Notice',
+      bannerCls: 'mt-4 rounded-xl border border-amber-400/45 bg-amber-500/10 px-4 py-3 shadow-lg',
+      bannerBadgeCls:
+        'mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-amber-400 text-slate-950',
+      modalBorderCls: 'border-amber-400/45',
+      modalBadgeCls:
+        'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md bg-amber-400 text-slate-950',
+    };
+  }
+  return {
+    tone: 'announcement',
+    label: 'Announcement',
+    bannerCls: 'mt-4 rounded-xl border border-sky-400/50 bg-sky-500/10 px-4 py-3 shadow-lg',
+    bannerBadgeCls:
+      'mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-sky-400 text-slate-950',
+    modalBorderCls: 'border-sky-400/50',
+    modalBadgeCls:
+      'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md bg-sky-400 text-slate-950',
+  };
+}
+
+function renderSiteAnnouncementBanner() {
+  const banner = els.siteAnnouncementBanner;
+  if (!banner) return;
+  const data = state.announcement.data;
+  if (!data || !data.enabled || state.announcement.dismissed || (!data.title && !data.message)) {
+    banner.classList.add('hidden');
+    return;
+  }
+
+  const style = getAnnouncementToneStyle(data.tone);
+  banner.className = style.bannerCls;
+  if (els.siteAnnouncementBadge) {
+    els.siteAnnouncementBadge.className = style.bannerBadgeCls;
+    els.siteAnnouncementBadge.textContent = style.label;
+  }
+
+  if (els.siteAnnouncementTitle) {
+    els.siteAnnouncementTitle.textContent = data.title || 'Announcement';
+  }
+  if (els.siteAnnouncementBody) {
+    els.siteAnnouncementBody.textContent = data.message || '';
+    els.siteAnnouncementBody.classList.toggle('hidden', !data.message);
+  }
+}
+
+function getAnnouncementSignature(data) {
+  if (!data || !data.enabled || (!data.title && !data.message)) return '';
+  return `${data.tone || 'announcement'}|${data.title || ''}|${data.message || ''}`;
+}
+
+function hasSeenAnnouncementThisSession(data) {
+  const sig = getAnnouncementSignature(data);
+  if (!sig) return true;
+  try {
+    return sessionStorage.getItem(SESSION_ANNOUNCEMENT_SEEN_KEY) === sig;
+  } catch {
+    return false;
+  }
+}
+
+function markAnnouncementSeen(data) {
+  const sig = getAnnouncementSignature(data);
+  if (!sig) return;
+  try {
+    sessionStorage.setItem(SESSION_ANNOUNCEMENT_SEEN_KEY, sig);
+  } catch {
+    // Ignore restricted sessionStorage
+  }
+}
+
+function isSiteAnnouncementModalOpen() {
+  return Boolean(
+    els.siteAnnouncementModal && !els.siteAnnouncementModal.classList.contains('hidden')
+  );
+}
+
+function openSiteAnnouncementModal(data, { markSeen = true } = {}) {
+  if (!els.siteAnnouncementModal || !data || (!data.title && !data.message)) {
+    return false;
+  }
+  const style = getAnnouncementToneStyle(data.tone);
+  if (els.siteAnnouncementModalCard) {
+    els.siteAnnouncementModalCard.className = `w-full max-w-md max-h-[88dvh] flex flex-col rounded-2xl border ${style.modalBorderCls} bg-slate-900 p-5 sm:p-6 shadow-2xl my-auto`;
+  }
+  if (els.siteAnnouncementModalBadge) {
+    els.siteAnnouncementModalBadge.className = style.modalBadgeCls;
+    els.siteAnnouncementModalBadge.textContent = style.label;
+  }
+  if (els.siteAnnouncementModalMeta) {
+    const author = data.updatedByUsername ? `From ${data.updatedByUsername}` : 'Staff Notice';
+    const datePart = data.updatedAtMs ? ` · ${formatAdminDate(data.updatedAtMs)}` : '';
+    els.siteAnnouncementModalMeta.textContent = `${author}${datePart}`;
+  }
+  if (els.siteAnnouncementModalTitle) {
+    els.siteAnnouncementModalTitle.textContent = data.title || 'Site Announcement';
+  }
+  if (els.siteAnnouncementModalBody) {
+    els.siteAnnouncementModalBody.textContent = data.message || data.title || '';
+  }
+  if (markSeen) {
+    markAnnouncementSeen(data);
+  }
+  els.siteAnnouncementModal.classList.remove('hidden');
+  if (els.siteAnnouncementModalOkBtn) {
+    els.siteAnnouncementModalOkBtn.focus();
+  }
+  return true;
+}
+
+function closeSiteAnnouncementModal() {
+  if (!els.siteAnnouncementModal) return;
+  markAnnouncementSeen(state.announcement.data);
+  els.siteAnnouncementModal.classList.add('hidden');
+  if (state.whatsNew.pendingWelcome) {
+    state.whatsNew.pendingWelcome = false;
+    if (!state.account.user && !hasOnboarded()) {
+      openWelcomeModal();
+    }
+  }
+}
+
+function maybeShowSiteAnnouncementAfterWhatsNew() {
+  const data = state.announcement.data;
+  if (!data || !data.enabled || (!data.title && !data.message)) return false;
+  if (hasSeenAnnouncementThisSession(data)) return false;
+  if (isWhatsNewModalOpen()) return false;
+  if (els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) return false;
+  if (els.panelPinModal && !els.panelPinModal.classList.contains('hidden')) return false;
+  if (els.accountModal && !els.accountModal.classList.contains('hidden')) return false;
+  return openSiteAnnouncementModal(data);
+}
+
+function applyIncomingSiteAnnouncement(data, { allowPopup = true } = {}) {
+  const prevSig = getAnnouncementSignature(state.announcement.data);
+  const nextSig = getAnnouncementSignature(data);
+  if (nextSig && nextSig !== prevSig) {
+    state.announcement.dismissed = false;
+  }
+  state.announcement.data = data;
+  renderSiteAnnouncementBanner();
+  if (allowPopup) {
+    maybeShowSiteAnnouncementAfterWhatsNew();
+  }
+}
+
+async function loadSiteAnnouncementBanner({ allowPopup = true } = {}) {
+  const data = await fetchSiteAnnouncement();
+  applyIncomingSiteAnnouncement(data, { allowPopup });
+}
+
+function startSiteAnnouncementListener() {
+  loadSiteAnnouncementBanner({ allowPopup: true });
+  if (typeof state.announcement.unsub === 'function') {
+    try {
+      state.announcement.unsub();
+    } catch {
+      // Ignore cleanup issues
+    }
+  }
+  state.announcement.unsub = subscribeToSiteAnnouncement((data, meta) => {
+    const allowPopup = !(meta && meta.hasPendingWrites);
+    applyIncomingSiteAnnouncement(data, { allowPopup });
+    state.admin.announcement = data;
+    if (isAdminPanelOpen() && state.admin.activeTab === 'tools') {
+      updateAnnouncementStatusBadge(data);
+    }
+  });
+}
+
+function applySiteSettingsData(data) {
+  const cleanDisabled = Array.isArray(data && data.disabledGameIds)
+    ? data.disabledGameIds.filter((id) => typeof id === 'string')
+    : [];
+  state.siteSettings = {
+    featuredGameId: data && typeof data.featuredGameId === 'string' ? data.featuredGameId : '',
+    featuredTagline: data && typeof data.featuredTagline === 'string' ? data.featuredTagline : '',
+    disabledGameIds: cleanDisabled,
+    disabledSet: new Set(cleanDisabled),
+    maintenanceMode: Boolean(data && data.maintenanceMode),
+    maintenanceMessage:
+      data && typeof data.maintenanceMessage === 'string' ? data.maintenanceMessage : '',
+    updatedByUsername:
+      data && typeof data.updatedByUsername === 'string' ? data.updatedByUsername : '',
+    updatedAtMs: data && typeof data.updatedAtMs === 'number' ? data.updatedAtMs : 0,
+  };
+}
+
+function renderSiteMaintenanceBanner() {
+  const banner = els.siteMaintenanceBanner;
+  if (!banner) return;
+  const active = Boolean(state.siteSettings && state.siteSettings.maintenanceMode);
+  banner.classList.toggle('hidden', !active);
+  if (active && els.siteMaintenanceMessage) {
+    const customMsg = (state.siteSettings.maintenanceMessage || '').trim();
+    const baseMsg = customMsg || 'Game launches are temporarily paused while we update the arcade.';
+    els.siteMaintenanceMessage.textContent = hasStaffPanelAccess()
+      ? `${baseMsg} (Staff can still test games while maintenance mode is active.)`
+      : baseMsg;
+  }
+}
+
+async function loadSiteSettingsConfig() {
+  const data = await fetchSiteSettings();
+  applySiteSettingsData(data);
+  renderSiteMaintenanceBanner();
+  if (state.games.length > 0) {
+    renderFeaturedCarousel();
+    renderCatalog();
+  }
+}
+
+function renderSpotlightGameOptions() {
+  const select = els.adminSpotlightSelect;
+  if (!select) return;
+  const currentSelected = state.siteSettings.featuredGameId || '';
+  const search = (state.admin.spotlightSearch || '').trim().toLowerCase();
+
+  select.replaceChildren();
+  const defOpt = document.createElement('option');
+  defOpt.value = '';
+  defOpt.textContent = 'Default (1v1.lol)';
+  select.appendChild(defOpt);
+
+  const sorted = [...state.games].sort((a, b) => a.title.localeCompare(b.title));
+  let count = 0;
+  for (const game of sorted) {
+    const isPinned = game.id === currentSelected;
+    if (search && !isPinned && !game.title.toLowerCase().includes(search) && !game.id.toLowerCase().includes(search)) {
+      continue;
+    }
+    const opt = document.createElement('option');
+    opt.value = game.id;
+    opt.textContent = isGameDisabled(game.id) ? `${game.title} (Under Maintenance)` : game.title;
+    select.appendChild(opt);
+    count += 1;
+    if (count >= 250 && !search) break;
+  }
+  if (currentSelected && ![...select.options].some((o) => o.value === currentSelected)) {
+    const fallbackOpt = document.createElement('option');
+    fallbackOpt.value = currentSelected;
+    fallbackOpt.textContent = currentSelected;
+    select.appendChild(fallbackOpt);
+  }
+  select.value = currentSelected;
+}
+
+function renderDisabledGameChips() {
+  const chipsWrap = els.adminDisabledGamesChips;
+  const countBadge = els.adminDisabledGamesCount;
+  const disabledIds = Array.isArray(state.siteSettings.disabledGameIds)
+    ? state.siteSettings.disabledGameIds
+    : [];
+
+  if (countBadge) {
+    countBadge.textContent = `${disabledIds.length} disabled`;
+  }
+  if (!chipsWrap) return;
+  chipsWrap.replaceChildren();
+
+  if (disabledIds.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'text-[11px] text-slate-500';
+    p.textContent = 'All games are currently live for players.';
+    chipsWrap.appendChild(p);
+    return;
+  }
+
+  disabledIds.forEach((gameId) => {
+    const game = getGameById(gameId);
+    const chip = document.createElement('span');
+    chip.className =
+      'inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-red-200 bg-red-500/15 border border-red-500/35 rounded-md';
+
+    const label = document.createElement('span');
+    label.textContent = game ? game.title : gameId;
+
+    const enableBtn = document.createElement('button');
+    enableBtn.type = 'button';
+    enableBtn.className = 'text-red-300 hover:text-white font-bold cursor-pointer';
+    enableBtn.title = 'Re-enable game';
+    enableBtn.textContent = '×';
+    enableBtn.addEventListener('click', () => toggleGameDisabled(gameId));
+
+    chip.appendChild(label);
+    chip.appendChild(enableBtn);
+    chipsWrap.appendChild(chip);
+  });
+}
+
+function renderGameMaintenanceToggleResults() {
+  const resultsEl = els.adminGameToggleResults;
+  if (!resultsEl) return;
+  resultsEl.replaceChildren();
+
+  if (state.games.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'text-xs text-slate-400';
+    p.textContent = 'Loading game catalog...';
+    resultsEl.appendChild(p);
+    return;
+  }
+
+  const q = (state.admin.gameToggleSearch || '').trim().toLowerCase();
+  let matches;
+  if (q) {
+    matches = state.games.filter(
+      (g) =>
+        g.title.toLowerCase().includes(q) ||
+        g.id.toLowerCase().includes(q) ||
+        (g.category || '').toLowerCase().includes(q)
+    );
+  } else {
+    const disabledList = state.games.filter((g) => isGameDisabled(g.id));
+    const liveSample = state.games.filter((g) => !isGameDisabled(g.id)).slice(0, 12);
+    matches = [...disabledList, ...liveSample];
+  }
+
+  if (matches.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'text-xs text-slate-400';
+    p.textContent = 'No games match that search.';
+    resultsEl.appendChild(p);
+    return;
+  }
+
+  matches.slice(0, 25).forEach((game) => {
+    const disabled = isGameDisabled(game.id);
+    const row = document.createElement('div');
+    row.className =
+      'flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2';
+
+    const left = document.createElement('div');
+    left.className = 'min-w-0';
+    const titleEl = document.createElement('p');
+    titleEl.className = 'text-xs font-semibold text-slate-100 truncate';
+    titleEl.textContent = game.title;
+    const catEl = document.createElement('p');
+    catEl.className = 'text-[10px] text-slate-400';
+    catEl.textContent = `${game.category}${disabled ? ' · Disabled for players' : ' · Live'}`;
+    left.appendChild(titleEl);
+    left.appendChild(catEl);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = disabled
+      ? 'btn-tactile px-2.5 py-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 hover:bg-emerald-500/25 rounded-md cursor-pointer shrink-0'
+      : 'btn-tactile px-2.5 py-1 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-md cursor-pointer shrink-0';
+    btn.textContent = disabled ? 'Restore Game' : 'Disable Game';
+    btn.addEventListener('click', () => toggleGameDisabled(game.id));
+
+    row.appendChild(left);
+    row.appendChild(btn);
+    resultsEl.appendChild(row);
+  });
+}
+
+async function toggleGameDisabled(gameId) {
+  if (!hasStaffPanelAccess() || !gameId) return;
+  const game = getGameById(gameId);
+  const title = game ? game.title : gameId;
+  const current = Array.isArray(state.siteSettings.disabledGameIds)
+    ? [...state.siteSettings.disabledGameIds]
+    : [];
+  const wasDisabled = current.includes(gameId);
+  const nextDisabled = wasDisabled
+    ? current.filter((id) => id !== gameId)
+    : [...current, gameId].slice(0, 200);
+
+  if (els.adminGameToggleFeedback) {
+    els.adminGameToggleFeedback.textContent = 'Saving game status...';
+    els.adminGameToggleFeedback.className = 'text-xs text-slate-300';
+  }
+
+  try {
+    const nextPayload = {
+      featuredGameId: state.siteSettings.featuredGameId || '',
+      featuredTagline: state.siteSettings.featuredTagline || '',
+      disabledGameIds: nextDisabled,
+      maintenanceMode: Boolean(state.siteSettings.maintenanceMode),
+      maintenanceMessage: state.siteSettings.maintenanceMessage || '',
+    };
+    await saveSiteSettings(nextPayload, state.account.username);
+    applySiteSettingsData({
+      ...nextPayload,
+      updatedByUsername: state.account.username,
+      updatedAtMs: Date.now(),
+    });
+    renderDisabledGameChips();
+    renderGameMaintenanceToggleResults();
+    renderSpotlightGameOptions();
+    renderFeaturedCarousel();
+    renderCatalog();
+    if (els.adminGameToggleFeedback) {
+      els.adminGameToggleFeedback.textContent = wasDisabled
+        ? `Restored "${title}" for all players.`
+        : `Marked "${title}" Under Maintenance for players.`;
+      els.adminGameToggleFeedback.className = 'text-xs text-emerald-300';
+    }
+    recordStaffLog(
+      'game_toggle',
+      title,
+      wasDisabled ? 'Restored game to live' : 'Set game Under Maintenance'
+    );
+  } catch (err) {
+    if (els.adminGameToggleFeedback) {
+      els.adminGameToggleFeedback.textContent =
+        err instanceof Error ? err.message : 'Unable to update game status.';
+      els.adminGameToggleFeedback.className = 'text-xs text-red-300';
+    }
+  }
+}
+
+async function handleSaveSpotlightClick() {
+  if (!hasStaffPanelAccess()) return;
+  const pickedId = els.adminSpotlightSelect ? els.adminSpotlightSelect.value : '';
+  const tagline = els.adminSpotlightTagline ? els.adminSpotlightTagline.value.trim() : '';
+
+  if (els.adminSpotlightFeedback) {
+    els.adminSpotlightFeedback.textContent = 'Saving spotlight...';
+    els.adminSpotlightFeedback.className = 'text-xs text-slate-300';
+  }
+  try {
+    const nextPayload = {
+      featuredGameId: pickedId,
+      featuredTagline: tagline,
+      disabledGameIds: state.siteSettings.disabledGameIds || [],
+      maintenanceMode: Boolean(state.siteSettings.maintenanceMode),
+      maintenanceMessage: state.siteSettings.maintenanceMessage || '',
+    };
+    await saveSiteSettings(nextPayload, state.account.username);
+    applySiteSettingsData({
+      ...nextPayload,
+      updatedByUsername: state.account.username,
+      updatedAtMs: Date.now(),
+    });
+    state.featuredIndex = 0;
+    renderFeaturedCarousel();
+    renderSpotlightGameOptions();
+    const pickedGame = pickedId ? getGameById(pickedId) : null;
+    const label = pickedGame ? pickedGame.title : 'Default Spotlight';
+    if (els.adminSpotlightFeedback) {
+      els.adminSpotlightFeedback.textContent = pickedId
+        ? `Pinned "${label}" to Spotlight slot #1!`
+        : 'Using default featured spotlight rotation.';
+      els.adminSpotlightFeedback.className = 'text-xs text-emerald-300';
+    }
+    recordStaffLog('spotlight', label, tagline || 'Updated featured spotlight');
+  } catch (err) {
+    if (els.adminSpotlightFeedback) {
+      els.adminSpotlightFeedback.textContent =
+        err instanceof Error ? err.message : 'Unable to save spotlight.';
+      els.adminSpotlightFeedback.className = 'text-xs text-red-300';
+    }
+  }
+}
+
+async function handleClearSpotlightClick() {
+  if (els.adminSpotlightSelect) els.adminSpotlightSelect.value = '';
+  if (els.adminSpotlightTagline) els.adminSpotlightTagline.value = '';
+  await handleSaveSpotlightClick();
+}
+
+async function handleSaveMaintenanceModeClick() {
+  if (!state.account.isOwner) return;
+  const enabled = Boolean(els.adminMaintenanceEnabled && els.adminMaintenanceEnabled.checked);
+  const message = els.adminMaintenanceMessage ? els.adminMaintenanceMessage.value.trim() : '';
+
+  if (els.adminMaintenanceFeedback) {
+    els.adminMaintenanceFeedback.textContent = 'Saving maintenance mode...';
+    els.adminMaintenanceFeedback.className = 'text-xs text-slate-300';
+  }
+  try {
+    const nextPayload = {
+      featuredGameId: state.siteSettings.featuredGameId || '',
+      featuredTagline: state.siteSettings.featuredTagline || '',
+      disabledGameIds: state.siteSettings.disabledGameIds || [],
+      maintenanceMode: enabled,
+      maintenanceMessage: message,
+    };
+    await saveSiteSettings(nextPayload, state.account.username);
+    applySiteSettingsData({
+      ...nextPayload,
+      updatedByUsername: state.account.username,
+      updatedAtMs: Date.now(),
+    });
+    renderSiteMaintenanceBanner();
+    if (els.adminMaintenanceFeedback) {
+      els.adminMaintenanceFeedback.textContent = enabled
+        ? 'Site Maintenance Mode enabled for visitors.'
+        : 'Site Maintenance Mode turned off — arcade is live.';
+      els.adminMaintenanceFeedback.className = 'text-xs text-emerald-300';
+    }
+    recordStaffLog(
+      'maintenance_mode',
+      enabled ? 'Enabled' : 'Disabled',
+      message || (enabled ? 'Paused game launches for visitors' : 'Resumed normal access')
+    );
+  } catch (err) {
+    if (els.adminMaintenanceFeedback) {
+      els.adminMaintenanceFeedback.textContent =
+        err instanceof Error ? err.message : 'Unable to save maintenance mode.';
+      els.adminMaintenanceFeedback.className = 'text-xs text-red-300';
+    }
+  }
+}
+
+function renderStaffLogsList() {
+  const listEl = els.adminStaffLogList;
+  if (!listEl) return;
+  listEl.replaceChildren();
+
+  const logs = Array.isArray(state.admin.staffLogs) ? state.admin.staffLogs : [];
+  if (els.adminClearLogsBtn) {
+    els.adminClearLogsBtn.classList.toggle('hidden', !state.account.isOwner || logs.length === 0);
+  }
+
+  if (state.admin.toolsLoading && logs.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'text-xs text-slate-400';
+    p.textContent = 'Loading staff activity log...';
+    listEl.appendChild(p);
+    return;
+  }
+
+  if (logs.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'text-xs text-slate-500';
+    p.textContent = 'No staff actions logged yet.';
+    listEl.appendChild(p);
+    return;
+  }
+
+  logs.forEach((entry) => {
+    const row = document.createElement('div');
+    row.className = 'rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 space-y-1';
+
+    const top = document.createElement('div');
+    top.className = 'flex flex-wrap items-center justify-between gap-2';
+
+    const left = document.createElement('div');
+    left.className = 'flex flex-wrap items-center gap-1.5 min-w-0';
+
+    const roleBadge = document.createElement('span');
+    roleBadge.className =
+      entry.actorRole === 'owner'
+        ? 'px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-950 bg-amber-400 rounded'
+        : 'px-1.5 py-0.5 text-[10px] font-bold uppercase text-sky-950 bg-sky-400 rounded';
+    roleBadge.textContent = entry.actorUsername || entry.actorRole;
+
+    const actionEl = document.createElement('span');
+    actionEl.className = 'text-xs font-semibold text-slate-100';
+    actionEl.textContent = entry.target ? `${entry.action} → ${entry.target}` : entry.action;
+
+    left.appendChild(roleBadge);
+    left.appendChild(actionEl);
+
+    const timeEl = document.createElement('span');
+    timeEl.className = 'text-[10px] font-mono text-slate-400 shrink-0';
+    timeEl.textContent = entry.createdAtMs ? formatRelativeTime(entry.createdAtMs) : 'Just now';
+
+    top.appendChild(left);
+    top.appendChild(timeEl);
+    row.appendChild(top);
+
+    if (entry.details) {
+      const detailsEl = document.createElement('p');
+      detailsEl.className = 'text-[11px] text-slate-400 break-words';
+      detailsEl.textContent = entry.details;
+      row.appendChild(detailsEl);
+    }
+
+    listEl.appendChild(row);
+  });
+}
+
+function confirmClearStaffLogs() {
+  if (!state.account.isOwner) return;
+  const logIds = (state.admin.staffLogs || []).map((l) => l.logId).filter(Boolean);
+  if (logIds.length === 0) return;
+  openDeleteConfirmModal({
+    title: 'Clear Staff Activity Log?',
+    message: `Remove ${logIds.length} recorded audit entries from the staff log?`,
+    onConfirm: async () => {
+      try {
+        setAdminStatus('');
+        const cleared = await clearStaffLogs(logIds);
+        state.admin.staffLogs = [];
+        renderStaffLogsList();
+        setAdminStatus(`Cleared ${cleared} staff audit log entries.`, false);
+      } catch (err) {
+        setAdminStatus(err instanceof Error ? err.message : 'Unable to clear staff log.', true);
+      }
+    },
+  });
+}
+
+function downloadJsonFile(filename, payload) {
+  try {
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    setAdminStatus(err instanceof Error ? err.message : 'Unable to export JSON.', true);
+  }
+}
+
+function handleExportAccountsJson() {
+  if (!hasStaffPanelAccess()) return;
+  const rows = (state.admin.accounts || []).map((a) => ({
+    uid: a.uid,
+    username: a.username,
+    role: a.role,
+    favoritesCount: Array.isArray(a.favorites) ? a.favorites.length : 0,
+    favorites: a.favorites || [],
+    createdAt: a.createdAtMs ? new Date(a.createdAtMs).toISOString() : null,
+  }));
+  const stamp = new Date().toISOString().slice(0, 10);
+  downloadJsonFile(`pancakes-games-accounts-${stamp}.json`, rows);
+  setAdminStatus(`Exported ${rows.length} accounts as JSON.`, false);
+}
+
+function handleExportReportsJson() {
+  if (!hasStaffPanelAccess()) return;
+  const rows = (state.admin.suggestions || []).map((s) => ({
+    suggestionId: s.suggestionId,
+    type: s.suggestionType,
+    status: s.status,
+    title: s.title,
+    siteUrl: s.siteUrl || '',
+    notes: s.notes || '',
+    staffReply: s.staffReply || '',
+    handledBy: s.handledByUsername || '',
+    submittedBy: s.submittedByUsername,
+    createdAt: s.createdAtMs ? new Date(s.createdAtMs).toISOString() : null,
+  }));
+  const stamp = new Date().toISOString().slice(0, 10);
+  downloadJsonFile(`pancakes-games-reports-${stamp}.json`, rows);
+  setAdminStatus(`Exported ${rows.length} reports & ideas as JSON.`, false);
+}
+
+function updateAnnouncementStatusBadge(ann) {
+  const isLive = Boolean(ann && ann.enabled && (ann.title || ann.message));
+  if (els.adminAnnounceEnabled) {
+    els.adminAnnounceEnabled.checked = isLive;
+  }
+  if (els.adminAnnounceStatusBadge) {
+    els.adminAnnounceStatusBadge.textContent = isLive ? 'Live on Site' : 'Hidden';
+    els.adminAnnounceStatusBadge.className = isLive
+      ? 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+      : 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-slate-300 border border-slate-700';
+  }
+}
+
+function renderAdminToolsView() {
+  const ann = state.admin.announcement || state.announcement.data;
+  updateAnnouncementStatusBadge(ann);
+  if (els.adminAnnounceTitle) els.adminAnnounceTitle.value = ann && ann.title ? ann.title : '';
+  if (els.adminAnnounceTone) els.adminAnnounceTone.value = ann && ann.tone ? ann.tone : 'announcement';
+  if (els.adminAnnounceMessage) els.adminAnnounceMessage.value = ann && ann.message ? ann.message : '';
+
+  if (els.adminSpotlightTagline) {
+    els.adminSpotlightTagline.value = state.siteSettings.featuredTagline || '';
+  }
+  renderSpotlightGameOptions();
+  renderDisabledGameChips();
+  renderGameMaintenanceToggleResults();
+
+  if (els.adminMaintenanceCard) {
+    els.adminMaintenanceCard.classList.toggle('hidden', !state.account.isOwner);
+  }
+  if (state.account.isOwner) {
+    if (els.adminMaintenanceEnabled) {
+      els.adminMaintenanceEnabled.checked = Boolean(state.siteSettings.maintenanceMode);
+    }
+    if (els.adminMaintenanceMessage) {
+      els.adminMaintenanceMessage.value = state.siteSettings.maintenanceMessage || '';
+    }
+  }
+
+  if (els.adminOwnerStaffCard) {
+    els.adminOwnerStaffCard.classList.toggle('hidden', !state.account.isOwner);
+  }
+  if (state.account.isOwner) {
+    const mStatus = state.admin.matthewPinStatus;
+    if (els.adminMatthewPinStatus) {
+      if (!mStatus) {
+        els.adminMatthewPinStatus.textContent = 'Checking admin access status...';
+      } else if (!mStatus.adminClaimed) {
+        els.adminMatthewPinStatus.textContent =
+          'The matthew account has not signed in to claim Admin Panel access yet.';
+      } else if (mStatus.hasPin) {
+        els.adminMatthewPinStatus.textContent = `Admin Panel active · PIN lock enabled (updated ${formatAdminDate(
+          mStatus.updatedAtMs
+        )})`;
+      } else {
+        els.adminMatthewPinStatus.textContent = 'Admin Panel active · No PIN set yet.';
+      }
+    }
+    if (els.adminResetMatthewPinBtn) {
+      els.adminResetMatthewPinBtn.classList.toggle('hidden', !(mStatus && mStatus.adminClaimed && mStatus.hasPin));
+    }
+  }
+
+  renderStaffLogsList();
+
+  if (els.adminDeletedLogList) {
+    els.adminDeletedLogList.replaceChildren();
+    if (state.admin.toolsLoading) {
+      const p = document.createElement('p');
+      p.className = 'text-xs text-slate-400';
+      p.textContent = 'Loading deleted accounts history...';
+      els.adminDeletedLogList.appendChild(p);
+    } else if (!state.admin.deletedAccounts || state.admin.deletedAccounts.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'text-xs text-slate-500';
+      p.textContent = 'No deleted accounts recorded.';
+      els.adminDeletedLogList.appendChild(p);
+    } else {
+      state.admin.deletedAccounts.forEach((entry) => {
+        const row = document.createElement('div');
+        row.className =
+          'flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2';
+        const left = document.createElement('span');
+        left.className = 'font-semibold text-slate-200';
+        left.textContent = entry.username;
+        const right = document.createElement('span');
+        right.className = 'text-[11px] font-mono text-slate-400';
+        right.textContent = formatAdminDate(entry.deletedAtMs);
+        row.appendChild(left);
+        row.appendChild(right);
+        els.adminDeletedLogList.appendChild(row);
+      });
+    }
+  }
+}
+
+function handlePreviewAnnouncementClick() {
+  if (!hasStaffPanelAccess()) return;
+  const title = els.adminAnnounceTitle ? els.adminAnnounceTitle.value.trim() : '';
+  const message = els.adminAnnounceMessage ? els.adminAnnounceMessage.value.trim() : '';
+  const tone = els.adminAnnounceTone ? els.adminAnnounceTone.value : 'announcement';
+  if (!title && !message) {
+    if (els.adminAnnounceFeedback) {
+      els.adminAnnounceFeedback.textContent = 'Type a headline or message first to preview the popup.';
+      els.adminAnnounceFeedback.className = 'text-xs text-amber-300';
+    }
+    return;
+  }
+  openSiteAnnouncementModal(
+    {
+      enabled: true,
+      title,
+      message,
+      tone,
+      updatedByUsername: state.account.username || 'Staff',
+      updatedAtMs: Date.now(),
+    },
+    { markSeen: false }
+  );
+}
+
+async function handleSaveAnnouncementClick() {
+  if (!hasStaffPanelAccess()) return;
+  const enabled = true;
+  const title = els.adminAnnounceTitle ? els.adminAnnounceTitle.value.trim() : '';
+  const message = els.adminAnnounceMessage ? els.adminAnnounceMessage.value.trim() : '';
+  const tone = els.adminAnnounceTone ? els.adminAnnounceTone.value : 'announcement';
+
+  if (els.adminAnnounceFeedback) {
+    els.adminAnnounceFeedback.textContent = 'Publishing announcement...';
+    els.adminAnnounceFeedback.className = 'text-xs text-slate-300';
+  }
+  try {
+    await saveSiteAnnouncement({ enabled, title, message, tone }, state.account.username);
+    const localCopy = {
+      enabled: true,
+      title,
+      message,
+      tone,
+      updatedByUsername: state.account.username || 'Staff',
+      updatedAtMs: Date.now(),
+    };
+    state.announcement.dismissed = false;
+    state.announcement.data = localCopy;
+    state.admin.announcement = localCopy;
+    markAnnouncementSeen(localCopy);
+    updateAnnouncementStatusBadge(localCopy);
+    renderSiteAnnouncementBanner();
+    if (els.adminAnnounceFeedback) {
+      els.adminAnnounceFeedback.textContent =
+        'Announcement is live! Everyone will see the banner and popup right after What’s New.';
+      els.adminAnnounceFeedback.className = 'text-xs text-emerald-300';
+    }
+    recordStaffLog('announcement', title || 'Published', `[${tone}] ${message.slice(0, 120)}`);
+  } catch (err) {
+    if (els.adminAnnounceFeedback) {
+      els.adminAnnounceFeedback.textContent =
+        err instanceof Error ? err.message : 'Unable to save announcement.';
+      els.adminAnnounceFeedback.className = 'text-xs text-red-300';
+    }
+  }
+}
+
+async function handleClearAnnouncementClick() {
+  if (!hasStaffPanelAccess()) return;
+  if (els.adminAnnounceFeedback) {
+    els.adminAnnounceFeedback.textContent = 'Turning off announcement...';
+    els.adminAnnounceFeedback.className = 'text-xs text-slate-300';
+  }
+  try {
+    const title = els.adminAnnounceTitle ? els.adminAnnounceTitle.value.trim() : '';
+    const message = els.adminAnnounceMessage ? els.adminAnnounceMessage.value.trim() : '';
+    const tone = els.adminAnnounceTone ? els.adminAnnounceTone.value : 'announcement';
+    await saveSiteAnnouncement(
+      {
+        enabled: false,
+        title,
+        message,
+        tone,
+      },
+      state.account.username
+    );
+    const offCopy = {
+      enabled: false,
+      title,
+      message,
+      tone,
+      updatedByUsername: state.account.username || 'Staff',
+      updatedAtMs: Date.now(),
+    };
+    state.announcement.data = offCopy;
+    state.admin.announcement = offCopy;
+    updateAnnouncementStatusBadge(offCopy);
+    renderSiteAnnouncementBanner();
+    if (els.adminAnnounceFeedback) {
+      els.adminAnnounceFeedback.textContent = 'Announcement turned off.';
+      els.adminAnnounceFeedback.className = 'text-xs text-emerald-300';
+    }
+    recordStaffLog('announcement', 'Turned Off', 'Hid site-wide announcement');
+  } catch (err) {
+    if (els.adminAnnounceFeedback) {
+      els.adminAnnounceFeedback.textContent =
+        err instanceof Error ? err.message : 'Unable to turn off announcement.';
+      els.adminAnnounceFeedback.className = 'text-xs text-red-300';
+    }
+  }
+}
+
+function confirmResetAdminMatthewPin() {
+  const mStatus = state.admin.matthewPinStatus;
+  if (!state.account.isOwner || !mStatus || !mStatus.adminUid) return;
+  openDeleteConfirmModal({
+    title: "Reset Admin's Panel PIN?",
+    message:
+      'This removes the current Panel PIN for matthew so they can sign in to their Admin Panel and set a new PIN.',
+    onConfirm: async () => {
+      try {
+        setAdminStatus('');
+        await removePanelPin(mStatus.adminUid);
+        state.admin.matthewPinStatus = await fetchAdminMatthewPinStatus();
+        renderAdminToolsView();
+        setAdminStatus("Reset matthew's Panel PIN.", false);
+        recordStaffLog('reset_admin_pin', 'matthew', 'Owner reset Admin Panel PIN');
+      } catch (err) {
+        setAdminStatus(err instanceof Error ? err.message : 'Unable to reset admin PIN.', true);
+      }
+    },
+  });
+}
+
+function renderPanelPinSettingsUI() {
+  const hasPin = state.panelPin.hasPin;
+  if (els.panelPinStatusText) {
+    els.panelPinStatusText.textContent = hasPin
+      ? 'PIN Lock is active. Opening your panel requires entering your 4–8 digit PIN.'
+      : 'No PIN is set yet. Create a 4–8 digit PIN below so only you can unlock your panel.';
+  }
+  if (els.panelPinStatusBadge) {
+    els.panelPinStatusBadge.textContent = hasPin ? 'PIN Active' : 'No PIN Set';
+    els.panelPinStatusBadge.className = hasPin
+      ? 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shrink-0'
+      : 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-amber-400/15 text-amber-300 border border-amber-400/40 shrink-0';
+  }
+  if (els.panelPinRemoveBtn) {
+    els.panelPinRemoveBtn.classList.toggle('hidden', !hasPin);
+  }
+  if (els.panelPinSaveBtn) {
+    els.panelPinSaveBtn.textContent = hasPin ? 'Update Panel PIN' : 'Save Panel PIN';
+  }
+  updateAdminHeaderAndStats();
+}
+
+function setPanelPinSettingsFeedback(msg, isError = true) {
+  if (!els.panelPinSettingsFeedback) return;
+  if (!msg) {
+    els.panelPinSettingsFeedback.textContent = '';
+    els.panelPinSettingsFeedback.className = 'hidden rounded-lg px-3 py-2 text-xs';
+    return;
+  }
+  els.panelPinSettingsFeedback.textContent = msg;
+  els.panelPinSettingsFeedback.className = isError
+    ? 'rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300'
+    : 'rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300';
+}
+
+async function handleSavePanelPinSubmit(event) {
+  event.preventDefault();
+  if (!hasStaffPanelAccess() || !state.account.user || state.panelPin.busy) return;
+  const newPin = els.panelPinNewInput ? els.panelPinNewInput.value : '';
+  const confirmPin = els.panelPinConfirmInput ? els.panelPinConfirmInput.value : '';
+
+  setPanelPinSettingsFeedback('');
+  const check = validatePinFormat(newPin);
+  if (!check.ok) {
+    setPanelPinSettingsFeedback(check.error, true);
+    return;
+  }
+  if (check.pin !== confirmPin.trim()) {
+    setPanelPinSettingsFeedback('Both PIN fields must match.', true);
+    return;
+  }
+
+  state.panelPin.busy = true;
+  if (els.panelPinSaveBtn) els.panelPinSaveBtn.disabled = true;
+  try {
+    const role = state.account.isOwner ? 'owner' : 'admin';
+    await setPanelPin(state.account.user.uid, role, check.pin);
+    state.panelPin.hasPin = true;
+    state.panelPin.unlocked = true;
+    if (els.panelPinNewInput) els.panelPinNewInput.value = '';
+    if (els.panelPinConfirmInput) els.panelPinConfirmInput.value = '';
+    renderPanelPinSettingsUI();
+    setPanelPinSettingsFeedback(
+      'Panel PIN saved! Your panel will prompt for this PIN when reopened or unlocked.',
+      false
+    );
+  } catch (err) {
+    setPanelPinSettingsFeedback(
+      err instanceof Error ? err.message : 'Unable to save Panel PIN.',
+      true
+    );
+  } finally {
+    state.panelPin.busy = false;
+    if (els.panelPinSaveBtn) els.panelPinSaveBtn.disabled = false;
+  }
+}
+
+function confirmRemoveOwnPanelPin() {
+  if (!hasStaffPanelAccess() || !state.account.user) return;
+  openDeleteConfirmModal({
+    title: 'Remove Panel Access PIN?',
+    message: 'Anyone using your signed-in browser will be able to open your panel without a PIN.',
+    onConfirm: async () => {
+      try {
+        setPanelPinSettingsFeedback('');
+        await removePanelPin(state.account.user.uid);
+        state.panelPin.hasPin = false;
+        state.panelPin.unlocked = false;
+        renderPanelPinSettingsUI();
+        setPanelPinSettingsFeedback('Panel PIN removed.', false);
+      } catch (err) {
+        setPanelPinSettingsFeedback(
+          err instanceof Error ? err.message : 'Unable to remove Panel PIN.',
+          true
+        );
+      }
+    },
+  });
+}
+
+function openPanelPinModal() {
+  if (!els.panelPinModal) return;
+  if (els.panelPinModalTitle) {
+    els.panelPinModalTitle.textContent = state.account.isOwner ? 'Owner Panel PIN' : 'Admin Panel PIN';
+  }
+  if (els.panelPinModalSubtitle) {
+    els.panelPinModalSubtitle.textContent = state.account.isOwner
+      ? 'Enter your 4–8 digit Owner PIN to unlock the Control Panel.'
+      : 'Enter your 4–8 digit Admin PIN to unlock the Admin Panel.';
+  }
+  if (els.panelPinUnlockInput) els.panelPinUnlockInput.value = '';
+  if (els.panelPinUnlockError) {
+    els.panelPinUnlockError.textContent = '';
+    els.panelPinUnlockError.classList.add('hidden');
+  }
+  els.panelPinModal.classList.remove('hidden');
+  if (els.panelPinUnlockInput) els.panelPinUnlockInput.focus();
+}
+
+function closePanelPinModal() {
+  if (!els.panelPinModal) return;
+  els.panelPinModal.classList.add('hidden');
+  if (els.panelPinUnlockInput) els.panelPinUnlockInput.value = '';
+  if (els.panelPinUnlockError) {
+    els.panelPinUnlockError.textContent = '';
+    els.panelPinUnlockError.classList.add('hidden');
+  }
+}
+
+async function handlePanelPinUnlockSubmit(event) {
+  event.preventDefault();
+  if (!hasStaffPanelAccess() || !state.account.user || state.panelPin.busy) return;
+  const rawPin = els.panelPinUnlockInput ? els.panelPinUnlockInput.value : '';
+  const check = validatePinFormat(rawPin);
+  if (!check.ok) {
+    if (els.panelPinUnlockError) {
+      els.panelPinUnlockError.textContent = check.error;
+      els.panelPinUnlockError.classList.remove('hidden');
+    }
+    return;
+  }
+
+  state.panelPin.busy = true;
+  if (els.panelPinUnlockSubmitBtn) {
+    els.panelPinUnlockSubmitBtn.disabled = true;
+    els.panelPinUnlockSubmitBtn.textContent = 'Checking...';
+  }
+
+  try {
+    const ok = await verifyPanelPin(state.account.user.uid, check.pin);
+    if (ok) {
+      state.panelPin.unlocked = true;
+      closePanelPinModal();
+      revealAdminPanel();
+    } else {
+      if (els.panelPinUnlockError) {
+        els.panelPinUnlockError.textContent = 'Incorrect PIN. Please try again.';
+        els.panelPinUnlockError.classList.remove('hidden');
+      }
+      if (els.panelPinUnlockInput) {
+        els.panelPinUnlockInput.value = '';
+        els.panelPinUnlockInput.focus();
+      }
+    }
+  } catch (err) {
+    if (els.panelPinUnlockError) {
+      els.panelPinUnlockError.textContent =
+        err instanceof Error ? err.message : 'Unable to verify PIN right now.';
+      els.panelPinUnlockError.classList.remove('hidden');
+    }
+  } finally {
+    state.panelPin.busy = false;
+    if (els.panelPinUnlockSubmitBtn) {
+      els.panelPinUnlockSubmitBtn.disabled = false;
+      els.panelPinUnlockSubmitBtn.textContent = 'Unlock Panel';
+    }
+  }
+}
+
+
 async function refreshAdminAccounts() {
-  if (!state.account.isOwner || !state.account.user) return;
+  if (!hasStaffPanelAccess() || !state.account.user) return;
   state.admin.loading = true;
   setAdminStatus('');
   renderAdminAccountsList();
 
   try {
-    await ensureOwnerLock(state.account.user, { usernameLower: 'thegghampter' });
-    state.admin.accounts = await adminFetchAllAccounts();
+    await ensureStaffLock(state.account.user, {
+      usernameLower: state.account.isOwner ? 'thegghampter' : 'matthew',
+    });
+    const [accounts, modMap] = await Promise.all([adminFetchAllAccounts(), fetchModeratedUsers()]);
+    state.admin.accounts = accounts;
+    state.admin.moderatedMap = modMap;
     if (state.admin.selectedUid && !state.admin.accounts.some((a) => a.uid === state.admin.selectedUid)) {
       state.admin.selectedUid = null;
       state.admin.selectedDetails = null;
@@ -3275,14 +6336,32 @@ async function refreshAdminAccounts() {
   }
 }
 
+async function refreshDeletionRequests() {
+  if (!hasStaffPanelAccess() || !state.account.user) return;
+  state.admin.requestsLoading = true;
+  renderDeletionRequestsList();
+  try {
+    state.admin.deletionRequests = await fetchDeletionRequests();
+    recomputeStaffNotifications();
+  } catch (err) {
+    setAdminStatus(err instanceof Error ? err.message : 'Unable to load deletion requests.', true);
+  } finally {
+    state.admin.requestsLoading = false;
+    renderDeletionRequestsList();
+  }
+}
+
 async function refreshAdminSuggestions() {
-  if (!state.account.isOwner || !state.account.user) return;
+  if (!hasStaffPanelAccess() || !state.account.user) return;
   state.admin.suggestionsLoading = true;
   renderAdminSuggestionsList();
 
   try {
-    await ensureOwnerLock(state.account.user, { usernameLower: 'thegghampter' });
+    await ensureStaffLock(state.account.user, {
+      usernameLower: state.account.isOwner ? 'thegghampter' : 'matthew',
+    });
     state.admin.suggestions = await adminFetchGameSuggestions();
+    recomputeStaffNotifications();
   } catch (err) {
     setAdminStatus(err instanceof Error ? err.message : 'Unable to load suggestions.', true);
   } finally {
@@ -3291,12 +6370,74 @@ async function refreshAdminSuggestions() {
   }
 }
 
-async function refreshAdminAll() {
-  await Promise.all([refreshAdminAccounts(), refreshAdminSuggestions()]);
+async function refreshAdminMessages() {
+  if (!hasStaffPanelAccess() || !state.account.user) return;
+  state.admin.messagesLoading = true;
+  renderAdminMessagesList();
+  try {
+    state.admin.messages = await fetchStaffMessages();
+    recomputeStaffNotifications();
+  } catch (err) {
+    setAdminStatus(err instanceof Error ? err.message : 'Unable to load messages.', true);
+  } finally {
+    state.admin.messagesLoading = false;
+    renderAdminMessagesList();
+  }
 }
 
-function openAdminPanel() {
-  if (!state.account.user || !state.account.isOwner || !els.adminPanelModal) return;
+async function refreshAdminToolsData() {
+  if (!hasStaffPanelAccess() || !state.account.user) return;
+  state.admin.toolsLoading = true;
+  renderAdminToolsView();
+  try {
+    const tasks = [
+      fetchSiteAnnouncement(),
+      fetchDeletedAccountsHistory(),
+      fetchSiteSettings(),
+      fetchStaffLogs(),
+    ];
+    if (state.account.isOwner) {
+      tasks.push(fetchAdminMatthewPinStatus());
+    }
+    const [ann, deletedLog, siteCfg, staffLogs, matthewPin] = await Promise.all(tasks);
+    state.admin.announcement = ann;
+    state.admin.deletedAccounts = deletedLog || [];
+    if (siteCfg) {
+      applySiteSettingsData(siteCfg);
+      renderSiteMaintenanceBanner();
+      if (state.games.length > 0) {
+        renderFeaturedCarousel();
+        renderCatalog();
+      }
+    }
+    state.admin.staffLogs = staffLogs || [];
+    if (state.account.isOwner) {
+      state.admin.matthewPinStatus = matthewPin || null;
+    }
+    recomputeStaffNotifications();
+  } catch (err) {
+    setAdminStatus(err instanceof Error ? err.message : 'Unable to load site tools.', true);
+  } finally {
+    state.admin.toolsLoading = false;
+    renderAdminToolsView();
+  }
+}
+
+async function refreshAdminAll() {
+  await Promise.all([
+    refreshAdminAccounts(),
+    refreshDeletionRequests(),
+    refreshAdminSuggestions(),
+    refreshAdminMessages(),
+    refreshAdminToolsData(),
+  ]);
+  renderPanelPinSettingsUI();
+  recomputeStaffNotifications();
+}
+
+function revealAdminPanel() {
+  if (!hasStaffPanelAccess() || !els.adminPanelModal) return;
+  updateAdminHeaderAndStats();
   els.adminPanelModal.classList.remove('hidden');
   setAdminPanelTab(state.admin.activeTab || 'accounts');
   refreshAdminAll();
@@ -3305,10 +6446,41 @@ function openAdminPanel() {
   }
 }
 
+async function handleOpenPanelClick() {
+  if (!hasStaffPanelAccess() || !state.account.user || state.panelPin.checking) return;
+  state.panelPin.checking = true;
+  try {
+    await ensureStaffLock(state.account.user, {
+      usernameLower: state.account.isOwner ? 'thegghampter' : 'matthew',
+    });
+    const pinState = await fetchPanelPinState(state.account.user.uid);
+    state.panelPin.hasPin = pinState.hasPin;
+    if (pinState.hasPin && !state.panelPin.unlocked) {
+      openPanelPinModal();
+    } else {
+      revealAdminPanel();
+    }
+  } catch (err) {
+    console.warn('Panel PIN check failed:', err);
+    showToastNotification(
+      'Unable to Open Panel',
+      err instanceof Error && err.message
+        ? err.message
+        : 'Could not verify your panel access right now. Please try again.',
+      4500
+    );
+  } finally {
+    state.panelPin.checking = false;
+  }
+}
+
 function closeAdminPanel() {
+  state.panelPin.unlocked = false;
   if (!els.adminPanelModal) return;
   els.adminPanelModal.classList.add('hidden');
   setAdminStatus('');
+  setPanelPinSettingsFeedback('');
+  maybeShowSiteAnnouncementAfterWhatsNew();
 }
 
 function setSuggestFeedback(message, isError = true) {
@@ -3509,12 +6681,19 @@ async function handleSuggestFormSubmit(event) {
     if (els.suggestTitleInput) els.suggestTitleInput.value = '';
     if (els.suggestUrlInput) els.suggestUrlInput.value = '';
     if (els.suggestNotesInput) els.suggestNotesInput.value = '';
+    const toastTitle =
+      created.suggestionType === 'bug'
+        ? 'Bug Report Sent'
+        : created.suggestionType === 'feature'
+          ? 'Feature Idea Sent'
+          : 'Game Suggestion Sent';
     const feedbackMsg =
       created.suggestionType === 'bug'
         ? `Bug report sent for "${created.title}"! The site owner can see it now.`
         : `${created.suggestionType === 'feature' ? 'Feature' : 'Game'} suggestion sent for "${created.title}"! The site owner can see it now.`;
-    setSuggestFeedback(feedbackMsg, false);
-    if (state.account.isOwner && els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
+    closeSuggestModal();
+    showToastNotification(toastTitle, feedbackMsg);
+    if (hasStaffPanelAccess() && els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
       refreshAdminSuggestions();
     }
   } catch (err) {
@@ -3548,18 +6727,26 @@ function hideWalkthroughToast() {
   }
 }
 
-function showWalkthroughToast() {
+function showToastNotification(title, bodyText, durationMs = 5500) {
   if (!els.walkthroughToast) return;
+  if (els.walkthroughToastTitle) {
+    els.walkthroughToastTitle.textContent = title || 'Done';
+  }
   if (els.walkthroughToastBody) {
-    els.walkthroughToastBody.textContent = state.account.user
-      ? "You're all set! Pick any game and your progress will auto-save."
-      : "You're all set! Pick any game, or click Sign up in the top right anytime to sync your saves.";
+    els.walkthroughToastBody.textContent = bodyText || '';
   }
   els.walkthroughToast.classList.remove('hidden', 'wt-toast-enter');
   void els.walkthroughToast.offsetWidth;
   els.walkthroughToast.classList.add('wt-toast-enter');
   clearTimeout(state.walkthrough.toastTimer);
-  state.walkthrough.toastTimer = setTimeout(hideWalkthroughToast, 6500);
+  state.walkthrough.toastTimer = setTimeout(hideWalkthroughToast, durationMs);
+}
+
+function showWalkthroughToast() {
+  const msg = state.account.user
+    ? "You're all set! Pick any game and your progress will auto-save."
+    : "You're all set! Pick any game, or click Sign up in the top right anytime to sync your saves.";
+  showToastNotification('Tour Complete', msg, 6500);
 }
 
 function isWalkthroughTargetVisible(el) {
@@ -4134,7 +7321,11 @@ function openWelcomeModal() {
 
 function closeWelcomeModal() {
   if (!els.welcomeAccountModal) return;
+  const wasOpen = !els.welcomeAccountModal.classList.contains('hidden');
   els.welcomeAccountModal.classList.add('hidden');
+  if (wasOpen && (!els.accountModal || els.accountModal.classList.contains('hidden'))) {
+    maybeShowSiteAnnouncementAfterWhatsNew();
+  }
 }
 
 function openWalkthroughPromptModal() {
@@ -4234,6 +7425,9 @@ function closeWhatsNewModal() {
   if (!els.whatsNewModal) return;
   markWhatsNewSeen();
   els.whatsNewModal.classList.add('hidden');
+  if (maybeShowSiteAnnouncementAfterWhatsNew()) {
+    return;
+  }
   if (state.whatsNew.pendingWelcome) {
     state.whatsNew.pendingWelcome = false;
     if (!state.account.user && !hasOnboarded()) {
@@ -4249,16 +7443,23 @@ function initAccountAuthSync() {
     if (state.account.suppressNextAuthSync) return;
 
     if (!user) {
+      stopStaffRealtimeListeners();
       state.account.user = null;
       state.account.username = '';
       state.account.isOwner = false;
+      state.account.isAdmin = false;
+      state.account.role = 'player';
+      state.panelPin = { hasPin: false, unlocked: false, checking: false, busy: false };
+      state.admin.messages = [];
+      recomputeStaffNotifications();
+      closePanelPinModal();
       closeAdminPanel();
       updateAccountHeaderUI();
       updateSuggestAuthUI();
       if (!state.account.onboardPromptChecked) {
         state.account.onboardPromptChecked = true;
         if (!hasOnboarded()) {
-          if (isWhatsNewModalOpen()) {
+          if (isWhatsNewModalOpen() || isSiteAnnouncementModalOpen()) {
             state.whatsNew.pendingWelcome = true;
           } else {
             openWelcomeModal();
@@ -4278,14 +7479,24 @@ function initAccountAuthSync() {
     state.account.user = user;
     state.account.username = getDisplayUsername(user);
     state.account.isOwner = isOwnerAccount(null, user);
+    state.account.isAdmin = isStaffAdminAccount(null, user);
+    state.account.role = getAccountRole(null, user);
+    state.panelPin = { hasPin: false, unlocked: false, checking: false, busy: false };
     updateAccountHeaderUI();
     updateSuggestAuthUI();
 
     try {
       const profile = await ensureUserProfile(user);
       state.account.isOwner = isOwnerAccount(profile, user);
+      state.account.isAdmin = isStaffAdminAccount(profile, user);
+      state.account.role = getAccountRole(profile, user);
       const accountData = await loadUserAccountData(user.uid);
       applyAccountDataToWebsite(accountData, user);
+      if (state.account.isOwner || state.account.isAdmin) {
+        startStaffRealtimeListeners(user.uid);
+      } else {
+        stopStaffRealtimeListeners();
+      }
     } catch (err) {
       console.warn('Unable to hydrate account data:', err);
     }
@@ -4610,6 +7821,7 @@ function updateOfflineBanner() {
 }
 
 function initPWAAndMobileInstall() {
+  clearStaleLocalAssetCaches();
   try {
     registerSW({
       immediate: false,
@@ -4717,5 +7929,7 @@ initHeroVisibilityObserver();
 wireEvents();
 initPWAAndMobileInstall();
 initAccountAuthSync();
+startSiteAnnouncementListener();
+loadSiteSettingsConfig();
 openWhatsNewModal();
 fetchGamesCatalog();

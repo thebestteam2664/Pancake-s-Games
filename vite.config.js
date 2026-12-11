@@ -82,13 +82,13 @@ export default defineConfig(() => {
               urlPattern: /\/(logos|games)\/.+/i,
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'local-games-assets-v2',
+                cacheName: 'local-games-assets-v3',
                 expiration: {
                   maxEntries: 120,
                   maxAgeSeconds: 60 * 60 * 24 * 14,
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses: [200],
                 },
               },
             },

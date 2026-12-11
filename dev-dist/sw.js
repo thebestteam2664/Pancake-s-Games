@@ -67,7 +67,7 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-13942bd7'], (function (workbox) { 'use strict';
+define(['./workbox-8d0d8005'], (function (workbox) { 'use strict';
 
   self.skipWaiting();
   workbox.clientsClaim();
@@ -78,11 +78,12 @@ define(['./workbox-13942bd7'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "index.html",
-    "revision": "0.osodqt2vjkg"
+    "revision": "0.h1l53h0f7"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
-    allowlist: [/^\/$/]
+    allowlist: [/^\/$/],
+    denylist: [/^\/games\//, /^\/browser\.html/, /^\/logos\//, /^\/assets\//]
   }));
   workbox.registerRoute(/\/games\.json$/i, new workbox.NetworkFirst({
     "cacheName": "games-catalog-cache",
@@ -93,13 +94,13 @@ define(['./workbox-13942bd7'], (function (workbox) { 'use strict';
       statuses: [0, 200]
     })]
   }), 'GET');
-  workbox.registerRoute(/\/(logos|games)\/.+/i, new workbox.StaleWhileRevalidate({
-    "cacheName": "local-games-assets-cache",
+  workbox.registerRoute(/\/(logos|games)\/.+/i, new workbox.NetworkFirst({
+    "cacheName": "local-games-assets-v3",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 120,
       maxAgeSeconds: 1209600
     }), new workbox.CacheableResponsePlugin({
-      statuses: [0, 200]
+      statuses: [200]
     })]
   }), 'GET');
   workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({

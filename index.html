@@ -116,9 +116,14 @@
             <button
               type="button"
               id="open-admin-panel-btn"
-              class="hidden btn-tactile min-h-[38px] sm:min-h-[36px] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-amber-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              class="hidden relative btn-tactile min-h-[38px] sm:min-h-[36px] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-amber-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
-              Control Panel
+              <span id="open-admin-panel-label">Control Panel</span>
+              <span
+                id="admin-panel-notif-badge"
+                aria-label="Unread notifications"
+                class="hidden"
+              >0</span>
             </button>
             <span
               id="header-username-badge"
@@ -137,6 +142,57 @@
     </header>
 
     <main id="top" class="relative z-10 mx-auto max-w-[1320px] px-3 sm:px-6 pb-16 sm:pb-20">
+      <!-- Site-Wide Announcement Banner (Controlled from Owner / Admin Panel) -->
+      <section
+        id="site-announcement-banner"
+        aria-label="Site announcement"
+        class="hidden mt-4 rounded-xl border border-amber-400/45 bg-amber-500/10 px-4 py-3 shadow-lg"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span
+              id="site-announcement-badge"
+              class="mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-amber-400 text-slate-950"
+            >
+              Notice
+            </span>
+            <div class="min-w-0">
+              <p id="site-announcement-title" class="text-xs sm:text-sm font-bold text-slate-50 break-words"></p>
+              <p id="site-announcement-body" class="mt-0.5 text-xs text-slate-200 leading-relaxed break-words"></p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="site-announcement-dismiss-btn"
+            aria-label="Dismiss announcement"
+            class="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      </section>
+
+      <!-- Owner-Only Site-Wide Maintenance Gate Banner -->
+      <section
+        id="site-maintenance-banner"
+        aria-label="Site maintenance notice"
+        class="hidden mt-4 rounded-2xl border border-red-500/50 bg-red-950/75 px-5 py-4 shadow-2xl"
+      >
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <span class="inline-block rounded-md bg-red-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+              Maintenance Mode Active
+            </span>
+            <h2 class="mt-1.5 font-display text-base sm:text-lg font-bold text-slate-50">
+              Pancake's Games is currently undergoing maintenance
+            </h2>
+            <p id="site-maintenance-message" class="mt-1 text-xs sm:text-sm text-red-100 leading-relaxed break-words">
+              Games are temporarily paused while we fix a few things. Check back soon!
+            </p>
+          </div>
+        </div>
+      </section>
+
       <!-- Active Game Player Theater -->
       <section
         id="player-section"
@@ -719,14 +775,87 @@
     </div>
 
     <div
+      id="panel-pin-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="panel-pin-modal-title"
+      aria-describedby="panel-pin-modal-subtitle"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90"
+    >
+      <div class="w-full max-w-sm rounded-2xl border border-amber-400/45 bg-slate-900 p-6 shadow-2xl">
+        <div class="flex items-start gap-3">
+          <div
+            class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300"
+            aria-hidden="true"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 id="panel-pin-modal-title" class="font-display text-lg font-bold text-slate-50">
+              Enter Panel PIN
+            </h2>
+            <p id="panel-pin-modal-subtitle" class="mt-1 text-xs leading-relaxed text-slate-300">
+              Enter your 4–8 digit access PIN to unlock your panel.
+            </p>
+          </div>
+        </div>
+
+        <form id="panel-pin-unlock-form" class="mt-5 space-y-4" novalidate>
+          <div>
+            <label for="panel-pin-unlock-input" class="block text-xs font-semibold text-slate-200">
+              Access PIN
+            </label>
+            <input
+              id="panel-pin-unlock-input"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              minlength="4"
+              maxlength="8"
+              autocomplete="off"
+              placeholder="Enter 4–8 digit PIN"
+              class="mt-1.5 w-full px-3.5 py-2.5 text-sm font-mono tracking-widest text-slate-100 placeholder:tracking-normal placeholder:font-sans placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+            />
+          </div>
+
+          <div
+            id="panel-pin-unlock-error"
+            role="alert"
+            class="hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-xs text-red-300"
+          ></div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-1">
+            <button
+              type="button"
+              id="panel-pin-unlock-cancel-btn"
+              class="btn-tactile px-4 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+            >
+              Nevermind
+            </button>
+            <button
+              type="submit"
+              id="panel-pin-unlock-submit-btn"
+              class="btn-tactile px-5 py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer disabled:opacity-60"
+            >
+              Unlock Panel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div
       id="admin-panel-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-panel-title"
-      class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85"
+      class="hidden fixed inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 overflow-y-auto"
     >
-      <div class="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl border border-amber-400/45 bg-slate-900 shadow-2xl overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-slate-800 bg-slate-950/60">
+      <div class="w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-2xl border border-amber-400/45 bg-slate-900 shadow-2xl overflow-hidden my-auto">
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-800 bg-slate-950/70">
           <div class="flex items-center gap-3 min-w-0">
             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300" aria-hidden="true">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -734,21 +863,31 @@
               </svg>
             </div>
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h2 id="admin-panel-title" class="font-display text-lg font-bold text-slate-50 truncate">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="admin-panel-title" class="font-display text-base sm:text-lg font-bold text-slate-50 truncate">
                   Owner Control Panel
                 </h2>
+                <span id="admin-role-badge" class="px-2 py-0.5 text-[11px] font-semibold text-amber-950 bg-amber-400 rounded-md">
+                  Owner
+                </span>
                 <span id="admin-account-count" class="px-2 py-0.5 text-[11px] font-mono font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-md">
                   0 accounts
                 </span>
               </div>
-              <p class="text-xs text-slate-400 truncate">
-                Signed in as owner · Inspect created accounts and remove accounts if needed
+              <p id="admin-panel-subtitle" class="text-xs text-slate-400 truncate mt-0.5">
+                Inspect accounts, manage delete requests, publish announcements, and configure your PIN
               </p>
             </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="admin-mark-read-btn"
+              class="hidden btn-tactile px-3 py-1.5 text-xs font-semibold text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/35 rounded-lg whitespace-nowrap cursor-pointer"
+            >
+              Mark All Read
+            </button>
             <button
               type="button"
               id="admin-refresh-btn"
@@ -766,47 +905,504 @@
           </div>
         </div>
 
-        <div class="px-6 py-3 border-b border-slate-800/80 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="admin-tab-accounts"
-              class="btn-tactile px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 cursor-pointer"
-            >
-              Accounts
-            </button>
-            <button
-              type="button"
-              id="admin-tab-suggestions"
-              class="btn-tactile px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
-            >
-              Suggestions (0)
-            </button>
-            <label for="admin-search-input" class="sr-only">Filter accounts by username</label>
-            <input
-              id="admin-search-input"
-              type="search"
-              placeholder="Search accounts by username..."
-              class="w-full sm:w-64 px-3.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-400"
-            />
-          </div>
-          <p id="admin-status-box" role="alert" class="hidden text-xs text-red-300"></p>
-        </div>
-
-        <div id="admin-accounts-view" class="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-[340px] overflow-hidden">
-          <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-slate-800 overflow-y-auto max-h-[54vh] p-4 space-y-2.5" id="admin-accounts-list">
-            <p class="text-xs text-slate-400">Loading accounts...</p>
-          </div>
-
-          <div class="md:col-span-7 overflow-y-auto max-h-[54vh] p-5 bg-slate-950/40" id="admin-account-inspector">
-            <p class="text-xs text-slate-400">
-              Select an account on the left to view their saved games, playtime, checkpoint notes, and favorites.
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+          <div
+            id="admin-pin-setup-nudge"
+            class="hidden px-4 sm:px-6 py-2.5 border-b border-amber-400/30 bg-amber-400/10 flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
+            <p class="text-amber-200">
+              No access PIN is set for your panel yet. Set a 4–8 digit PIN to protect your panel.
             </p>
+            <button
+              type="button"
+              id="admin-pin-nudge-btn"
+              class="btn-tactile px-3 py-1 text-[11px] font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-md cursor-pointer whitespace-nowrap"
+            >
+              Set PIN Now
+            </button>
+          </div>
+
+          <div class="px-4 sm:px-6 py-2.5 border-b border-slate-800/80 bg-slate-950/40 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2">
+              <p class="text-[11px] text-slate-400">Accounts</p>
+              <p id="admin-stat-accounts" class="font-mono text-sm font-bold text-slate-100 tabular-nums">0</p>
+            </div>
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2">
+              <p class="text-[11px] text-slate-400">Pending Delete Requests</p>
+              <p id="admin-stat-requests" class="font-mono text-sm font-bold text-amber-300 tabular-nums">0</p>
+            </div>
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2">
+              <p class="text-[11px] text-slate-400">Reports &amp; Ideas</p>
+              <p id="admin-stat-reports" class="font-mono text-sm font-bold text-emerald-300 tabular-nums">0</p>
+            </div>
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2">
+              <p class="text-[11px] text-slate-400">Moderated Users</p>
+              <p id="admin-stat-moderated" class="font-mono text-sm font-bold text-red-300 tabular-nums">0</p>
+            </div>
+          </div>
+
+          <div class="px-4 sm:px-6 py-3 border-b border-slate-800/80 bg-slate-900/90 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                id="admin-tab-accounts"
+                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 cursor-pointer"
+              >
+                Accounts
+              </button>
+              <button
+                type="button"
+                id="admin-tab-requests"
+                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
+              >
+                Delete Requests (0)
+              </button>
+              <button
+                type="button"
+                id="admin-tab-suggestions"
+                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
+              >
+                Reports &amp; Ideas (0)
+              </button>
+              <button
+                type="button"
+                id="admin-tab-messages"
+                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
+              >
+                Messages
+              </button>
+              <button
+                type="button"
+                id="admin-tab-tools"
+                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
+              >
+                Site Controls
+              </button>
+              <button
+                type="button"
+                id="admin-tab-pin"
+                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
+              >
+                Panel PIN
+              </button>
+              <label for="admin-search-input" class="sr-only">Filter accounts by username</label>
+              <input
+                id="admin-search-input"
+                type="search"
+                placeholder="Search accounts by username..."
+                class="w-full sm:w-56 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-400"
+              />
+            </div>
+            <p id="admin-status-box" role="alert" class="hidden text-xs text-red-300"></p>
+          </div>
+
+          <div id="admin-accounts-view" class="grid grid-cols-1 md:grid-cols-12 md:min-h-[340px]">
+            <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-slate-800 md:overflow-y-auto md:max-h-[60vh] p-4 space-y-2.5" id="admin-accounts-list">
+              <p class="text-xs text-slate-400">Loading accounts...</p>
+            </div>
+
+            <div class="md:col-span-7 md:overflow-y-auto md:max-h-[60vh] p-5 bg-slate-950/40" id="admin-account-inspector">
+              <p class="text-xs text-slate-400">
+                Select an account on the left to inspect saves, moderate the account, or request deletion.
+              </p>
+            </div>
+          </div>
+
+          <div id="admin-requests-view" class="hidden p-5 space-y-3 bg-slate-950/30">
+            <p class="text-xs text-slate-400">Loading deletion requests...</p>
+          </div>
+
+          <div id="admin-suggestions-view" class="hidden p-5 space-y-3 bg-slate-950/30">
+            <p class="text-xs text-slate-400">Loading suggestions...</p>
+          </div>
+
+          <div id="admin-messages-view" class="hidden p-5 space-y-4 bg-slate-950/30">
+            <div class="rounded-xl border border-slate-800 bg-slate-900/85 overflow-hidden flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-950/60">
+                <div>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Owner &harr; Admin Chat</h3>
+                  <p id="admin-chat-partner-label" class="text-xs text-slate-400 mt-0.5">
+                    Direct real-time messages between Owner and Admin.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="admin-chat-clear-btn"
+                  class="hidden btn-tactile px-2.5 py-1.5 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-lg cursor-pointer"
+                >
+                  Clear Chat
+                </button>
+              </div>
+
+              <div
+                id="admin-messages-list"
+                class="p-4 space-y-2.5 max-h-[45vh] min-h-[220px] overflow-y-auto overscroll-contain bg-slate-950/40"
+              >
+                <p class="text-xs text-slate-400">Loading messages...</p>
+              </div>
+
+              <form
+                id="admin-message-form"
+                class="p-3 sm:p-4 border-t border-slate-800 bg-slate-900/90 flex flex-wrap sm:flex-nowrap items-center gap-2"
+                novalidate
+              >
+                <label for="admin-message-input" class="sr-only">Message between Owner and Admin</label>
+                <input
+                  id="admin-message-input"
+                  type="text"
+                  maxlength="500"
+                  autocomplete="off"
+                  placeholder="Send a message between Owner &amp; Admin..."
+                  class="flex-1 min-w-[200px] px-3.5 py-2 text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                />
+                <button
+                  type="submit"
+                  id="admin-message-send-btn"
+                  class="btn-tactile px-4 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap disabled:opacity-60"
+                >
+                  Send Message
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div id="admin-tools-view" class="hidden p-5 space-y-5 bg-slate-950/30">
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Site-Wide Announcement</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Shows as a popup for everyone right after What's New and as a live banner at the top of the page.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span
+                    id="admin-announce-status-badge"
+                    class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-slate-300 border border-slate-700"
+                  >
+                    Hidden
+                  </span>
+                  <input id="admin-announce-enabled" type="checkbox" checked class="sr-only" aria-hidden="true" tabindex="-1" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label for="admin-announce-title" class="block text-xs font-semibold text-slate-200">Headline</label>
+                  <input
+                    id="admin-announce-title"
+                    type="text"
+                    maxlength="100"
+                    placeholder="e.g. New Games Added This Weekend!"
+                    class="mt-1 w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+                <div>
+                  <label for="admin-announce-tone" class="block text-xs font-semibold text-slate-200">Announcement Type</label>
+                  <select
+                    id="admin-announce-tone"
+                    class="mt-1 w-full px-3 py-2 text-xs text-slate-100 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="announcement">Announcement (Default)</option>
+                    <option value="amber">Notice (Amber)</option>
+                    <option value="emerald">Update (Green)</option>
+                    <option value="red">Alert (Red)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="admin-announce-message" class="block text-xs font-semibold text-slate-200">Message</label>
+                <textarea
+                  id="admin-announce-message"
+                  rows="2"
+                  maxlength="300"
+                  placeholder="Write an announcement for everyone visiting Pancake's Games..."
+                  class="mt-1 w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400 resize-none"
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p id="admin-announce-feedback" class="text-xs text-slate-400"></p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    id="admin-announce-preview-btn"
+                    class="btn-tactile px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 rounded-lg cursor-pointer"
+                  >
+                    Preview Popup
+                  </button>
+                  <button
+                    type="button"
+                    id="admin-announce-clear-btn"
+                    class="btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+                  >
+                    Turn Off
+                  </button>
+                  <button
+                    type="button"
+                    id="admin-announce-save-btn"
+                    class="btn-tactile px-4 py-1.5 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer"
+                  >
+                    Publish Announcement
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Featured Game Spotlight</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Pin any game to slot #1 of the homepage hero carousel for everyone.</p>
+                </div>
+                <button
+                  type="button"
+                  id="admin-spotlight-clear-btn"
+                  class="btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+                >
+                  Use Default Pick
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="admin-spotlight-search" class="block text-xs font-semibold text-slate-200">Find Game</label>
+                  <input
+                    id="admin-spotlight-search"
+                    type="search"
+                    placeholder="Filter games to spotlight..."
+                    class="mt-1 w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+                <div>
+                  <label for="admin-spotlight-select" class="block text-xs font-semibold text-slate-200">Spotlight Game</label>
+                  <select
+                    id="admin-spotlight-select"
+                    class="mt-1 w-full px-3 py-2 text-xs text-slate-100 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="">Default (1v1.lol)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-end gap-3">
+                <div class="flex-1 min-w-[200px]">
+                  <label for="admin-spotlight-tagline" class="block text-xs font-semibold text-slate-200">
+                    Optional Tagline <span class="text-slate-400 font-normal">(up to 80 chars)</span>
+                  </label>
+                  <input
+                    id="admin-spotlight-tagline"
+                    type="text"
+                    maxlength="80"
+                    placeholder="e.g. Game of the Day, Weekend Challenge"
+                    class="mt-1 w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+                <button
+                  type="button"
+                  id="admin-spotlight-save-btn"
+                  class="btn-tactile px-4 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap"
+                >
+                  Save Spotlight
+                </button>
+              </div>
+              <p id="admin-spotlight-feedback" class="text-xs text-slate-400"></p>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Disable Broken Games (Game Maintenance)</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Temporarily disable broken games for players while keeping them playable for staff testing.</p>
+                </div>
+                <span id="admin-disabled-games-count" class="px-2 py-0.5 text-[11px] font-mono font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-md">
+                  0 disabled
+                </span>
+              </div>
+
+              <div id="admin-disabled-games-chips" class="flex flex-wrap gap-1.5"></div>
+
+              <div>
+                <label for="admin-game-toggle-search" class="sr-only">Search games to enable or disable</label>
+                <input
+                  id="admin-game-toggle-search"
+                  type="search"
+                  placeholder="Type a game name (e.g. Slope, Stickman Hook, FNAF) to toggle..."
+                  class="w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div id="admin-game-toggle-results" class="space-y-1.5 max-h-52 overflow-y-auto pr-1 text-xs text-slate-400"></div>
+              <p id="admin-game-toggle-feedback" class="text-xs text-slate-400"></p>
+            </div>
+
+            <div id="admin-maintenance-card" class="hidden rounded-xl border border-red-500/40 bg-slate-900/80 p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Emergency Site Maintenance Mode (Owner Only)</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Pauses all game launches for non-staff visitors while keeping Control Panel accessible.</p>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-red-200 cursor-pointer">
+                  <input id="admin-maintenance-enabled" type="checkbox" class="h-4 w-4 accent-red-500 rounded cursor-pointer" />
+                  <span>Enable Maintenance Mode</span>
+                </label>
+              </div>
+              <div>
+                <label for="admin-maintenance-message" class="block text-xs font-semibold text-slate-200">Visitor Message</label>
+                <input
+                  id="admin-maintenance-message"
+                  type="text"
+                  maxlength="300"
+                  placeholder="e.g. Fixing a few games — back online in a few minutes!"
+                  class="mt-1 w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-red-400"
+                />
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p id="admin-maintenance-feedback" class="text-xs text-slate-400"></p>
+                <button
+                  type="button"
+                  id="admin-maintenance-save-btn"
+                  class="btn-tactile px-4 py-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-500 rounded-lg cursor-pointer"
+                >
+                  Save Maintenance Status
+                </button>
+              </div>
+            </div>
+
+            <div id="admin-owner-staff-card" class="hidden rounded-xl border border-amber-400/35 bg-slate-900/80 p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Admin Account Control (matthew)</h3>
+                  <p id="admin-matthew-pin-status" class="text-xs text-slate-300 mt-0.5">
+                    Checking admin access status...
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="admin-reset-matthew-pin-btn"
+                  class="hidden btn-tactile px-3.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 rounded-lg cursor-pointer whitespace-nowrap"
+                >
+                  Reset Admin's PIN
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Staff Activity Log &amp; Backups</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Recent actions taken by Owner and Admin across the panels.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    id="admin-export-accounts-btn"
+                    class="btn-tactile px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+                  >
+                    Export Accounts JSON
+                  </button>
+                  <button
+                    type="button"
+                    id="admin-export-reports-btn"
+                    class="btn-tactile px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+                  >
+                    Export Reports JSON
+                  </button>
+                  <button
+                    type="button"
+                    id="admin-clear-logs-btn"
+                    class="hidden btn-tactile px-2.5 py-1.5 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-lg cursor-pointer"
+                  >
+                    Clear Log
+                  </button>
+                </div>
+              </div>
+              <div id="admin-staff-log-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs text-slate-400">
+                Loading staff activity log...
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-3">
+              <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Deleted Accounts History</h3>
+              <div id="admin-deleted-log-list" class="space-y-2 text-xs text-slate-400">
+                Loading deleted accounts history...
+              </div>
+            </div>
+          </div>
+
+          <div id="admin-pin-view" class="hidden p-5 bg-slate-950/30">
+          <div class="max-w-lg mx-auto rounded-xl border border-slate-800 bg-slate-900/85 p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-display text-base font-bold text-slate-50">Panel Access PIN</h3>
+                <p id="panel-pin-status-text" class="mt-1 text-xs text-slate-300">
+                  Checking your PIN settings...
+                </p>
+              </div>
+              <span id="panel-pin-status-badge" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+                Unset
+              </span>
+            </div>
+
+            <form id="panel-pin-settings-form" class="space-y-3.5" novalidate>
+              <div>
+                <label for="panel-pin-new-input" class="block text-xs font-semibold text-slate-200">
+                  New PIN (4–8 digits)
+                </label>
+                <input
+                  id="panel-pin-new-input"
+                  type="password"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  minlength="4"
+                  maxlength="8"
+                  autocomplete="new-password"
+                  placeholder="Enter 4–8 numbers"
+                  class="mt-1 w-full px-3.5 py-2 text-sm font-mono tracking-widest text-slate-100 placeholder:tracking-normal placeholder:font-sans placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label for="panel-pin-confirm-input" class="block text-xs font-semibold text-slate-200">
+                  Confirm PIN
+                </label>
+                <input
+                  id="panel-pin-confirm-input"
+                  type="password"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  minlength="4"
+                  maxlength="8"
+                  autocomplete="new-password"
+                  placeholder="Re-enter your PIN"
+                  class="mt-1 w-full px-3.5 py-2 text-sm font-mono tracking-widest text-slate-100 placeholder:tracking-normal placeholder:font-sans placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div
+                id="panel-pin-settings-feedback"
+                role="alert"
+                class="hidden rounded-lg px-3 py-2 text-xs"
+              ></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  id="panel-pin-remove-btn"
+                  class="hidden btn-tactile px-3.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 rounded-lg cursor-pointer"
+                >
+                  Remove PIN
+                </button>
+                <button
+                  type="submit"
+                  id="panel-pin-save-btn"
+                  class="btn-tactile ml-auto px-4 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer"
+                >
+                  Save Panel PIN
+                </button>
+              </div>
+            </form>
           </div>
         </div>
-
-        <div id="admin-suggestions-view" class="hidden flex-1 min-h-[340px] overflow-y-auto max-h-[54vh] p-5 space-y-3 bg-slate-950/30">
-          <p class="text-xs text-slate-400">Loading suggestions...</p>
         </div>
       </div>
     </div>
@@ -1162,7 +1758,7 @@
     >
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="font-display text-sm font-bold text-slate-50">Tour Complete</p>
+          <p id="walkthrough-toast-title" class="font-display text-sm font-bold text-slate-50">Tour Complete</p>
           <p id="walkthrough-toast-body" class="mt-1 text-xs leading-relaxed text-slate-300">
             You're all set! Pick any game to play.
           </p>
@@ -1376,6 +1972,20 @@
 
         <ul id="whats-new-list" class="mt-4 flex-1 overflow-y-auto pr-1 divide-y divide-slate-800/90 text-sm">
           <li class="py-3 first:pt-0">
+            <p class="font-semibold text-slate-100">Admin Panel, Site Announcements &amp; Panel PINs</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-300">
+              Added tiered staff admin tools, account deletion requests with owner review, player moderation &amp; save management, site-wide announcement banners, and custom Panel Access PINs.
+            </p>
+            <p class="mt-1 text-[11px] font-mono text-amber-300/90">December 11, 2026</p>
+          </li>
+          <li class="py-3">
+            <p class="font-semibold text-slate-100">Fixed Game Pictures, HTML Games &amp; Auto-Closing Reports</p>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-300">
+              Fixed missing game thumbnails with auto-retry and fallback cover art, updated Stickman Hook, Cluster Rush, and FNAF 4 builds, and made the Suggest/Report box close automatically when sent.
+            </p>
+            <p class="mt-1 text-[11px] font-mono text-amber-300/90">December 11, 2026</p>
+          </li>
+          <li class="py-3">
             <p class="font-semibold text-slate-100">Fixed 1v1.lol &amp; Game Loading</p>
             <p class="mt-0.5 text-xs leading-relaxed text-slate-300">
               Fixed caching so 1v1.lol and other games open directly inside the player instead of reloading the homepage.
@@ -1409,6 +2019,73 @@
           <button
             type="button"
             id="whats-new-got-it-btn"
+            class="btn-tactile min-h-[44px] w-full py-2.5 px-4 text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.45)]"
+          >
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="site-announcement-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="site-announcement-modal-title"
+      aria-describedby="site-announcement-modal-body"
+      class="hidden fixed inset-0 z-[54] flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 overflow-y-auto"
+    >
+      <div
+        id="site-announcement-modal-card"
+        class="w-full max-w-md max-h-[88dvh] flex flex-col rounded-2xl border border-amber-400/45 bg-slate-900 p-5 sm:p-6 shadow-2xl my-auto"
+      >
+        <div class="flex items-start justify-between gap-3 shrink-0">
+          <div class="flex items-start gap-3 min-w-0">
+            <img
+              src="./pwa-192x192.png"
+              alt="Pancake's Games hamster logo"
+              referrerpolicy="no-referrer"
+              class="h-10 w-10 shrink-0 rounded-xl border border-amber-400/35 object-cover bg-slate-950"
+            />
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  id="site-announcement-modal-badge"
+                  class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md bg-amber-400 text-slate-950"
+                >
+                  Announcement
+                </span>
+                <span id="site-announcement-modal-meta" class="text-[11px] font-mono text-slate-400"></span>
+              </div>
+              <h2 id="site-announcement-modal-title" class="mt-1.5 font-display text-lg font-bold text-slate-50 break-words">
+                Announcement
+              </h2>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="site-announcement-modal-close-btn"
+            aria-label="Close announcement"
+            class="btn-tactile min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-50 hover:border-slate-500 cursor-pointer shrink-0"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="mt-4 flex-1 min-h-0 overflow-y-auto pr-1">
+          <p
+            id="site-announcement-modal-body"
+            class="rounded-xl border border-slate-800 bg-slate-950/75 px-4 py-3 text-sm leading-relaxed text-slate-200 whitespace-pre-wrap break-words"
+          ></p>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-800 shrink-0">
+          <button
+            type="button"
+            id="site-announcement-modal-ok-btn"
             class="btn-tactile min-h-[44px] w-full py-2.5 px-4 text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.45)]"
           >
             OK

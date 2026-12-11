@@ -28,8 +28,19 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Only the singleton claimed TheGGhampter account (or verified project owner email) is Admin
-    function isAdmin() {
+    function isNotDeletedSelf() {
+      return isSignedIn() && !exists(/databases/$(database)/documents/deletedAccounts/$(request.auth.uid));
+    }
+
+    function isNotSuspendedSelf() {
+      return isSignedIn() && (
+        !exists(/databases/$(database)/documents/moderatedUsers/$(request.auth.uid)) ||
+        get(/databases/$(database)/documents/moderatedUsers/$(request.auth.uid)).data.action != 'suspended'
+      );
+    }
+
+    // Exclusive Site Owner (TheGGhampter or verified developer email)
+    function isOwner() {
       return isSignedIn() && (
         (
           request.auth.token.email == 'thebestteam2664@gmail.com' &&
@@ -44,16 +55,65 @@ service cloud.firestore {
       );
     }
 
-    function parentUserExists(userId) {
-      return exists(/databases/$(database)/documents/users/$(userId)) &&
-        get(/databases/$(database)/documents/users/$(userId)).data.uid == userId;
-    }
-
     function isOwnerClaimCandidate() {
       return isSignedIn() &&
         request.auth.token.email == 'u_746865676768616d70746572@users.pancakes-games.app' &&
         exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower == 'thegghampter';
+    }
+
+    // Staff Admin candidate & lock check specifically for the matthew account
+    function isMatthewClaimCandidate() {
+      return isSignedIn() &&
+        request.auth.token.email == 'u_6d617474686577@users.pancakes-games.app' &&
+        isNotDeletedSelf() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower == 'matthew';
+    }
+
+    function isMatthewAdmin() {
+      return isSignedIn() &&
+        isNotDeletedSelf() &&
+        isNotSuspendedSelf() &&
+        (
+          (
+            exists(/databases/$(database)/documents/config/admin_matthew) &&
+            get(/databases/$(database)/documents/config/admin_matthew).data.adminUid == request.auth.uid &&
+            exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.usernameLower == 'matthew'
+          ) ||
+          isMatthewClaimCandidate()
+        );
+    }
+
+    // Combined staff helper (Owner or Admin matthew)
+    function isStaffAdmin() {
+      return isOwner() || isMatthewAdmin();
+    }
+
+    function isProtectedOwnerAccount(userId) {
+      return (
+        exists(/databases/$(database)/documents/config/owner) &&
+        get(/databases/$(database)/documents/config/owner).data.ownerUid == userId
+      ) || (
+        exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.usernameLower == 'thegghampter'
+      );
+    }
+
+    function isMatthewUserDoc(userId) {
+      return (
+        exists(/databases/$(database)/documents/config/admin_matthew) &&
+        get(/databases/$(database)/documents/config/admin_matthew).data.adminUid == userId
+      ) || (
+        exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.usernameLower == 'matthew'
+      );
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) &&
+        get(/databases/$(database)/documents/users/$(userId)).data.uid == userId;
     }
 
     // Validation Blueprint: UserProfile
@@ -126,8 +186,8 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    // Validation Blueprint: GameSuggestion
-    function isValidGameSuggestion(data, suggestionId) {
+    // Validation Blueprint: GameSuggestion (create)
+    function isValidGameSuggestionCreate(data, suggestionId) {
       return data.keys().hasAll(['suggestionId', 'suggestionType', 'title', 'siteUrl', 'notes', 'submittedByUid', 'submittedByUsername', 'createdAt']) &&
         data.keys().hasOnly(['suggestionId', 'suggestionType', 'title', 'siteUrl', 'notes', 'submittedByUid', 'submittedByUsername', 'createdAt']) &&
         data.suggestionId is string &&
@@ -170,6 +230,187 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    // Validation Blueprint: AdminLock
+    function isValidAdminLock(data) {
+      return data.keys().hasAll(['adminUid', 'adminUsername', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['adminUid', 'adminUsername', 'role', 'createdAt']) &&
+        data.adminUid is string &&
+        isValidId(data.adminUid) &&
+        data.adminUid == request.auth.uid &&
+        data.adminUsername is string &&
+        data.adminUsername == 'matthew' &&
+        data.role is string &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: PanelPin
+    function isValidPanelPin(data, userId) {
+      return data.keys().hasAll(['uid', 'role', 'salt', 'pinHash', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'role', 'salt', 'pinHash', 'updatedAt']) &&
+        data.uid is string &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.role is string &&
+        (data.role == 'owner' || data.role == 'admin') &&
+        data.salt is string &&
+        data.salt.size() >= 16 &&
+        data.salt.size() <= 64 &&
+        data.salt.matches('^[0-9a-f]+$') &&
+        data.pinHash is string &&
+        data.pinHash.size() == 64 &&
+        data.pinHash.matches('^[0-9a-f]{64}$') &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: DeletionRequest
+    function isValidDeletionRequest(data, requestId) {
+      return data.keys().hasAll(['requestId', 'targetUid', 'targetUsername', 'reason', 'status', 'requestedByUid', 'requestedByUsername', 'reviewedByUid', 'reviewNote', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['requestId', 'targetUid', 'targetUsername', 'reason', 'status', 'requestedByUid', 'requestedByUsername', 'reviewedByUid', 'reviewNote', 'createdAt', 'updatedAt']) &&
+        data.requestId is string &&
+        isValidId(data.requestId) &&
+        data.requestId == requestId &&
+        data.targetUid is string &&
+        isValidId(data.targetUid) &&
+        data.targetUsername is string &&
+        data.targetUsername.size() >= 1 &&
+        data.targetUsername.size() <= 24 &&
+        data.reason is string &&
+        data.reason.size() >= 3 &&
+        data.reason.size() <= 500 &&
+        data.status is string &&
+        (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected') &&
+        data.requestedByUid is string &&
+        isValidId(data.requestedByUid) &&
+        data.requestedByUsername is string &&
+        data.requestedByUsername.size() >= 1 &&
+        data.requestedByUsername.size() <= 24 &&
+        data.reviewedByUid is string &&
+        data.reviewedByUid.size() <= 128 &&
+        data.reviewNote is string &&
+        data.reviewNote.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ModeratedUser
+    function isValidModeratedUser(data, userId) {
+      return data.keys().hasAll(['uid', 'username', 'action', 'reason', 'updatedByUid', 'updatedByUsername', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'username', 'action', 'reason', 'updatedByUid', 'updatedByUsername', 'updatedAt']) &&
+        data.uid is string &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.username is string &&
+        data.username.size() >= 1 &&
+        data.username.size() <= 24 &&
+        data.action is string &&
+        (data.action == 'suspended' || data.action == 'warned') &&
+        data.reason is string &&
+        data.reason.size() >= 1 &&
+        data.reason.size() <= 300 &&
+        data.updatedByUid is string &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.updatedByUsername is string &&
+        data.updatedByUsername.size() >= 1 &&
+        data.updatedByUsername.size() <= 24 &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: SiteAnnouncement
+    function isValidSiteAnnouncement(data, configId) {
+      return data.keys().hasAll(['configId', 'enabled', 'title', 'message', 'tone', 'updatedByUsername', 'updatedAt']) &&
+        data.keys().hasOnly(['configId', 'enabled', 'title', 'message', 'tone', 'updatedByUsername', 'updatedAt']) &&
+        data.configId is string &&
+        data.configId == configId &&
+        data.configId == 'announcement' &&
+        data.enabled is bool &&
+        data.title is string &&
+        data.title.size() <= 100 &&
+        data.message is string &&
+        data.message.size() <= 300 &&
+        data.tone is string &&
+        (data.tone == 'announcement' || data.tone == 'amber' || data.tone == 'emerald' || data.tone == 'red') &&
+        data.updatedByUsername is string &&
+        data.updatedByUsername.size() >= 1 &&
+        data.updatedByUsername.size() <= 24 &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: SiteSettings
+    function isValidSiteSettings(data, configId) {
+      return data.keys().hasAll(['configId', 'featuredGameId', 'featuredTagline', 'disabledGameIds', 'maintenanceMode', 'maintenanceMessage', 'updatedByUsername', 'updatedAt']) &&
+        data.keys().hasOnly(['configId', 'featuredGameId', 'featuredTagline', 'disabledGameIds', 'maintenanceMode', 'maintenanceMessage', 'updatedByUsername', 'updatedAt']) &&
+        data.configId is string &&
+        data.configId == configId &&
+        data.configId == 'settings' &&
+        data.featuredGameId is string &&
+        data.featuredGameId.size() <= 128 &&
+        (data.featuredGameId == '' || isValidId(data.featuredGameId)) &&
+        data.featuredTagline is string &&
+        data.featuredTagline.size() <= 80 &&
+        data.disabledGameIds is list &&
+        data.disabledGameIds.size() <= 200 &&
+        (
+          data.disabledGameIds.size() == 0 ||
+          (data.disabledGameIds[0] is string && isValidId(data.disabledGameIds[0]))
+        ) &&
+        data.maintenanceMode is bool &&
+        data.maintenanceMessage is string &&
+        data.maintenanceMessage.size() <= 300 &&
+        data.updatedByUsername is string &&
+        data.updatedByUsername.size() >= 1 &&
+        data.updatedByUsername.size() <= 24 &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: StaffLog
+    function isValidStaffLog(data, logId) {
+      return data.keys().hasAll(['logId', 'action', 'target', 'details', 'actorUid', 'actorUsername', 'actorRole', 'createdAt']) &&
+        data.keys().hasOnly(['logId', 'action', 'target', 'details', 'actorUid', 'actorUsername', 'actorRole', 'createdAt']) &&
+        data.logId is string &&
+        isValidId(data.logId) &&
+        data.logId == logId &&
+        data.action is string &&
+        data.action.size() >= 2 &&
+        data.action.size() <= 48 &&
+        data.target is string &&
+        data.target.size() <= 128 &&
+        data.details is string &&
+        data.details.size() <= 300 &&
+        data.actorUid is string &&
+        isValidId(data.actorUid) &&
+        data.actorUid == request.auth.uid &&
+        data.actorUsername is string &&
+        data.actorUsername.size() >= 1 &&
+        data.actorUsername.size() <= 24 &&
+        data.actorRole is string &&
+        (data.actorRole == 'owner' || data.actorRole == 'admin') &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: StaffMessage
+    function isValidStaffMessage(data, messageId) {
+      return data.keys().hasAll(['messageId', 'body', 'senderUid', 'senderUsername', 'senderRole', 'createdAt']) &&
+        data.keys().hasOnly(['messageId', 'body', 'senderUid', 'senderUsername', 'senderRole', 'createdAt']) &&
+        data.messageId is string &&
+        isValidId(data.messageId) &&
+        data.messageId == messageId &&
+        data.body is string &&
+        data.body.size() >= 1 &&
+        data.body.size() <= 500 &&
+        data.senderUid is string &&
+        isValidId(data.senderUid) &&
+        data.senderUid == request.auth.uid &&
+        data.senderUsername is string &&
+        data.senderUsername.size() >= 1 &&
+        data.senderUsername.size() <= 24 &&
+        data.senderRole is string &&
+        (data.senderRole == 'owner' || data.senderRole == 'admin') &&
+        data.createdAt is timestamp;
+    }
+
     // Validation Blueprint: DeletedAccount
     function isValidDeletedAccount(data, userId) {
       return data.keys().hasAll(['uid', 'username', 'deletedBy', 'deletedAt']) &&
@@ -192,51 +433,222 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    // Player-submitted game/site suggestions & bug reports (signed-in users can submit; only owner can read/list/delete)
-    match /gameSuggestions/{suggestionId} {
-      allow get: if isValidId(suggestionId) && isAdmin();
-      allow list: if isAdmin();
-      allow create: if isSignedIn() &&
-        isValidId(suggestionId) &&
-        isValidGameSuggestion(incoming(), suggestionId) &&
-        incoming().createdAt == request.time &&
-        parentUserExists(request.auth.uid);
-      allow update: if false;
-      allow delete: if isValidId(suggestionId) && isAdmin();
+    // Public site configuration (/siteConfig/announcement, /siteConfig/settings)
+    match /siteConfig/{configId} {
+      allow get: if configId == 'announcement' || configId == 'settings';
+      allow list: if isStaffAdmin();
+      allow create: if (
+        configId == 'announcement' &&
+        isStaffAdmin() &&
+        isValidSiteAnnouncement(incoming(), configId) &&
+        incoming().updatedAt == request.time
+      ) || (
+        configId == 'settings' &&
+        isStaffAdmin() &&
+        isValidSiteSettings(incoming(), configId) &&
+        incoming().updatedAt == request.time &&
+        (isOwner() || (incoming().maintenanceMode == false && incoming().maintenanceMessage == ''))
+      );
+      allow update: if (
+        configId == 'announcement' &&
+        isStaffAdmin() &&
+        isValidSiteAnnouncement(incoming(), configId) &&
+        incoming().updatedAt == request.time
+      ) || (
+        configId == 'settings' &&
+        isStaffAdmin() &&
+        isValidSiteSettings(incoming(), configId) &&
+        incoming().updatedAt == request.time &&
+        (
+          isOwner() ||
+          (
+            incoming().maintenanceMode == existing().maintenanceMode &&
+            incoming().maintenanceMessage == existing().maintenanceMessage
+          )
+        )
+      );
+      allow delete: if (configId == 'announcement' || configId == 'settings') && isOwner();
     }
 
-    // Immutable singleton owner lock (/config/owner)
+    // Immutable staff activity audit log (/staffLogs/{logId})
+    match /staffLogs/{logId} {
+      allow get: if isValidId(logId) && isStaffAdmin();
+      allow list: if isStaffAdmin();
+      allow create: if isValidId(logId) &&
+        isStaffAdmin() &&
+        isValidStaffLog(incoming(), logId) &&
+        (incoming().actorRole == 'admin' || isOwner()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(logId) && isOwner();
+    }
+
+    // Direct Owner <-> Admin chat messages (/staffMessages/{messageId})
+    match /staffMessages/{messageId} {
+      allow get: if isValidId(messageId) && isStaffAdmin();
+      allow list: if isStaffAdmin();
+      allow create: if isValidId(messageId) &&
+        isStaffAdmin() &&
+        isValidStaffMessage(incoming(), messageId) &&
+        ((incoming().senderRole == 'owner' && isOwner()) || (incoming().senderRole == 'admin' && isMatthewAdmin() && !isOwner())) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(messageId) && (
+        isOwner() ||
+        (isStaffAdmin() && existing().senderUid == request.auth.uid)
+      );
+    }
+
+    // Player-submitted game/site suggestions & bug reports
+    match /gameSuggestions/{suggestionId} {
+      allow get: if isValidId(suggestionId) && isStaffAdmin();
+      allow list: if isStaffAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(suggestionId) &&
+        isValidGameSuggestionCreate(incoming(), suggestionId) &&
+        incoming().createdAt == request.time &&
+        parentUserExists(request.auth.uid);
+      allow update: if isValidId(suggestionId) &&
+        isStaffAdmin() &&
+        incoming().keys().hasAll(['suggestionId', 'suggestionType', 'title', 'siteUrl', 'notes', 'submittedByUid', 'submittedByUsername', 'createdAt', 'status', 'handledByUsername', 'updatedAt']) &&
+        incoming().keys().hasOnly(['suggestionId', 'suggestionType', 'title', 'siteUrl', 'notes', 'submittedByUid', 'submittedByUsername', 'createdAt', 'status', 'staffReply', 'handledByUsername', 'updatedAt']) &&
+        incoming().suggestionId == existing().suggestionId &&
+        incoming().suggestionType == existing().suggestionType &&
+        incoming().title == existing().title &&
+        incoming().siteUrl == existing().siteUrl &&
+        incoming().notes == existing().notes &&
+        incoming().submittedByUid == existing().submittedByUid &&
+        incoming().submittedByUsername == existing().submittedByUsername &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'staffReply', 'handledByUsername', 'updatedAt']) &&
+        incoming().status is string &&
+        (incoming().status == 'open' || incoming().status == 'planned' || incoming().status == 'fixed') &&
+        (!incoming().keys().hasAny(['staffReply']) || (incoming().staffReply is string && incoming().staffReply.size() <= 300)) &&
+        incoming().handledByUsername is string &&
+        incoming().handledByUsername.size() >= 1 &&
+        incoming().handledByUsername.size() <= 24 &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(suggestionId) && isStaffAdmin();
+    }
+
+    // Immutable singleton role locks (/config/owner, /config/admin_matthew)
     match /config/{docId} {
-      allow get: if docId == 'owner' && isSignedIn() && (
-        existing().ownerUid == request.auth.uid ||
-        (request.auth.token.email == 'thebestteam2664@gmail.com' && request.auth.token.email_verified == true)
+      allow get: if isSignedIn() && (
+        (
+          docId == 'owner' && (
+            (resource != null && existing().ownerUid == request.auth.uid) ||
+            (request.auth.token.email == 'thebestteam2664@gmail.com' && request.auth.token.email_verified == true) ||
+            isOwnerClaimCandidate()
+          )
+        ) ||
+        (
+          docId == 'admin_matthew' && (
+            isOwner() ||
+            (resource != null && existing().adminUid == request.auth.uid) ||
+            isMatthewClaimCandidate()
+          )
+        )
       );
       allow list: if false;
-      allow create: if docId == 'owner' &&
+      allow create: if (
+        docId == 'owner' &&
         isOwnerClaimCandidate() &&
         !exists(/databases/$(database)/documents/config/owner) &&
         isValidOwnerLock(incoming()) &&
-        incoming().createdAt == request.time;
+        incoming().createdAt == request.time
+      ) || (
+        docId == 'admin_matthew' &&
+        isMatthewClaimCandidate() &&
+        !exists(/databases/$(database)/documents/config/admin_matthew) &&
+        isValidAdminLock(incoming()) &&
+        incoming().createdAt == request.time
+      );
       allow update, delete: if false;
     }
 
-    // Revocation markers for accounts deleted by the owner
+    // Per-panel hashed access PINs (never listed publicly; readable/deletable by self or Owner)
+    match /panelPins/{userId} {
+      allow get: if isValidId(userId) && (isOwner() || (isMatthewAdmin() && request.auth.uid == userId));
+      allow list: if false;
+      allow create, update: if isValidId(userId) &&
+        request.auth.uid == userId &&
+        ((isOwner() && incoming().role == 'owner') || (isMatthewAdmin() && !isOwner() && incoming().role == 'admin')) &&
+        isValidPanelPin(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && (isOwner() || (isMatthewAdmin() && request.auth.uid == userId));
+    }
+
+    // Account deletion requests (Admin submits; Owner approves/rejects)
+    match /deletionRequests/{requestId} {
+      allow get: if isValidId(requestId) && isStaffAdmin();
+      allow list: if isStaffAdmin();
+      allow create: if isValidId(requestId) &&
+        isStaffAdmin() &&
+        isValidDeletionRequest(incoming(), requestId) &&
+        incoming().status == 'pending' &&
+        incoming().requestedByUid == request.auth.uid &&
+        incoming().targetUid != request.auth.uid &&
+        incoming().targetUsername.lower() != 'thegghampter' &&
+        !isProtectedOwnerAccount(incoming().targetUid) &&
+        incoming().reviewedByUid == '' &&
+        incoming().reviewNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId) &&
+        isOwner() &&
+        isValidDeletionRequest(incoming(), requestId) &&
+        existing().status == 'pending' &&
+        (incoming().status == 'approved' || incoming().status == 'rejected') &&
+        incoming().requestId == existing().requestId &&
+        incoming().targetUid == existing().targetUid &&
+        incoming().targetUsername == existing().targetUsername &&
+        incoming().reason == existing().reason &&
+        incoming().requestedByUid == existing().requestedByUid &&
+        incoming().requestedByUsername == existing().requestedByUsername &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().reviewedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(requestId) && (
+        isOwner() ||
+        (isStaffAdmin() && existing().requestedByUid == request.auth.uid && existing().status == 'pending')
+      );
+    }
+
+    // Moderated/suspended/warned accounts
+    match /moderatedUsers/{userId} {
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isStaffAdmin());
+      allow list: if isStaffAdmin();
+      allow create, update: if isValidId(userId) &&
+        isStaffAdmin() &&
+        userId != request.auth.uid &&
+        !isProtectedOwnerAccount(userId) &&
+        (isOwner() || !isMatthewUserDoc(userId)) &&
+        isValidModeratedUser(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) &&
+        isStaffAdmin() &&
+        userId != request.auth.uid &&
+        !isProtectedOwnerAccount(userId) &&
+        (isOwner() || !isMatthewUserDoc(userId));
+    }
+
+    // Revocation markers for accounts deleted exclusively by the owner
     match /deletedAccounts/{userId} {
-      allow get: if isValidId(userId) && (isOwnerUid(userId) || isAdmin());
-      allow list: if isAdmin();
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isStaffAdmin());
+      allow list: if isStaffAdmin();
       allow create: if isValidId(userId) &&
-        isAdmin() &&
+        isOwner() &&
         userId != request.auth.uid &&
         isValidDeletedAccount(incoming(), userId) &&
         incoming().deletedAt == request.time;
       allow update: if false;
-      allow delete: if isValidId(userId) && isAdmin();
+      allow delete: if isValidId(userId) && isOwner();
     }
 
     // Player profiles + per-game saves & localStorage backups
     match /users/{userId} {
-      allow get: if isValidId(userId) && (isOwnerUid(userId) || isAdmin());
-      allow list: if isAdmin();
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isStaffAdmin());
+      allow list: if isStaffAdmin();
 
       allow create: if isOwnerUid(userId) &&
         isValidId(userId) &&
@@ -255,16 +667,16 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly(['favorites', 'updatedAt']);
 
-      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid;
+      allow delete: if isValidId(userId) && isOwner() && userId != request.auth.uid;
 
       match /gameSaves/{gameId} {
         allow get: if isValidId(userId) &&
           isValidId(gameId) &&
-          (isOwnerUid(userId) || isAdmin()) &&
+          (isOwnerUid(userId) || isStaffAdmin()) &&
           parentUserExists(userId) &&
           existing().ownerId == userId;
 
-        allow list: if (isOwnerUid(userId) && existing().ownerId == request.auth.uid) || isAdmin();
+        allow list: if (isOwnerUid(userId) && existing().ownerId == request.auth.uid) || isStaffAdmin();
 
         allow create: if isOwnerUid(userId) &&
           isValidId(userId) &&
@@ -285,18 +697,18 @@ service cloud.firestore {
 
         allow delete: if isValidId(userId) &&
           isValidId(gameId) &&
-          (isOwnerUid(userId) || isAdmin()) &&
+          (isOwnerUid(userId) || isOwner()) &&
           existing().ownerId == userId;
       }
 
       match /gameStorage/{entryId} {
         allow get: if isValidId(userId) &&
           isValidId(entryId) &&
-          (isOwnerUid(userId) || isAdmin()) &&
+          (isOwnerUid(userId) || isStaffAdmin()) &&
           parentUserExists(userId) &&
           existing().ownerId == userId;
 
-        allow list: if (isOwnerUid(userId) && existing().ownerId == request.auth.uid) || isAdmin();
+        allow list: if (isOwnerUid(userId) && existing().ownerId == request.auth.uid) || isStaffAdmin();
 
         allow create: if isOwnerUid(userId) &&
           isValidId(userId) &&
@@ -318,7 +730,7 @@ service cloud.firestore {
 
         allow delete: if isValidId(userId) &&
           isValidId(entryId) &&
-          (isOwnerUid(userId) || isAdmin()) &&
+          (isOwnerUid(userId) || isOwner()) &&
           existing().ownerId == userId;
       }
     }

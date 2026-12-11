@@ -20,6 +20,8 @@ import {
   collection,
   query,
   where,
+  limit,
+  onSnapshot,
   writeBatch,
   serverTimestamp,
 } from 'firebase/firestore';
@@ -44,10 +46,12 @@ export const auth = getAuth(app);
 
 const INTERNAL_EMAIL_DOMAIN = 'users.pancakes-games.app';
 export const OWNER_USERNAME_LOWER = 'thegghampter';
+export const ADMIN_MATTHEW_USERNAME_LOWER = 'matthew';
 
 // Validation constants synchronized verbatim with firebase-blueprint.json & firestore.rules
 export const USERNAME_REGEX = /^[a-zA-Z0-9_.-]+$/;
 export const ID_REGEX = /^[a-zA-Z0-9_-]+$/;
+export const PIN_REGEX = /^\d{4,8}$/;
 export const MIN_USERNAME_LEN = 3;
 export const MAX_USERNAME_LEN = 24;
 export const MIN_PASSWORD_LEN = 6;
@@ -60,6 +64,16 @@ export const MIN_SUGGESTION_TITLE_LEN = 2;
 export const MAX_SUGGESTION_TITLE_LEN = 100;
 export const MAX_SUGGESTION_URL_LEN = 300;
 export const MAX_SUGGESTION_NOTES_LEN = 500;
+export const MAX_DELETION_REASON_LEN = 500;
+export const MAX_MODERATION_REASON_LEN = 300;
+export const MAX_ANNOUNCEMENT_TITLE_LEN = 100;
+export const MAX_ANNOUNCEMENT_MSG_LEN = 300;
+export const MAX_FEATURED_TAGLINE_LEN = 80;
+export const MAX_MAINTENANCE_MSG_LEN = 300;
+export const MAX_DISABLED_GAMES = 200;
+export const MAX_STAFF_REPLY_LEN = 300;
+export const MAX_LOG_DETAILS_LEN = 300;
+export const MAX_STAFF_MSG_LEN = 500;
 
 export const OperationType = Object.freeze({
   CREATE: 'create',
@@ -304,11 +318,33 @@ async function commitBatchedWrites(ops) {
 }
 
 export function isOwnerAccount(profile, user) {
+  if (user && user.email === 'thebestteam2664@gmail.com' && user.emailVerified === true) {
+    return true;
+  }
   const uname =
     profile && typeof profile.usernameLower === 'string'
       ? profile.usernameLower
       : getDisplayUsername(user, profile).toLowerCase();
   return uname === OWNER_USERNAME_LOWER;
+}
+
+export function isStaffAdminAccount(profile, user) {
+  if (isOwnerAccount(profile, user)) return false;
+  const uname =
+    profile && typeof profile.usernameLower === 'string'
+      ? profile.usernameLower
+      : getDisplayUsername(user, profile).toLowerCase();
+  return uname === ADMIN_MATTHEW_USERNAME_LOWER;
+}
+
+export function hasPanelAccessAccount(profile, user) {
+  return isOwnerAccount(profile, user) || isStaffAdminAccount(profile, user);
+}
+
+export function getAccountRole(profile, user) {
+  if (isOwnerAccount(profile, user)) return 'owner';
+  if (isStaffAdminAccount(profile, user)) return 'admin';
+  return 'player';
 }
 
 async function assertAccountNotDeleted(uid) {
@@ -329,8 +365,37 @@ async function assertAccountNotDeleted(uid) {
   }
 }
 
+async function assertAccountNotSuspended(uid) {
+  const modPath = `moderatedUsers/${uid}`;
+  let modSnap;
+  try {
+    modSnap = await getDoc(doc(db, 'moderatedUsers', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, modPath);
+  }
+  if (modSnap && modSnap.exists()) {
+    const data = modSnap.data();
+    if (data && data.action === 'suspended') {
+      try {
+        await signOut(auth);
+      } catch {
+        // Ignore signOut cleanup error
+      }
+      const reason = typeof data.reason === 'string' && data.reason.trim() ? data.reason.trim() : '';
+      throw new Error(
+        reason
+          ? `This account is currently suspended: ${reason}`
+          : 'This account has been suspended by site staff.'
+      );
+    }
+  }
+}
+
 export async function ensureOwnerLock(user, profile = null) {
   if (!user || !isOwnerAccount(profile, user)) return false;
+  if (user.email === 'thebestteam2664@gmail.com' && user.emailVerified === true) {
+    return true;
+  }
   const ownerPath = 'config/owner';
   const ownerRef = doc(db, 'config', 'owner');
   try {
@@ -356,8 +421,48 @@ export async function ensureOwnerLock(user, profile = null) {
   }
 }
 
+export async function ensureAdminLock(user, profile = null) {
+  if (!user || !isStaffAdminAccount(profile, user)) return false;
+  const adminPath = 'config/admin_matthew';
+  const adminRef = doc(db, 'config', 'admin_matthew');
+  try {
+    const snap = await getDoc(adminRef);
+    if (snap && snap.exists()) {
+      const data = snap.data();
+      return Boolean(data && data.adminUid === user.uid);
+    }
+  } catch {
+    // Document does not exist yet; attempt create below
+  }
+
+  try {
+    await setDoc(adminRef, {
+      adminUid: user.uid,
+      adminUsername: ADMIN_MATTHEW_USERNAME_LOWER,
+      role: 'admin',
+      createdAt: serverTimestamp(),
+    });
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, adminPath);
+    return false;
+  }
+}
+
+export async function ensureStaffLock(user, profile = null) {
+  if (!user) return false;
+  if (isOwnerAccount(profile, user)) {
+    return ensureOwnerLock(user, profile);
+  }
+  if (isStaffAdminAccount(profile, user)) {
+    return ensureAdminLock(user, profile);
+  }
+  return false;
+}
+
 export async function ensureUserProfile(user, fallbackUsername = null) {
   await assertAccountNotDeleted(user.uid);
+  await assertAccountNotSuspended(user.uid);
 
   const profilePath = `users/${user.uid}`;
   const profileRef = doc(db, 'users', user.uid);
@@ -370,9 +475,7 @@ export async function ensureUserProfile(user, fallbackUsername = null) {
 
   if (snap && snap.exists()) {
     const existingProfile = snap.data();
-    if (isOwnerAccount(existingProfile, user)) {
-      await ensureOwnerLock(user, existingProfile);
-    }
+    await ensureStaffLock(user, existingProfile);
     return existingProfile;
   }
 
@@ -401,9 +504,7 @@ export async function ensureUserProfile(user, fallbackUsername = null) {
     favorites: [],
   };
 
-  if (isOwnerAccount(createdProfile, user)) {
-    await ensureOwnerLock(user, createdProfile);
-  }
+  await ensureStaffLock(user, createdProfile);
 
   return createdProfile;
 }
@@ -466,11 +567,29 @@ export async function loadUserAccountData(uid) {
     });
   }
 
+  let moderation = null;
+  try {
+    const modSnap = await getDoc(doc(db, 'moderatedUsers', uid));
+    if (modSnap && modSnap.exists()) {
+      const mData = modSnap.data();
+      if (mData && typeof mData.action === 'string') {
+        moderation = {
+          action: mData.action,
+          reason: typeof mData.reason === 'string' ? mData.reason : '',
+          updatedByUsername: typeof mData.updatedByUsername === 'string' ? mData.updatedByUsername : 'Staff',
+        };
+      }
+    }
+  } catch {
+    // Non-critical warning check
+  }
+
   return {
     profile,
     favorites: profile && Array.isArray(profile.favorites) ? profile.favorites : [],
     saves,
     storageEntries,
+    moderation,
   };
 }
 
@@ -520,9 +639,7 @@ export async function signUpWithUsername(rawUsername, rawPassword, initialData =
     favorites: cleanFavorites,
   };
 
-  if (isOwnerAccount(createdProfile, user)) {
-    await ensureOwnerLock(user, createdProfile);
-  }
+  await ensureStaffLock(user, createdProfile);
 
   // Upload guest saves and scoped localStorage entries now that parent /users/{uid} exists
   const ops = [];
@@ -704,7 +821,7 @@ export async function adminFetchAllAccounts() {
   const usersPath = 'users';
   let snap;
   try {
-    snap = await getDocs(collection(db, usersPath));
+    snap = await getDocs(query(collection(db, usersPath), limit(250)));
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, usersPath);
   }
@@ -714,22 +831,28 @@ export async function adminFetchAllAccounts() {
     snap.forEach((docSnap) => {
       const data = docSnap.data();
       if (!data || typeof data.uid !== 'string') return;
+      const usernameLower = typeof data.usernameLower === 'string' ? data.usernameLower : '';
+      const isOwner = usernameLower === OWNER_USERNAME_LOWER;
+      const isAdmin = !isOwner && usernameLower === ADMIN_MATTHEW_USERNAME_LOWER;
       accounts.push({
         uid: data.uid,
         username: typeof data.username === 'string' ? data.username : data.uid,
-        usernameLower: typeof data.usernameLower === 'string' ? data.usernameLower : '',
+        usernameLower,
         favorites: Array.isArray(data.favorites) ? data.favorites : [],
         createdAtMs:
           data.createdAt && typeof data.createdAt.toMillis === 'function' ? data.createdAt.toMillis() : 0,
         updatedAtMs:
           data.updatedAt && typeof data.updatedAt.toMillis === 'function' ? data.updatedAt.toMillis() : 0,
-        isOwner: data.usernameLower === OWNER_USERNAME_LOWER,
+        isOwner,
+        isAdmin,
+        role: isOwner ? 'owner' : isAdmin ? 'admin' : 'player',
       });
     });
   }
 
   accounts.sort((a, b) => {
     if (a.isOwner !== b.isOwner) return a.isOwner ? -1 : 1;
+    if (a.isAdmin !== b.isAdmin) return a.isAdmin ? -1 : 1;
     return (b.createdAtMs || 0) - (a.createdAtMs || 0);
   });
 
@@ -957,11 +1080,97 @@ export async function submitGameSuggestion(
   return { suggestionId, suggestionType: check.suggestionType, title: check.title };
 }
 
+export async function ownerWipeUserSaves(targetUid) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('You must be signed in as the site owner.');
+  }
+  if (!targetUid || !ID_REGEX.test(targetUid)) {
+    throw new Error('Invalid account ID.');
+  }
+
+  const savesPath = `users/${targetUid}/gameSaves`;
+  const storagePath = `users/${targetUid}/gameStorage`;
+
+  let savesSnap;
+  try {
+    savesSnap = await getDocs(collection(db, 'users', targetUid, 'gameSaves'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, savesPath);
+  }
+
+  let storageSnap;
+  try {
+    storageSnap = await getDocs(collection(db, 'users', targetUid, 'gameStorage'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, storagePath);
+  }
+
+  const ops = [];
+  if (savesSnap) {
+    savesSnap.forEach((docSnap) => {
+      ops.push({ type: 'delete', ref: docSnap.ref, path: `${savesPath}/${docSnap.id}` });
+    });
+  }
+  if (storageSnap) {
+    storageSnap.forEach((docSnap) => {
+      ops.push({ type: 'delete', ref: docSnap.ref, path: `${storagePath}/${docSnap.id}` });
+    });
+  }
+
+  if (ops.length > 0) {
+    await commitBatchedWrites(ops);
+  }
+  return ops.length;
+}
+
+export async function ownerDeleteSingleGameSave(targetUid, gameId) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('You must be signed in as the site owner.');
+  }
+  if (!targetUid || !ID_REGEX.test(targetUid)) {
+    throw new Error('Invalid account ID.');
+  }
+  if (!gameId || !ID_REGEX.test(gameId)) {
+    throw new Error('Invalid game ID.');
+  }
+
+  const savePath = `users/${targetUid}/gameSaves/${gameId}`;
+  try {
+    await deleteDoc(doc(db, 'users', targetUid, 'gameSaves', gameId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, savePath);
+  }
+
+  const storagePath = `users/${targetUid}/gameStorage`;
+  let storageSnap;
+  try {
+    storageSnap = await getDocs(collection(db, 'users', targetUid, 'gameStorage'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, storagePath);
+  }
+
+  const ops = [];
+  if (storageSnap) {
+    storageSnap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (data && data.gameId === gameId) {
+        ops.push({ type: 'delete', ref: docSnap.ref, path: `${storagePath}/${docSnap.id}` });
+      }
+    });
+  }
+  if (ops.length > 0) {
+    await commitBatchedWrites(ops);
+  }
+  return ops.length + 1;
+}
+
 export async function adminFetchGameSuggestions() {
   const path = 'gameSuggestions';
   let snap;
   try {
-    snap = await getDocs(collection(db, path));
+    snap = await getDocs(query(collection(db, path), limit(250)));
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
@@ -977,6 +1186,8 @@ export async function adminFetchGameSuggestions() {
           : data.suggestionType === 'feature'
             ? 'feature'
             : 'game';
+      const status =
+        data.status === 'planned' || data.status === 'fixed' ? data.status : 'open';
       suggestions.push({
         suggestionId: typeof data.suggestionId === 'string' ? data.suggestionId : docSnap.id,
         suggestionType,
@@ -986,6 +1197,10 @@ export async function adminFetchGameSuggestions() {
         submittedByUid: typeof data.submittedByUid === 'string' ? data.submittedByUid : 'guest',
         submittedByUsername:
           typeof data.submittedByUsername === 'string' ? data.submittedByUsername : 'Guest',
+        status,
+        staffReply: typeof data.staffReply === 'string' ? data.staffReply : '',
+        handledByUsername:
+          typeof data.handledByUsername === 'string' ? data.handledByUsername : '',
         createdAtMs:
           data.createdAt && typeof data.createdAt.toMillis === 'function' ? data.createdAt.toMillis() : 0,
       });
@@ -994,6 +1209,37 @@ export async function adminFetchGameSuggestions() {
 
   suggestions.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
   return suggestions;
+}
+
+export async function updateSuggestionStatus(
+  suggestionId,
+  nextStatus,
+  actorUsername = 'Staff',
+  staffReply = undefined
+) {
+  if (!suggestionId || !ID_REGEX.test(suggestionId)) {
+    throw new Error('Invalid suggestion ID.');
+  }
+  const cleanStatus =
+    nextStatus === 'planned' ? 'planned' : nextStatus === 'fixed' ? 'fixed' : 'open';
+  const cleanActor =
+    typeof actorUsername === 'string' && actorUsername.trim()
+      ? actorUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : 'Staff';
+  const path = `gameSuggestions/${suggestionId}`;
+  const payload = {
+    status: cleanStatus,
+    handledByUsername: cleanActor,
+    updatedAt: serverTimestamp(),
+  };
+  if (typeof staffReply === 'string') {
+    payload.staffReply = staffReply.trim().slice(0, MAX_STAFF_REPLY_LEN);
+  }
+  try {
+    await updateDoc(doc(db, 'gameSuggestions', suggestionId), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
 }
 
 export async function adminDeleteGameSuggestion(suggestionId) {
@@ -1006,6 +1252,1055 @@ export async function adminDeleteGameSuggestion(suggestionId) {
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+}
+
+// ==========================================
+// Per-Panel Access PIN Helpers (PBKDF2-SHA256)
+// ==========================================
+
+export function validatePinFormat(rawPin) {
+  const pin = typeof rawPin === 'string' ? rawPin.trim() : '';
+  if (!PIN_REGEX.test(pin)) {
+    return {
+      ok: false,
+      pin,
+      error: 'PIN must be 4 to 8 numbers (digits 0–9 only).',
+    };
+  }
+  return { ok: true, pin, error: null };
+}
+
+function bytesToHex(bytes) {
+  let hex = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+function hexToBytes(hex) {
+  const len = hex.length / 2;
+  const out = new Uint8Array(len);
+  for (let i = 0; i < len; i += 1) {
+    out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function generateSaltHex(byteCount = 16) {
+  const bytes = new Uint8Array(byteCount);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < byteCount; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return bytesToHex(bytes);
+}
+
+async function derivePinHashHex(pin, saltHex) {
+  if (typeof crypto === 'undefined' || !crypto.subtle) {
+    throw new Error('Secure browser cryptography is required to verify or set a PIN.');
+  }
+  const encoder = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(pin),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits']
+  );
+  const derivedBits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: hexToBytes(saltHex),
+      iterations: 100000,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    256
+  );
+  return bytesToHex(new Uint8Array(derivedBits));
+}
+
+function constantTimeHexEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export async function fetchPanelPinState(uid) {
+  if (!uid || !ID_REGEX.test(uid)) {
+    return { hasPin: false, role: null, updatedAtMs: 0 };
+  }
+  const path = `panelPins/${uid}`;
+  let snap;
+  try {
+    snap = await getDoc(doc(db, 'panelPins', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+  if (!snap || !snap.exists()) {
+    return { hasPin: false, role: null, updatedAtMs: 0 };
+  }
+  const data = snap.data();
+  return {
+    hasPin: Boolean(data && typeof data.pinHash === 'string' && typeof data.salt === 'string'),
+    role: data && typeof data.role === 'string' ? data.role : null,
+    updatedAtMs:
+      data && data.updatedAt && typeof data.updatedAt.toMillis === 'function'
+        ? data.updatedAt.toMillis()
+        : 0,
+  };
+}
+
+export async function verifyPanelPin(uid, rawPin) {
+  if (!uid || !ID_REGEX.test(uid)) return false;
+  const check = validatePinFormat(rawPin);
+  if (!check.ok) return false;
+
+  const path = `panelPins/${uid}`;
+  let snap;
+  try {
+    snap = await getDoc(doc(db, 'panelPins', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+  if (!snap || !snap.exists()) return false;
+  const data = snap.data();
+  if (!data || typeof data.salt !== 'string' || typeof data.pinHash !== 'string') {
+    return false;
+  }
+  const computed = await derivePinHashHex(check.pin, data.salt);
+  return constantTimeHexEqual(computed, data.pinHash);
+}
+
+export async function setPanelPin(uid, role, rawPin) {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.uid !== uid) {
+    throw new Error('You must be signed in to update your panel PIN.');
+  }
+  const cleanRole = role === 'owner' ? 'owner' : 'admin';
+  const check = validatePinFormat(rawPin);
+  if (!check.ok) {
+    throw new Error(check.error);
+  }
+
+  await ensureStaffLock(currentUser, {
+    usernameLower: cleanRole === 'owner' ? OWNER_USERNAME_LOWER : ADMIN_MATTHEW_USERNAME_LOWER,
+  });
+
+  const salt = generateSaltHex(16);
+  const pinHash = await derivePinHashHex(check.pin, salt);
+  const path = `panelPins/${uid}`;
+  try {
+    await setDoc(doc(db, 'panelPins', uid), {
+      uid,
+      role: cleanRole,
+      salt,
+      pinHash,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function removePanelPin(uid) {
+  if (!uid || !ID_REGEX.test(uid)) {
+    throw new Error('Invalid account ID.');
+  }
+  const path = `panelPins/${uid}`;
+  try {
+    await deleteDoc(doc(db, 'panelPins', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchAdminMatthewPinStatus() {
+  const lockPath = 'config/admin_matthew';
+  let lockSnap;
+  try {
+    lockSnap = await getDoc(doc(db, 'config', 'admin_matthew'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, lockPath);
+  }
+  if (!lockSnap || !lockSnap.exists()) {
+    return { adminClaimed: false, adminUid: null, hasPin: false, updatedAtMs: 0 };
+  }
+  const lockData = lockSnap.data();
+  const adminUid = lockData && typeof lockData.adminUid === 'string' ? lockData.adminUid : null;
+  if (!adminUid) {
+    return { adminClaimed: false, adminUid: null, hasPin: false, updatedAtMs: 0 };
+  }
+  const pinState = await fetchPanelPinState(adminUid);
+  return {
+    adminClaimed: true,
+    adminUid,
+    hasPin: pinState.hasPin,
+    updatedAtMs: pinState.updatedAtMs,
+  };
+}
+
+// ==========================================
+// Account Deletion Requests (Admin -> Owner)
+// ==========================================
+
+export async function submitDeletionRequest(
+  { targetUid, targetUsername, reason },
+  requesterUsername = 'matthew'
+) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in to submit an account deletion request.');
+  }
+  if (!targetUid || !ID_REGEX.test(targetUid)) {
+    throw new Error('Invalid target account ID.');
+  }
+  const cleanTargetName =
+    typeof targetUsername === 'string' && targetUsername.trim()
+      ? targetUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : 'Player';
+  if (cleanTargetName.toLowerCase() === OWNER_USERNAME_LOWER) {
+    throw new Error('Cannot request deletion of the owner account.');
+  }
+  const cleanReason = typeof reason === 'string' ? reason.trim().slice(0, MAX_DELETION_REASON_LEN) : '';
+  if (cleanReason.length < 3) {
+    throw new Error('Please provide a brief reason (at least 3 characters).');
+  }
+
+  const cleanRequester =
+    typeof requesterUsername === 'string' && requesterUsername.trim()
+      ? requesterUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : getDisplayUsername(currentUser);
+
+  const rand = Math.random().toString(36).slice(2, 10);
+  const requestId = `del_${Date.now().toString(36)}_${rand}`;
+  const path = `deletionRequests/${requestId}`;
+
+  try {
+    await setDoc(doc(db, 'deletionRequests', requestId), {
+      requestId,
+      targetUid,
+      targetUsername: cleanTargetName,
+      reason: cleanReason,
+      status: 'pending',
+      requestedByUid: currentUser.uid,
+      requestedByUsername: cleanRequester,
+      reviewedByUid: '',
+      reviewNote: '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+
+  return requestId;
+}
+
+export async function fetchDeletionRequests() {
+  const path = 'deletionRequests';
+  let snap;
+  try {
+    snap = await getDocs(query(collection(db, path), limit(200)));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+
+  const requests = [];
+  if (snap) {
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (!data || typeof data.targetUid !== 'string') return;
+      const status =
+        data.status === 'approved' || data.status === 'rejected' ? data.status : 'pending';
+      requests.push({
+        requestId: typeof data.requestId === 'string' ? data.requestId : docSnap.id,
+        targetUid: data.targetUid,
+        targetUsername: typeof data.targetUsername === 'string' ? data.targetUsername : data.targetUid,
+        reason: typeof data.reason === 'string' ? data.reason : '',
+        status,
+        requestedByUid: typeof data.requestedByUid === 'string' ? data.requestedByUid : '',
+        requestedByUsername:
+          typeof data.requestedByUsername === 'string' ? data.requestedByUsername : 'Admin',
+        reviewedByUid: typeof data.reviewedByUid === 'string' ? data.reviewedByUid : '',
+        reviewNote: typeof data.reviewNote === 'string' ? data.reviewNote : '',
+        createdAtMs:
+          data.createdAt && typeof data.createdAt.toMillis === 'function' ? data.createdAt.toMillis() : 0,
+        updatedAtMs:
+          data.updatedAt && typeof data.updatedAt.toMillis === 'function' ? data.updatedAt.toMillis() : 0,
+      });
+    });
+  }
+
+  requests.sort((a, b) => {
+    if (a.status === 'pending' && b.status !== 'pending') return -1;
+    if (a.status !== 'pending' && b.status === 'pending') return 1;
+    return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+  });
+
+  return requests;
+}
+
+export async function resolveDeletionRequest({
+  requestId,
+  decision,
+  targetUid,
+  targetUsername,
+  reviewNote = '',
+}) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('You must be signed in as the site owner.');
+  }
+  if (!requestId || !ID_REGEX.test(requestId)) {
+    throw new Error('Invalid request ID.');
+  }
+  const cleanDecision = decision === 'approved' ? 'approved' : 'rejected';
+  const cleanNote = typeof reviewNote === 'string' ? reviewNote.trim().slice(0, 300) : '';
+
+  if (cleanDecision === 'approved') {
+    await adminDeleteUserAccount(targetUid, targetUsername);
+  }
+
+  const path = `deletionRequests/${requestId}`;
+  try {
+    await updateDoc(doc(db, 'deletionRequests', requestId), {
+      status: cleanDecision,
+      reviewedByUid: currentUser.uid,
+      reviewNote: cleanNote,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function withdrawDeletionRequest(requestId) {
+  if (!requestId || !ID_REGEX.test(requestId)) {
+    throw new Error('Invalid request ID.');
+  }
+  const path = `deletionRequests/${requestId}`;
+  try {
+    await deleteDoc(doc(db, 'deletionRequests', requestId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function clearResolvedDeletionRequests(requestIds = []) {
+  const cleanIds = (Array.isArray(requestIds) ? requestIds : []).filter(
+    (id) => typeof id === 'string' && ID_REGEX.test(id)
+  );
+  if (cleanIds.length === 0) return 0;
+  const ops = cleanIds.map((requestId) => ({
+    type: 'delete',
+    ref: doc(db, 'deletionRequests', requestId),
+    path: `deletionRequests/${requestId}`,
+  }));
+  await commitBatchedWrites(ops);
+  return ops.length;
+}
+
+// ==========================================
+// Moderation & Deleted Accounts History
+// ==========================================
+
+export async function fetchModeratedUsers() {
+  const path = 'moderatedUsers';
+  let snap;
+  try {
+    snap = await getDocs(query(collection(db, path), limit(250)));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+
+  const map = new Map();
+  if (snap) {
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (!data || typeof data.uid !== 'string') return;
+      map.set(data.uid, {
+        uid: data.uid,
+        username: typeof data.username === 'string' ? data.username : data.uid,
+        action: data.action === 'suspended' ? 'suspended' : 'warned',
+        reason: typeof data.reason === 'string' ? data.reason : '',
+        updatedByUid: typeof data.updatedByUid === 'string' ? data.updatedByUid : '',
+        updatedByUsername:
+          typeof data.updatedByUsername === 'string' ? data.updatedByUsername : 'Staff',
+        updatedAtMs:
+          data.updatedAt && typeof data.updatedAt.toMillis === 'function' ? data.updatedAt.toMillis() : 0,
+      });
+    });
+  }
+  return map;
+}
+
+export async function moderateUserAccount(
+  { targetUid, targetUsername, action, reason },
+  actorUsername = 'Staff'
+) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in first.');
+  }
+  if (!targetUid || !ID_REGEX.test(targetUid)) {
+    throw new Error('Invalid target account ID.');
+  }
+  const cleanAction = action === 'suspended' ? 'suspended' : 'warned';
+  const cleanReason =
+    typeof reason === 'string' ? reason.trim().slice(0, MAX_MODERATION_REASON_LEN) : '';
+  if (!cleanReason) {
+    throw new Error('Please enter a reason for this moderation action.');
+  }
+  const cleanTargetName =
+    typeof targetUsername === 'string' && targetUsername.trim()
+      ? targetUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : 'Player';
+  const cleanActor =
+    typeof actorUsername === 'string' && actorUsername.trim()
+      ? actorUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : getDisplayUsername(currentUser);
+
+  const path = `moderatedUsers/${targetUid}`;
+  try {
+    await setDoc(doc(db, 'moderatedUsers', targetUid), {
+      uid: targetUid,
+      username: cleanTargetName,
+      action: cleanAction,
+      reason: cleanReason,
+      updatedByUid: currentUser.uid,
+      updatedByUsername: cleanActor,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function clearUserModeration(targetUid) {
+  if (!targetUid || !ID_REGEX.test(targetUid)) {
+    throw new Error('Invalid account ID.');
+  }
+  const path = `moderatedUsers/${targetUid}`;
+  try {
+    await deleteDoc(doc(db, 'moderatedUsers', targetUid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchDeletedAccountsHistory() {
+  const path = 'deletedAccounts';
+  let snap;
+  try {
+    snap = await getDocs(query(collection(db, path), limit(200)));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+  const list = [];
+  if (snap) {
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (!data || typeof data.uid !== 'string') return;
+      list.push({
+        uid: data.uid,
+        username: typeof data.username === 'string' ? data.username : data.uid,
+        deletedBy: typeof data.deletedBy === 'string' ? data.deletedBy : '',
+        deletedAtMs:
+          data.deletedAt && typeof data.deletedAt.toMillis === 'function' ? data.deletedAt.toMillis() : 0,
+      });
+    });
+  }
+  list.sort((a, b) => (b.deletedAtMs || 0) - (a.deletedAtMs || 0));
+  return list;
+}
+
+// ==========================================
+// Site-Wide Announcement Banner
+// ==========================================
+
+function normalizeAnnouncementTone(rawTone) {
+  if (rawTone === 'announcement' || rawTone === 'emerald' || rawTone === 'red') {
+    return rawTone;
+  }
+  return 'amber';
+}
+
+function parseSiteAnnouncementSnap(snap) {
+  if (!snap || !snap.exists()) return null;
+  const data = snap.data();
+  return {
+    enabled: Boolean(data && data.enabled),
+    title: data && typeof data.title === 'string' ? data.title : '',
+    message: data && typeof data.message === 'string' ? data.message : '',
+    tone: normalizeAnnouncementTone(data && data.tone),
+    updatedByUsername:
+      data && typeof data.updatedByUsername === 'string' ? data.updatedByUsername : 'Owner',
+    updatedAtMs:
+      data && data.updatedAt && typeof data.updatedAt.toMillis === 'function'
+        ? data.updatedAt.toMillis()
+        : 0,
+  };
+}
+
+export async function fetchSiteAnnouncement() {
+  try {
+    const snap = await getDoc(doc(db, 'siteConfig', 'announcement'));
+    return parseSiteAnnouncementSnap(snap);
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('offline') || msg.includes('not-found')) {
+      return null;
+    }
+    console.warn('Site announcement check skipped:', msg);
+    return null;
+  }
+}
+
+export function subscribeToSiteAnnouncement(callback) {
+  const docRef = doc(db, 'siteConfig', 'announcement');
+  return onSnapshot(
+    docRef,
+    (snap) => {
+      callback(parseSiteAnnouncementSnap(snap), {
+        hasPendingWrites: Boolean(snap && snap.metadata && snap.metadata.hasPendingWrites),
+      });
+    },
+    (error) => {
+      console.warn(
+        'Live announcement listener skipped:',
+        error instanceof Error ? error.message : String(error)
+      );
+    }
+  );
+}
+
+export async function saveSiteAnnouncement(
+  { enabled, title = '', message = '', tone = 'announcement' },
+  actorUsername = 'Owner'
+) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in as Owner or Admin to publish announcements.');
+  }
+  await ensureStaffLock(currentUser, {
+    usernameLower: isOwnerAccount(null, currentUser)
+      ? OWNER_USERNAME_LOWER
+      : ADMIN_MATTHEW_USERNAME_LOWER,
+  });
+
+  const cleanEnabled = Boolean(enabled);
+  const cleanTitle = typeof title === 'string' ? title.trim().slice(0, MAX_ANNOUNCEMENT_TITLE_LEN) : '';
+  const cleanMsg = typeof message === 'string' ? message.trim().slice(0, MAX_ANNOUNCEMENT_MSG_LEN) : '';
+  if (cleanEnabled && !cleanTitle && !cleanMsg) {
+    throw new Error('Enter a headline or message before publishing the announcement.');
+  }
+  const cleanTone = normalizeAnnouncementTone(tone);
+  const cleanActor =
+    typeof actorUsername === 'string' && actorUsername.trim()
+      ? actorUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : 'Owner';
+
+  const path = 'siteConfig/announcement';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'announcement'), {
+      configId: 'announcement',
+      enabled: cleanEnabled,
+      title: cleanTitle,
+      message: cleanMsg,
+      tone: cleanTone,
+      updatedByUsername: cleanActor,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+// ==========================================
+// Site Controls (Featured Game, Maintenance, Disabled Games)
+// ==========================================
+
+function normalizeDisabledGameIds(list) {
+  const clean = [];
+  const seen = new Set();
+  for (const item of Array.isArray(list) ? list : []) {
+    if (typeof item === 'string' && ID_REGEX.test(item) && item.length <= 128 && !seen.has(item)) {
+      seen.add(item);
+      clean.push(item);
+      if (clean.length >= MAX_DISABLED_GAMES) break;
+    }
+  }
+  return clean;
+}
+
+export async function fetchSiteSettings() {
+  try {
+    const snap = await getDoc(doc(db, 'siteConfig', 'settings'));
+    if (!snap || !snap.exists()) {
+      return {
+        featuredGameId: '',
+        featuredTagline: '',
+        disabledGameIds: [],
+        maintenanceMode: false,
+        maintenanceMessage: '',
+        updatedByUsername: '',
+        updatedAtMs: 0,
+      };
+    }
+    const data = snap.data() || {};
+    return {
+      featuredGameId:
+        typeof data.featuredGameId === 'string' && ID_REGEX.test(data.featuredGameId)
+          ? data.featuredGameId
+          : '',
+      featuredTagline: typeof data.featuredTagline === 'string' ? data.featuredTagline : '',
+      disabledGameIds: normalizeDisabledGameIds(data.disabledGameIds),
+      maintenanceMode: Boolean(data.maintenanceMode),
+      maintenanceMessage: typeof data.maintenanceMessage === 'string' ? data.maintenanceMessage : '',
+      updatedByUsername: typeof data.updatedByUsername === 'string' ? data.updatedByUsername : 'Staff',
+      updatedAtMs:
+        data.updatedAt && typeof data.updatedAt.toMillis === 'function' ? data.updatedAt.toMillis() : 0,
+    };
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('offline') || msg.includes('not-found')) {
+      return {
+        featuredGameId: '',
+        featuredTagline: '',
+        disabledGameIds: [],
+        maintenanceMode: false,
+        maintenanceMessage: '',
+        updatedByUsername: '',
+        updatedAtMs: 0,
+      };
+    }
+    console.warn('Site settings check skipped:', msg);
+    return {
+      featuredGameId: '',
+      featuredTagline: '',
+      disabledGameIds: [],
+      maintenanceMode: false,
+      maintenanceMessage: '',
+      updatedByUsername: '',
+      updatedAtMs: 0,
+    };
+  }
+}
+
+export async function saveSiteSettings(
+  {
+    featuredGameId = '',
+    featuredTagline = '',
+    disabledGameIds = [],
+    maintenanceMode = false,
+    maintenanceMessage = '',
+  },
+  actorUsername = 'Staff'
+) {
+  const cleanFeaturedId =
+    typeof featuredGameId === 'string' && ID_REGEX.test(featuredGameId.trim())
+      ? featuredGameId.trim().slice(0, 128)
+      : '';
+  const cleanTagline =
+    typeof featuredTagline === 'string'
+      ? featuredTagline.trim().slice(0, MAX_FEATURED_TAGLINE_LEN)
+      : '';
+  const cleanDisabled = normalizeDisabledGameIds(disabledGameIds);
+  const cleanMaintenance = Boolean(maintenanceMode);
+  const cleanMaintMsg =
+    typeof maintenanceMessage === 'string'
+      ? maintenanceMessage.trim().slice(0, MAX_MAINTENANCE_MSG_LEN)
+      : '';
+  const cleanActor =
+    typeof actorUsername === 'string' && actorUsername.trim()
+      ? actorUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : 'Staff';
+
+  const path = 'siteConfig/settings';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'settings'), {
+      configId: 'settings',
+      featuredGameId: cleanFeaturedId,
+      featuredTagline: cleanTagline,
+      disabledGameIds: cleanDisabled,
+      maintenanceMode: cleanMaintenance,
+      maintenanceMessage: cleanMaintMsg,
+      updatedByUsername: cleanActor,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+// ==========================================
+// Staff Activity Audit Log
+// ==========================================
+
+export async function logStaffAction({
+  action,
+  target = '',
+  details = '',
+  actorUsername = 'Staff',
+  actorRole = 'admin',
+}) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) return null;
+
+  const cleanAction =
+    typeof action === 'string' && action.trim().length >= 2
+      ? action.trim().slice(0, 48)
+      : 'staff_action';
+  const cleanTarget = typeof target === 'string' ? target.trim().slice(0, 128) : '';
+  const cleanDetails = typeof details === 'string' ? details.trim().slice(0, MAX_LOG_DETAILS_LEN) : '';
+  const cleanActor =
+    typeof actorUsername === 'string' && actorUsername.trim()
+      ? actorUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : getDisplayUsername(currentUser);
+  const cleanRole = actorRole === 'owner' ? 'owner' : 'admin';
+
+  const rand = Math.random().toString(36).slice(2, 10);
+  const logId = `log_${Date.now().toString(36)}_${rand}`;
+  const path = `staffLogs/${logId}`;
+
+  try {
+    await setDoc(doc(db, 'staffLogs', logId), {
+      logId,
+      action: cleanAction,
+      target: cleanTarget,
+      details: cleanDetails,
+      actorUid: currentUser.uid,
+      actorUsername: cleanActor,
+      actorRole: cleanRole,
+      createdAt: serverTimestamp(),
+    });
+    return logId;
+  } catch (err) {
+    console.warn('Staff audit log skipped:', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+export async function fetchStaffLogs() {
+  const path = 'staffLogs';
+  let snap;
+  try {
+    snap = await getDocs(query(collection(db, path), limit(100)));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+  const list = [];
+  if (snap) {
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (!data || typeof data.action !== 'string') return;
+      list.push({
+        logId: typeof data.logId === 'string' ? data.logId : docSnap.id,
+        action: data.action,
+        target: typeof data.target === 'string' ? data.target : '',
+        details: typeof data.details === 'string' ? data.details : '',
+        actorUid: typeof data.actorUid === 'string' ? data.actorUid : '',
+        actorUsername: typeof data.actorUsername === 'string' ? data.actorUsername : 'Staff',
+        actorRole: data.actorRole === 'owner' ? 'owner' : 'admin',
+        createdAtMs:
+          data.createdAt && typeof data.createdAt.toMillis === 'function' ? data.createdAt.toMillis() : 0,
+      });
+    });
+  }
+  list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  return list;
+}
+
+export async function clearStaffLogs(logIds = []) {
+  const cleanIds = (Array.isArray(logIds) ? logIds : []).filter(
+    (id) => typeof id === 'string' && ID_REGEX.test(id)
+  );
+  if (cleanIds.length === 0) return 0;
+  const ops = cleanIds.map((logId) => ({
+    type: 'delete',
+    ref: doc(db, 'staffLogs', logId),
+    path: `staffLogs/${logId}`,
+  }));
+  await commitBatchedWrites(ops);
+  return ops.length;
+}
+
+// ==========================================
+// Owner <-> Admin Direct Chat & Live Notifications
+// ==========================================
+
+function parseStaffMessageSnap(snap) {
+  const list = [];
+  if (snap) {
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      if (!data || typeof data.body !== 'string') return;
+      list.push({
+        messageId: typeof data.messageId === 'string' ? data.messageId : docSnap.id,
+        body: data.body,
+        senderUid: typeof data.senderUid === 'string' ? data.senderUid : '',
+        senderUsername: typeof data.senderUsername === 'string' ? data.senderUsername : 'Staff',
+        senderRole: data.senderRole === 'owner' ? 'owner' : 'admin',
+        createdAtMs:
+          data.createdAt && typeof data.createdAt.toMillis === 'function' ? data.createdAt.toMillis() : 0,
+      });
+    });
+  }
+  list.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+  return list;
+}
+
+export async function fetchStaffMessages() {
+  const path = 'staffMessages';
+  let snap;
+  try {
+    snap = await getDocs(query(collection(db, path), limit(100)));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+  return parseStaffMessageSnap(snap);
+}
+
+export async function sendStaffMessage({ body, senderUsername = 'Staff', senderRole = 'admin' }) {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error('Please sign in to send staff messages.');
+  }
+  const cleanBody = typeof body === 'string' ? body.trim().slice(0, MAX_STAFF_MSG_LEN) : '';
+  if (!cleanBody) {
+    throw new Error('Please enter a message before sending.');
+  }
+  const verifiedRole = isOwnerAccount(null, currentUser)
+    ? 'owner'
+    : senderRole === 'owner'
+      ? 'owner'
+      : 'admin';
+  const cleanSender =
+    typeof senderUsername === 'string' && senderUsername.trim()
+      ? senderUsername.trim().slice(0, MAX_USERNAME_LEN)
+      : getDisplayUsername(currentUser);
+
+  await ensureStaffLock(currentUser, {
+    usernameLower: verifiedRole === 'owner' ? OWNER_USERNAME_LOWER : ADMIN_MATTHEW_USERNAME_LOWER,
+  });
+
+  const rand = Math.random().toString(36).slice(2, 10);
+  const messageId = `msg_${Date.now().toString(36)}_${rand}`;
+  const path = `staffMessages/${messageId}`;
+  try {
+    await setDoc(doc(db, 'staffMessages', messageId), {
+      messageId,
+      body: cleanBody,
+      senderUid: currentUser.uid,
+      senderUsername: cleanSender,
+      senderRole: verifiedRole,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+  return messageId;
+}
+
+export async function deleteStaffMessage(messageId) {
+  if (!messageId || !ID_REGEX.test(messageId)) {
+    throw new Error('Invalid message ID.');
+  }
+  const path = `staffMessages/${messageId}`;
+  try {
+    await deleteDoc(doc(db, 'staffMessages', messageId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function clearAllStaffMessages(messageIds = []) {
+  const cleanIds = (Array.isArray(messageIds) ? messageIds : []).filter(
+    (id) => typeof id === 'string' && ID_REGEX.test(id)
+  );
+  if (cleanIds.length === 0) return 0;
+  const ops = cleanIds.map((messageId) => ({
+    type: 'delete',
+    ref: doc(db, 'staffMessages', messageId),
+    path: `staffMessages/${messageId}`,
+  }));
+  await commitBatchedWrites(ops);
+  return ops.length;
+}
+
+export function subscribeToStaffRealtimeFeed({
+  onMessages,
+  onSuggestions,
+  onRequests,
+  onLogs,
+}) {
+  const unsubs = [];
+
+  if (typeof onMessages === 'function') {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'staffMessages'), limit(100)),
+        (snap) => onMessages(parseStaffMessageSnap(snap)),
+        (err) =>
+          console.warn(
+            'Staff messages listener paused:',
+            err instanceof Error ? err.message : String(err)
+          )
+      )
+    );
+  }
+
+  if (typeof onSuggestions === 'function') {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'gameSuggestions'), limit(250)),
+        (snap) => {
+          const suggestions = [];
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (!data || typeof data.title !== 'string') return;
+            const suggestionType =
+              data.suggestionType === 'bug'
+                ? 'bug'
+                : data.suggestionType === 'feature'
+                  ? 'feature'
+                  : 'game';
+            const status =
+              data.status === 'planned' || data.status === 'fixed' ? data.status : 'open';
+            suggestions.push({
+              suggestionId: typeof data.suggestionId === 'string' ? data.suggestionId : docSnap.id,
+              suggestionType,
+              title: data.title,
+              siteUrl: typeof data.siteUrl === 'string' ? data.siteUrl : '',
+              notes: typeof data.notes === 'string' ? data.notes : '',
+              submittedByUid: typeof data.submittedByUid === 'string' ? data.submittedByUid : 'guest',
+              submittedByUsername:
+                typeof data.submittedByUsername === 'string' ? data.submittedByUsername : 'Guest',
+              status,
+              staffReply: typeof data.staffReply === 'string' ? data.staffReply : '',
+              handledByUsername:
+                typeof data.handledByUsername === 'string' ? data.handledByUsername : '',
+              createdAtMs:
+                data.createdAt && typeof data.createdAt.toMillis === 'function'
+                  ? data.createdAt.toMillis()
+                  : 0,
+            });
+          });
+          suggestions.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          onSuggestions(suggestions);
+        },
+        (err) =>
+          console.warn(
+            'Staff suggestions listener paused:',
+            err instanceof Error ? err.message : String(err)
+          )
+      )
+    );
+  }
+
+  if (typeof onRequests === 'function') {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'deletionRequests'), limit(200)),
+        (snap) => {
+          const requests = [];
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (!data || typeof data.targetUid !== 'string') return;
+            const status =
+              data.status === 'approved' || data.status === 'rejected' ? data.status : 'pending';
+            requests.push({
+              requestId: typeof data.requestId === 'string' ? data.requestId : docSnap.id,
+              targetUid: data.targetUid,
+              targetUsername:
+                typeof data.targetUsername === 'string' ? data.targetUsername : data.targetUid,
+              reason: typeof data.reason === 'string' ? data.reason : '',
+              status,
+              requestedByUid: typeof data.requestedByUid === 'string' ? data.requestedByUid : '',
+              requestedByUsername:
+                typeof data.requestedByUsername === 'string' ? data.requestedByUsername : 'Admin',
+              reviewedByUid: typeof data.reviewedByUid === 'string' ? data.reviewedByUid : '',
+              reviewNote: typeof data.reviewNote === 'string' ? data.reviewNote : '',
+              createdAtMs:
+                data.createdAt && typeof data.createdAt.toMillis === 'function'
+                  ? data.createdAt.toMillis()
+                  : 0,
+              updatedAtMs:
+                data.updatedAt && typeof data.updatedAt.toMillis === 'function'
+                  ? data.updatedAt.toMillis()
+                  : 0,
+            });
+          });
+          requests.sort((a, b) => {
+            if (a.status === 'pending' && b.status !== 'pending') return -1;
+            if (a.status !== 'pending' && b.status === 'pending') return 1;
+            return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+          });
+          onRequests(requests);
+        },
+        (err) =>
+          console.warn(
+            'Staff requests listener paused:',
+            err instanceof Error ? err.message : String(err)
+          )
+      )
+    );
+  }
+
+  if (typeof onLogs === 'function') {
+    unsubs.push(
+      onSnapshot(
+        query(collection(db, 'staffLogs'), limit(100)),
+        (snap) => {
+          const list = [];
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (!data || typeof data.action !== 'string') return;
+            list.push({
+              logId: typeof data.logId === 'string' ? data.logId : docSnap.id,
+              action: data.action,
+              target: typeof data.target === 'string' ? data.target : '',
+              details: typeof data.details === 'string' ? data.details : '',
+              actorUid: typeof data.actorUid === 'string' ? data.actorUid : '',
+              actorUsername: typeof data.actorUsername === 'string' ? data.actorUsername : 'Staff',
+              actorRole: data.actorRole === 'owner' ? 'owner' : 'admin',
+              createdAtMs:
+                data.createdAt && typeof data.createdAt.toMillis === 'function'
+                  ? data.createdAt.toMillis()
+                  : 0,
+            });
+          });
+          list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          onLogs(list);
+        },
+        (err) =>
+          console.warn(
+            'Staff logs listener paused:',
+            err instanceof Error ? err.message : String(err)
+          )
+      )
+    );
+  }
+
+  return () => {
+    unsubs.forEach((fn) => {
+      try {
+        fn();
+      } catch {
+        // Ignore cleanup errors
+      }
+    });
+  };
 }
 
 export function subscribeToAuthState(callback) {

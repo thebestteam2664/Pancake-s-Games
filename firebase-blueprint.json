@@ -145,7 +145,7 @@
     },
     "GameSuggestion": {
       "title": "GameSuggestion",
-      "description": "Player-submitted suggestion for a game/website, site feature, or bug report, readable and removable only by the owner.",
+      "description": "Player-submitted suggestion for a game/website, site feature, or bug report, readable and triaged by Owner and Admin.",
       "type": "object",
       "properties": {
         "suggestionId": {
@@ -162,7 +162,7 @@
             "feature",
             "bug"
           ],
-          "description": "Category of submission: 'game' for a game/site request, 'feature' for a feature request, or 'bug' for a bug report."
+          "description": "Category of submission."
         },
         "title": {
           "type": "string",
@@ -174,7 +174,7 @@
           "type": "string",
           "minLength": 0,
           "maxLength": 300,
-          "description": "Optional http(s) URL to the game or site (empty for feature suggestions and bug reports)."
+          "description": "Optional http(s) URL to the game or site."
         },
         "notes": {
           "type": "string",
@@ -196,10 +196,36 @@
           "pattern": "^[a-zA-Z0-9_.-]+$",
           "description": "Display username of the signed-in submitter."
         },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "planned",
+            "fixed"
+          ],
+          "description": "Optional triage status updated by Owner or Admin."
+        },
+        "staffReply": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Optional staff triage note or response."
+        },
+        "handledByUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Staff username who last updated triage status."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
           "description": "Server timestamp when the suggestion was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when triage status was updated."
         }
       },
       "required": [
@@ -241,6 +267,487 @@
       "required": [
         "ownerUid",
         "ownerUsername",
+        "createdAt"
+      ]
+    },
+    "AdminLock": {
+      "title": "AdminLock",
+      "description": "Immutable singleton binding staff admin privileges to the matthew account.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the claimed matthew admin account."
+        },
+        "adminUsername": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^matthew$",
+          "description": "Lowercase admin username (must be matthew)."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin"
+          ],
+          "description": "Role label ('admin')."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin lock was initialized."
+        }
+      },
+      "required": [
+        "adminUid",
+        "adminUsername",
+        "role",
+        "createdAt"
+      ]
+    },
+    "PanelPin": {
+      "title": "PanelPin",
+      "description": "Salted PBKDF2-SHA256 hash of a staff member's panel access PIN (never plaintext).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the panel owner or admin."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "admin"
+          ],
+          "description": "Panel role protected by this PIN."
+        },
+        "salt": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]+$",
+          "description": "Random per-user hex salt."
+        },
+        "pinHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "PBKDF2-SHA256 hex digest of the panel access PIN."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the PIN was set or updated."
+        }
+      },
+      "required": [
+        "uid",
+        "role",
+        "salt",
+        "pinHash",
+        "updatedAt"
+      ]
+    },
+    "DeletionRequest": {
+      "title": "DeletionRequest",
+      "description": "Account deletion request submitted by an Admin for Owner approval or rejection.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique deletion request ID."
+        },
+        "targetUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the account requested for deletion."
+        },
+        "targetUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Username of the account requested for deletion."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500,
+          "description": "Admin reason explaining why deletion is requested."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ],
+          "description": "Current workflow state."
+        },
+        "requestedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who submitted the request."
+        },
+        "requestedByUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Username of the requesting admin."
+        },
+        "reviewedByUid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "UID of the owner who approved or rejected the request (empty while pending)."
+        },
+        "reviewNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Optional owner review note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "requestId",
+        "targetUid",
+        "targetUsername",
+        "reason",
+        "status",
+        "requestedByUid",
+        "requestedByUsername",
+        "reviewedByUid",
+        "reviewNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ModeratedUser": {
+      "title": "ModeratedUser",
+      "description": "Moderation record marking an account as warned or suspended with reason.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the moderated user."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Username of the moderated user."
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "suspended",
+            "warned"
+          ],
+          "description": "Moderation action applied."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Reason shown or logged for this moderation action."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of staff member who applied moderation."
+        },
+        "updatedByUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Username of staff member who applied moderation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the moderation update."
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "action",
+        "reason",
+        "updatedByUid",
+        "updatedByUsername",
+        "updatedAt"
+      ]
+    },
+    "SiteAnnouncement": {
+      "title": "SiteAnnouncement",
+      "description": "Public site-wide banner announcement configured from the Owner or Admin panel.",
+      "type": "object",
+      "properties": {
+        "configId": {
+          "type": "string",
+          "enum": [
+            "announcement"
+          ],
+          "description": "Fixed document identifier ('announcement')."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the announcement banner is visible on the site."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Announcement headline."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Announcement message body."
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "announcement",
+            "amber",
+            "emerald",
+            "red"
+          ],
+          "description": "Announcement type / banner style ('announcement', 'amber' notice, 'emerald' update, 'red' alert)."
+        },
+        "updatedByUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Username of staff member who last updated the banner."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last banner update."
+        }
+      },
+      "required": [
+        "configId",
+        "enabled",
+        "title",
+        "message",
+        "tone",
+        "updatedByUsername",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public site controls for featured game spotlight, game maintenance toggles, and emergency maintenance mode.",
+      "type": "object",
+      "properties": {
+        "configId": {
+          "type": "string",
+          "enum": [
+            "settings"
+          ],
+          "description": "Fixed document identifier ('settings')."
+        },
+        "featuredGameId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Optional game ID promoted to the first hero spotlight slide."
+        },
+        "featuredTagline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional short spotlight label shown on the featured hero card."
+        },
+        "disabledGameIds": {
+          "type": "array",
+          "description": "List of game IDs temporarily placed under maintenance (up to 200)."
+        },
+        "maintenanceMode": {
+          "type": "boolean",
+          "description": "Owner-only switch placing gameplay in site-wide maintenance mode."
+        },
+        "maintenanceMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Owner-configured message displayed during maintenance mode."
+        },
+        "updatedByUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Username of staff member who last updated settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last site settings update."
+        }
+      },
+      "required": [
+        "configId",
+        "featuredGameId",
+        "featuredTagline",
+        "disabledGameIds",
+        "maintenanceMode",
+        "maintenanceMessage",
+        "updatedByUsername",
+        "updatedAt"
+      ]
+    },
+    "StaffLog": {
+      "title": "StaffLog",
+      "description": "Immutable staff activity audit entry recording Owner and Admin actions.",
+      "type": "object",
+      "properties": {
+        "logId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique staff log entry ID."
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "description": "Short action code (e.g. 'announcement', 'game_toggle', 'moderation')."
+        },
+        "target": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Affected user, game, or setting name."
+        },
+        "details": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Human-readable summary of the action."
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the staff member who performed the action."
+        },
+        "actorUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Display username of the staff actor."
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "admin"
+          ],
+          "description": "Staff role of the actor."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the log entry was created."
+        }
+      },
+      "required": [
+        "logId",
+        "action",
+        "target",
+        "details",
+        "actorUid",
+        "actorUsername",
+        "actorRole",
+        "createdAt"
+      ]
+    },
+    "StaffMessage": {
+      "title": "StaffMessage",
+      "description": "Direct staff chat message exchanged between Owner and Admin inside the Control/Admin panel.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique staff message document ID."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Message text sent between Owner and Admin."
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the staff sender."
+        },
+        "senderUsername": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Display username of the staff sender."
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "admin"
+          ],
+          "description": "Verified staff role of the sender ('owner' or 'admin')."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was sent."
+        }
+      },
+      "required": [
+        "messageId",
+        "body",
+        "senderUid",
+        "senderUsername",
+        "senderRole",
         "createdAt"
       ]
     },
@@ -318,19 +825,67 @@
       "schema": {
         "$ref": "#/entities/GameSuggestion"
       },
-      "description": "Player-submitted game/site suggestions visible and manageable exclusively by TheGGhampter."
+      "description": "Player-submitted suggestions and bug reports triaged by Owner and Admin."
     },
-    "/config/{docId}": {
+    "/config/owner": {
       "schema": {
         "$ref": "#/entities/OwnerLock"
       },
-      "description": "Singleton owner lock document (/config/owner) binding admin privileges to TheGGhampter."
+      "description": "Singleton owner lock document binding Owner privileges to TheGGhampter."
+    },
+    "/config/admin_matthew": {
+      "schema": {
+        "$ref": "#/entities/AdminLock"
+      },
+      "description": "Singleton admin lock document binding Staff Admin privileges to matthew."
+    },
+    "/panelPins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PanelPin"
+      },
+      "description": "Per-staff hashed panel access PIN document."
+    },
+    "/deletionRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/DeletionRequest"
+      },
+      "description": "Account deletion requests submitted by Admin for Owner approval."
+    },
+    "/moderatedUsers/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ModeratedUser"
+      },
+      "description": "Player account warnings and suspensions managed by Owner and Admin."
+    },
+    "/siteConfig/announcement": {
+      "schema": {
+        "$ref": "#/entities/SiteAnnouncement"
+      },
+      "description": "Site-wide announcement banner configuration (/siteConfig/announcement)."
+    },
+    "/siteConfig/settings": {
+      "schema": {
+        "$ref": "#/entities/SiteSettings"
+      },
+      "description": "Public site controls for featured game spotlight, disabled game toggles, and Owner maintenance mode."
+    },
+    "/staffLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/StaffLog"
+      },
+      "description": "Immutable staff activity audit log readable by Owner and Admin, clearable only by Owner."
+    },
+    "/staffMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/StaffMessage"
+      },
+      "description": "Direct private chat messages between Owner and Admin inside the Control/Admin panel."
     },
     "/deletedAccounts/{userId}": {
       "schema": {
         "$ref": "#/entities/DeletedAccount"
       },
-      "description": "Deleted account revocation markers written by the owner control panel."
+      "description": "Deleted account revocation markers written exclusively by the owner."
     },
     "/test/{docId}": {
       "schema": {

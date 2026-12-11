@@ -198,7 +198,7 @@
       "description": "Defend the bedroom from nightmare animatronics using only a flashlight and sharp listening at each doorway.",
       "thumbnail": "./logos/fnaf-4.ico",
       "featured": false,
-      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fnaf4/\" title=\"Five Nights at Freddy's 4\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/fnaf4/game/index.html\" title=\"Five Nights at Freddy's 4\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "baldis-basics",
@@ -328,7 +328,7 @@
       "description": "Launch off bounce pads and swing through grapples across hundreds of fast momentum levels.",
       "thumbnail": "./logos/stickman-hook.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/stickman-hook/game/index.html\" title=\"Stickman Hook\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://duckmath.app/db/html/stickman_hook/index.html\" title=\"Stickman Hook\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cluster-rush",
@@ -338,7 +338,7 @@
       "description": "Leap across speeding semi-trucks in mid-air while dodging falling containers and exploding rigs.",
       "thumbnail": "./logos/cluster-rush.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/cluster-rush/game/index.html\" title=\"Cluster Rush\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://duckmath.app/db/html/cluster_rush/index.html\" title=\"Cluster Rush\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ovo",
@@ -696,7 +696,7 @@
       "category": "Action",
       "controls": "A/D or Left/Right Arrows to swing your pickaxe",
       "description": "Hook your pickaxe onto ledges and fling your pot-bound stickman up tricky vertical obstacle courses.",
-      "thumbnail": "./logos/stickman-climb.avif",
+      "thumbnail": "./logos/stickman-climb.jpg",
       "featured": false,
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/stickman%20climb%202/game/index.html\" title=\"Stickman Climb\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
