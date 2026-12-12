@@ -76,6 +76,12 @@ const WHATS_NEW_MIN_KEEP = 3;
 // prepend a dated entry to WHATS_NEW_ITEMS (never wait for a reminder).
 const WHATS_NEW_ITEMS = [
   {
+    title: 'Profile Picture Next to Your Top-Right Name',
+    description:
+      'Your circular profile picture now sits prominently right to the left of your name badge in the top-right corner so it is always easy to spot.',
+    date: 'December 12, 2026',
+  },
+  {
     title: 'Real First Name Check on Login, Auto-Clean What’s New & Cleaner Spotlight Picker',
     description:
       'Accounts signed in without a real first name are now required to add one before continuing, the First Name box stays front and center during sign-up, What’s New automatically removes updates older than 3 days, and the extra Never button next to Clear was removed.',
@@ -3318,14 +3324,21 @@ function renderAvatarBadgeContent(containerEl, photoDataUrl, displayLabel) {
     const img = document.createElement('img');
     img.src = photoDataUrl;
     img.alt = `${displayLabel || 'User'} profile photo`;
-    img.className = 'h-full w-full object-cover';
+    img.draggable = false;
+    img.className = 'block h-full w-full object-cover rounded-full select-none';
+    containerEl.classList.remove('bg-amber-400', 'text-slate-950');
+    containerEl.classList.add('bg-slate-900');
     img.addEventListener('error', () => {
       containerEl.replaceChildren();
+      containerEl.classList.remove('bg-slate-900');
+      containerEl.classList.add('bg-amber-400', 'text-slate-950');
       containerEl.textContent = initial;
     });
     containerEl.appendChild(img);
     return;
   }
+  containerEl.classList.remove('bg-slate-900');
+  containerEl.classList.add('bg-amber-400', 'text-slate-950');
   containerEl.textContent = initial;
 }
 
