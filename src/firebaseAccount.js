@@ -27,19 +27,22 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
+const FIRESTORE_DATABASE_ID =
+  firebaseConfig.firestoreDatabaseId || 'ai-studio-pancakessgames-855ed1a0-ed3c-474e-a0bc-b9047ba8e394';
+
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 let dbInstance;
 try {
   dbInstance = initializeFirestore(
     app,
     {
-      experimentalForceLongPolling: true,
+      experimentalAutoDetectLongPolling: true,
       ignoreUndefinedProperties: true,
     },
-    firebaseConfig.firestoreDatabaseId
+    FIRESTORE_DATABASE_ID
   );
 } catch {
-  dbInstance = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  dbInstance = getFirestore(app, FIRESTORE_DATABASE_ID);
 }
 export const db = dbInstance;
 export const auth = getAuth(app);
@@ -54,6 +57,10 @@ export const ID_REGEX = /^[a-zA-Z0-9_-]+$/;
 export const PIN_REGEX = /^\d{4,8}$/;
 export const MIN_USERNAME_LEN = 3;
 export const MAX_USERNAME_LEN = 24;
+export const MIN_FIRST_NAME_LEN = 2;
+export const MAX_FIRST_NAME_LEN = 24;
+export const MAX_PHOTO_DATA_URL_LEN = 200000;
+export const MAX_SPOTLIGHTS = 20;
 export const MIN_PASSWORD_LEN = 6;
 export const MAX_PASSWORD_LEN = 128;
 export const MAX_FAVORITES = 1000;
@@ -118,7 +125,181 @@ async function testConnection() {
     }
   }
 }
-testConnection();
+if (typeof window !== 'undefined') {
+  testConnection();
+}
+
+const FIRST_NAME_CHARS_REGEX = /^[\p{L}]+(?:[ '-][\p{L}]+)*$/u;
+const PHOTO_DATA_URL_REGEX = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const BLOCKED_FAKE_NAMES = new Set([
+  'test',
+  'testing',
+  'fake',
+  'fakename',
+  'name',
+  'firstname',
+  'yourname',
+  'none',
+  'null',
+  'nan',
+  'na',
+  'unknown',
+  'anon',
+  'anonymous',
+  'user',
+  'username',
+  'player',
+  'guest',
+  'admin',
+  'owner',
+  'staff',
+  'mod',
+  'moderator',
+  'bot',
+  'nobody',
+  'someone',
+  'noone',
+  'idk',
+  'idfk',
+  'gibberish',
+  'example',
+  'sample',
+  'demo',
+  'spam',
+  'temp',
+  'default',
+  'haha',
+  'hahaha',
+  'lol',
+  'lmao',
+  'lmfao',
+  'bruh',
+]);
+const KEYBOARD_MASH_SEQS = [
+  'qwerty',
+  'qwertz',
+  'azerty',
+  'asdf',
+  'zxcv',
+  'hjkl',
+  'uiop',
+  'mnbv',
+  'poiu',
+  'lkj',
+  'sdfg',
+  'dfgh',
+  'fghj',
+  'xcvb',
+  'bnm',
+  'qaz',
+  'wsx',
+  'edc',
+  'rfv',
+  'tgb',
+  'yhn',
+  'ujm',
+];
+
+function formatFirstNameCase(cleaned) {
+  if (cleaned === cleaned.toLowerCase() || cleaned === cleaned.toUpperCase()) {
+    return cleaned.replace(/(^|[ '-])([\p{L}])/gu, (_m, sep, ch) => `${sep}${ch.toUpperCase()}`);
+  }
+  return cleaned;
+}
+
+export function validateFirstName(rawName) {
+  const collapsed =
+    typeof rawName === 'string' ? rawName.trim().replace(/\s+/g, ' ') : '';
+
+  if (collapsed.length < MIN_FIRST_NAME_LEN || collapsed.length > MAX_FIRST_NAME_LEN) {
+    return {
+      ok: false,
+      firstName: collapsed,
+      error: `Please enter your real first name (${MIN_FIRST_NAME_LEN}–${MAX_FIRST_NAME_LEN} letters).`,
+    };
+  }
+
+  if (!FIRST_NAME_CHARS_REGEX.test(collapsed)) {
+    return {
+      ok: false,
+      firstName: collapsed,
+      error: 'Please enter a real first name using letters only (no numbers or symbols).',
+    };
+  }
+
+  const asciiLower = collapsed
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  const words = asciiLower.split(/[\s'-]+/).filter(Boolean);
+  if (words.length === 0 || words[0].length < 2) {
+    return {
+      ok: false,
+      firstName: collapsed,
+      error: 'Please enter your full first name, not just a single letter.',
+    };
+  }
+
+  const lettersOnly = asciiLower.replace(/[^a-z]/g, '');
+  if (lettersOnly.length > 0) {
+    if (/(.)\1{2,}/.test(lettersOnly)) {
+      return {
+        ok: false,
+        firstName: collapsed,
+        error: 'That does not look like a real first name. Please enter your actual first name.',
+      };
+    }
+
+    if (!/[aeiouy]/.test(lettersOnly) || (lettersOnly.length >= 4 && !/[aeiou]/.test(lettersOnly))) {
+      return {
+        ok: false,
+        firstName: collapsed,
+        error: 'That does not look like a real first name. Please enter your actual first name.',
+      };
+    }
+
+    if (/[bcdfghjklmnpqrstvwxz]{5,}/.test(lettersOnly)) {
+      return {
+        ok: false,
+        firstName: collapsed,
+        error: 'That does not look like a real first name. Please enter your actual first name.',
+      };
+    }
+
+    if (lettersOnly.length >= 5 && new Set(lettersOnly).size <= 2) {
+      return {
+        ok: false,
+        firstName: collapsed,
+        error: 'That does not look like a real first name. Please enter your actual first name.',
+      };
+    }
+
+    if (
+      /^(.{1,3})\1{2,}$/.test(lettersOnly) ||
+      (lettersOnly.length >= 6 && /^(.{2,3})\1+$/.test(lettersOnly))
+    ) {
+      return {
+        ok: false,
+        firstName: collapsed,
+        error: 'That does not look like a real first name. Please enter your actual first name.',
+      };
+    }
+
+    if (
+      BLOCKED_FAKE_NAMES.has(lettersOnly) ||
+      words.some((w) => BLOCKED_FAKE_NAMES.has(w)) ||
+      KEYBOARD_MASH_SEQS.some((seq) => lettersOnly.includes(seq))
+    ) {
+      return {
+        ok: false,
+        firstName: collapsed,
+        error: 'Please enter your real first name — placeholder or random names are not allowed.',
+      };
+    }
+  }
+
+  return { ok: true, firstName: formatFirstNameCase(collapsed), error: null };
+}
 
 export function validateUsername(rawUsername) {
   const username = typeof rawUsername === 'string' ? rawUsername.trim() : '';
@@ -594,6 +775,10 @@ export async function loadUserAccountData(uid) {
 }
 
 export async function signUpWithUsername(rawUsername, rawPassword, initialData = {}) {
+  const fnCheck = validateFirstName(initialData.firstName);
+  if (!fnCheck.ok) {
+    throw new Error(fnCheck.error);
+  }
   const uCheck = validateUsername(rawUsername);
   if (!uCheck.ok) {
     throw new Error(uCheck.error);
@@ -624,6 +809,8 @@ export async function signUpWithUsername(rawUsername, rawPassword, initialData =
       uid: user.uid,
       username: uCheck.username,
       usernameLower: uCheck.usernameLower,
+      firstName: fnCheck.firstName,
+      photoDataUrl: '',
       favorites: cleanFavorites,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -636,6 +823,8 @@ export async function signUpWithUsername(rawUsername, rawPassword, initialData =
     uid: user.uid,
     username: uCheck.username,
     usernameLower: uCheck.usernameLower,
+    firstName: fnCheck.firstName,
+    photoDataUrl: '',
     favorites: cleanFavorites,
   };
 
@@ -711,6 +900,50 @@ export async function syncFavoritesToCloud(uid, favorites) {
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
+}
+
+export async function updateUserFirstName(uid, rawFirstName) {
+  const currentUser = auth.currentUser;
+  if (!currentUser || !uid || currentUser.uid !== uid) {
+    throw new Error('Please sign in to update your first name.');
+  }
+  const fnCheck = validateFirstName(rawFirstName);
+  if (!fnCheck.ok) {
+    throw new Error(fnCheck.error);
+  }
+  const path = `users/${uid}`;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      firstName: fnCheck.firstName,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+  return fnCheck.firstName;
+}
+
+export async function updateUserProfilePhoto(uid, rawDataUrl) {
+  const currentUser = auth.currentUser;
+  if (!currentUser || !uid || currentUser.uid !== uid) {
+    throw new Error('Please sign in to update your profile picture.');
+  }
+  const cleanUrl = typeof rawDataUrl === 'string' ? rawDataUrl.trim() : '';
+  if (cleanUrl !== '') {
+    if (cleanUrl.length > MAX_PHOTO_DATA_URL_LEN || !PHOTO_DATA_URL_REGEX.test(cleanUrl)) {
+      throw new Error('Profile photo must be a PNG, JPEG, or WebP image.');
+    }
+  }
+  const path = `users/${uid}`;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      photoDataUrl: cleanUrl,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+  return cleanUrl;
 }
 
 export async function syncSingleGameToCloud(uid, gameId, saveInfo, storageEntries = []) {
@@ -838,6 +1071,11 @@ export async function adminFetchAllAccounts() {
         uid: data.uid,
         username: typeof data.username === 'string' ? data.username : data.uid,
         usernameLower,
+        firstName: typeof data.firstName === 'string' ? data.firstName : '',
+        photoDataUrl:
+          typeof data.photoDataUrl === 'string' && PHOTO_DATA_URL_REGEX.test(data.photoDataUrl)
+            ? data.photoDataUrl
+            : '',
         favorites: Array.isArray(data.favorites) ? data.favorites : [],
         createdAtMs:
           data.createdAt && typeof data.createdAt.toMillis === 'function' ? data.createdAt.toMillis() : 0,
@@ -1843,6 +2081,55 @@ function normalizeDisabledGameIds(list) {
   return clean;
 }
 
+function normalizeSpotlightsList(list, legacyFeaturedId = '', legacyTagline = '') {
+  const clean = [];
+  const seenIds = new Set();
+  if (Array.isArray(list)) {
+    for (let i = 0; i < list.length; i += 1) {
+      const item = list[i];
+      if (!item || typeof item !== 'object') continue;
+      const gameId =
+        typeof item.gameId === 'string' && ID_REGEX.test(item.gameId.trim())
+          ? item.gameId.trim().slice(0, 128)
+          : '';
+      if (!gameId) continue;
+      const rawId =
+        typeof item.id === 'string' && ID_REGEX.test(item.id.trim())
+          ? item.id.trim().slice(0, 128)
+          : `sp_${i + 1}_${gameId.slice(0, 24)}`;
+      if (seenIds.has(rawId)) continue;
+      seenIds.add(rawId);
+      const tagline =
+        typeof item.tagline === 'string'
+          ? item.tagline.trim().slice(0, MAX_FEATURED_TAGLINE_LEN)
+          : '';
+      const rawExp = Number(item.expiresAtMs);
+      const expiresAtMs =
+        Number.isFinite(rawExp) && rawExp > 0 ? Math.min(9999999999999, Math.floor(rawExp)) : 0;
+      clean.push({ id: rawId, gameId, tagline, expiresAtMs });
+      if (clean.length >= MAX_SPOTLIGHTS) break;
+    }
+    return clean;
+  }
+
+  const cleanLegacyId =
+    typeof legacyFeaturedId === 'string' && ID_REGEX.test(legacyFeaturedId.trim())
+      ? legacyFeaturedId.trim().slice(0, 128)
+      : '';
+  if (cleanLegacyId) {
+    clean.push({
+      id: 'legacy_1',
+      gameId: cleanLegacyId,
+      tagline:
+        typeof legacyTagline === 'string'
+          ? legacyTagline.trim().slice(0, MAX_FEATURED_TAGLINE_LEN)
+          : '',
+      expiresAtMs: 0,
+    });
+  }
+  return clean;
+}
+
 export async function fetchSiteSettings() {
   try {
     const snap = await getDoc(doc(db, 'siteConfig', 'settings'));
@@ -1850,6 +2137,7 @@ export async function fetchSiteSettings() {
       return {
         featuredGameId: '',
         featuredTagline: '',
+        spotlights: [],
         disabledGameIds: [],
         maintenanceMode: false,
         maintenanceMessage: '',
@@ -1858,12 +2146,16 @@ export async function fetchSiteSettings() {
       };
     }
     const data = snap.data() || {};
+    const legacyId =
+      typeof data.featuredGameId === 'string' && ID_REGEX.test(data.featuredGameId)
+        ? data.featuredGameId
+        : '';
+    const legacyTagline = typeof data.featuredTagline === 'string' ? data.featuredTagline : '';
+    const spotlights = normalizeSpotlightsList(data.spotlights, legacyId, legacyTagline);
     return {
-      featuredGameId:
-        typeof data.featuredGameId === 'string' && ID_REGEX.test(data.featuredGameId)
-          ? data.featuredGameId
-          : '',
-      featuredTagline: typeof data.featuredTagline === 'string' ? data.featuredTagline : '',
+      featuredGameId: spotlights[0] ? spotlights[0].gameId : '',
+      featuredTagline: spotlights[0] ? spotlights[0].tagline : '',
+      spotlights,
       disabledGameIds: normalizeDisabledGameIds(data.disabledGameIds),
       maintenanceMode: Boolean(data.maintenanceMode),
       maintenanceMessage: typeof data.maintenanceMessage === 'string' ? data.maintenanceMessage : '',
@@ -1877,6 +2169,7 @@ export async function fetchSiteSettings() {
       return {
         featuredGameId: '',
         featuredTagline: '',
+        spotlights: [],
         disabledGameIds: [],
         maintenanceMode: false,
         maintenanceMessage: '',
@@ -1888,6 +2181,7 @@ export async function fetchSiteSettings() {
     return {
       featuredGameId: '',
       featuredTagline: '',
+      spotlights: [],
       disabledGameIds: [],
       maintenanceMode: false,
       maintenanceMessage: '',
@@ -1901,20 +2195,21 @@ export async function saveSiteSettings(
   {
     featuredGameId = '',
     featuredTagline = '',
+    spotlights = undefined,
     disabledGameIds = [],
     maintenanceMode = false,
     maintenanceMessage = '',
   },
   actorUsername = 'Staff'
 ) {
-  const cleanFeaturedId =
-    typeof featuredGameId === 'string' && ID_REGEX.test(featuredGameId.trim())
-      ? featuredGameId.trim().slice(0, 128)
-      : '';
-  const cleanTagline =
-    typeof featuredTagline === 'string'
-      ? featuredTagline.trim().slice(0, MAX_FEATURED_TAGLINE_LEN)
-      : '';
+  const cleanSpotlights = normalizeSpotlightsList(
+    spotlights,
+    featuredGameId,
+    featuredTagline
+  );
+  const firstActive = cleanSpotlights[0] || null;
+  const cleanFeaturedId = firstActive ? firstActive.gameId : '';
+  const cleanTagline = firstActive ? firstActive.tagline : '';
   const cleanDisabled = normalizeDisabledGameIds(disabledGameIds);
   const cleanMaintenance = Boolean(maintenanceMode);
   const cleanMaintMsg =
@@ -1932,6 +2227,7 @@ export async function saveSiteSettings(
       configId: 'settings',
       featuredGameId: cleanFeaturedId,
       featuredTagline: cleanTagline,
+      spotlights: cleanSpotlights,
       disabledGameIds: cleanDisabled,
       maintenanceMode: cleanMaintenance,
       maintenanceMessage: cleanMaintMsg,

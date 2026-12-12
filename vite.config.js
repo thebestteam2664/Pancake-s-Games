@@ -13,7 +13,7 @@ export default defineConfig(() => {
     plugins: [
       tailwindcss(),
       VitePWA({
-        registerType: 'prompt',
+        registerType: 'autoUpdate',
         includeAssets: [
           'favicon.ico',
           'apple-touch-icon.png',
@@ -58,9 +58,17 @@ export default defineConfig(() => {
         workbox: {
           skipWaiting: true,
           clientsClaim: true,
+          cleanupOutdatedCaches: true,
           navigateFallback: 'index.html',
           navigateFallbackAllowlist: [/^\/$/, /^\/index\.html$/],
-          navigateFallbackDenylist: [/^\/games\//, /^\/browser\.html/, /^\/logos\//, /^\/assets\//],
+          navigateFallbackDenylist: [
+            /^\/games\//,
+            /^\/browser\.html/,
+            /^\/logos\//,
+            /^\/assets\//,
+            /^\/firebase-applet-config\.json/,
+            /^\/src\//,
+          ],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           globIgnores: ['**/assets/aistudio/**', '**/games/**', '**/logos/**'],
           runtimeCaching: [

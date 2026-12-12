@@ -30,6 +30,19 @@
           "type": "array",
           "description": "List of favorited game IDs (up to 1000)."
         },
+        "firstName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "description": "Verified first name provided at signup or updated in user settings."
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "pattern": "^$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$",
+          "description": "Cropped PNG, JPEG, or WebP profile picture data URL uploaded from User Settings."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -591,6 +604,10 @@
           "minLength": 0,
           "maxLength": 80,
           "description": "Optional short spotlight label shown on the featured hero card."
+        },
+        "spotlights": {
+          "type": "array",
+          "description": "Stackable list of spotlighted games ({ id, gameId, tagline, expiresAtMs }) added alongside default featured games."
         },
         "disabledGameIds": {
           "type": "array",

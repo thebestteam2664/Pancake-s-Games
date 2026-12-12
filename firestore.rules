@@ -116,10 +116,23 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(userId)).data.uid == userId;
     }
 
+    function isValidFirstNameValue(name) {
+      return name is string &&
+        name.size() >= 2 &&
+        name.size() <= 24 &&
+        !name.matches('.*[0-9].*');
+    }
+
+    function isValidPhotoDataUrlValue(url) {
+      return url is string &&
+        url.size() <= 200000 &&
+        (url == '' || url.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+    }
+
     // Validation Blueprint: UserProfile
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'username', 'usernameLower', 'favorites', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'username', 'usernameLower', 'favorites', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'username', 'usernameLower', 'favorites', 'firstName', 'photoDataUrl', 'createdAt', 'updatedAt']) &&
         data.uid is string &&
         data.uid.size() >= 1 &&
         data.uid.size() <= 128 &&
@@ -140,6 +153,8 @@ service cloud.firestore {
           data.favorites.size() == 0 ||
           (data.favorites[0] is string && data.favorites[0].size() >= 1 && data.favorites[0].size() <= 128)
         ) &&
+        (!data.keys().hasAny(['firstName']) || isValidFirstNameValue(data.firstName)) &&
+        (!data.keys().hasAny(['photoDataUrl']) || isValidPhotoDataUrlValue(data.photoDataUrl)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -338,10 +353,25 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidSpotlightItem(item) {
+      return item is map &&
+        item.keys().hasAll(['id', 'gameId', 'tagline', 'expiresAtMs']) &&
+        item.keys().hasOnly(['id', 'gameId', 'tagline', 'expiresAtMs']) &&
+        item.id is string &&
+        isValidId(item.id) &&
+        item.gameId is string &&
+        isValidId(item.gameId) &&
+        item.tagline is string &&
+        item.tagline.size() <= 80 &&
+        item.expiresAtMs is number &&
+        item.expiresAtMs >= 0 &&
+        item.expiresAtMs <= 9999999999999;
+    }
+
     // Validation Blueprint: SiteSettings
     function isValidSiteSettings(data, configId) {
       return data.keys().hasAll(['configId', 'featuredGameId', 'featuredTagline', 'disabledGameIds', 'maintenanceMode', 'maintenanceMessage', 'updatedByUsername', 'updatedAt']) &&
-        data.keys().hasOnly(['configId', 'featuredGameId', 'featuredTagline', 'disabledGameIds', 'maintenanceMode', 'maintenanceMessage', 'updatedByUsername', 'updatedAt']) &&
+        data.keys().hasOnly(['configId', 'featuredGameId', 'featuredTagline', 'spotlights', 'disabledGameIds', 'maintenanceMode', 'maintenanceMessage', 'updatedByUsername', 'updatedAt']) &&
         data.configId is string &&
         data.configId == configId &&
         data.configId == 'settings' &&
@@ -350,6 +380,14 @@ service cloud.firestore {
         (data.featuredGameId == '' || isValidId(data.featuredGameId)) &&
         data.featuredTagline is string &&
         data.featuredTagline.size() <= 80 &&
+        (
+          !data.keys().hasAny(['spotlights']) ||
+          (
+            data.spotlights is list &&
+            data.spotlights.size() <= 20 &&
+            (data.spotlights.size() == 0 || isValidSpotlightItem(data.spotlights[0]))
+          )
+        ) &&
         data.disabledGameIds is list &&
         data.disabledGameIds.size() <= 200 &&
         (
@@ -665,7 +703,7 @@ service cloud.firestore {
         incoming().usernameLower == existing().usernameLower &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['favorites', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['favorites', 'firstName', 'photoDataUrl', 'updatedAt']);
 
       allow delete: if isValidId(userId) && isOwner() && userId != request.auth.uid;
 

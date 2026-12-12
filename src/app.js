@@ -17,6 +17,9 @@ import {
   deleteAllRemoteSaves,
   getDisplayUsername,
   mapAuthErrorMessage,
+  validateFirstName,
+  updateUserFirstName,
+  updateUserProfilePhoto,
   adminFetchAllAccounts,
   adminInspectUserAccount,
   adminDeleteUserAccount,
@@ -62,9 +65,40 @@ const STORAGE_ONBOARDED_KEY = 'pancakes_games_onboarded_v1';
 const STORAGE_WALKTHROUGH_DONE_KEY = 'pancakes_games_walkthrough_done_v1';
 const SESSION_WHATS_NEW_KEY = 'pancakes_games_whats_new_session_v1';
 const STORAGE_WHATS_NEW_SEEN_AT_KEY = 'pancakes_games_whats_new_seen_at_v1';
-const SESSION_ANNOUNCEMENT_SEEN_KEY = 'pancakes_games_announcement_seen_sig_v1';
+const STORAGE_USER_PREFS_KEY = 'pancakes_games_prefs_v1';
 const WHATS_NEW_COOLDOWN_MS = 10 * 60 * 1000;
+const AVATAR_MAX_FILE_BYTES = 5 * 1024 * 1024;
+const AVATAR_ACCEPTED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+const AVATAR_ACCEPTED_EXT_REGEX = /\.(png|jpe?g|webp)$/i;
+const WHATS_NEW_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+const WHATS_NEW_MIN_KEEP = 3;
+// MANDATORY UPDATE RULE: Every prompt that adds a feature, game, or fix must automatically
+// prepend a dated entry to WHATS_NEW_ITEMS (never wait for a reminder).
 const WHATS_NEW_ITEMS = [
+  {
+    title: 'Real First Name Check on Login, Auto-Clean What’s New & Cleaner Spotlight Picker',
+    description:
+      'Accounts signed in without a real first name are now required to add one before continuing, the First Name box stays front and center during sign-up, What’s New automatically removes updates older than 3 days, and the extra Never button next to Clear was removed.',
+    date: 'December 12, 2026',
+  },
+  {
+    title: 'Cloud Connection & Automatic Update Reliability Fix',
+    description:
+      'Switched cloud sync to adaptive streaming and enabled automatic service worker updates so accounts, saved games, and configuration always stay online and up to date.',
+    date: 'December 12, 2026',
+  },
+  {
+    title: 'Fixed Account & Cloud Save Connection Bug',
+    description:
+      'Fixed a database configuration issue that caused cloud sync and account checks to report offline errors.',
+    date: 'December 12, 2026',
+  },
+  {
+    title: 'Post-What’s New Announcements, Quick Clear Buttons, Profile Photos & More',
+    description:
+      'Replaced the top banner with announcement popups that appear every time you close What’s New, added Clear buttons to both the Announcement and Featured Spotlight forms, plus a Profile Menu with Settings, a crop/scale/review profile picture uploader, real first-name sign-up checks, and stackable featured spotlights with auto-remove timers.',
+    date: 'December 12, 2026',
+  },
   {
     title: 'Owner ↔ Admin Chat, Live Panel Notifications & Announcement Type',
     description:
@@ -167,15 +201,40 @@ const state = {
     ready: false,
     user: null,
     username: '',
+    firstName: '',
+    photoDataUrl: '',
     isOwner: false,
     isAdmin: false,
     role: 'player',
     mode: 'signup',
     busy: false,
+    profileLoaded: false,
+    requiredFirstnameBusy: false,
     suppressNextAuthSync: false,
     onboardPromptChecked: false,
     lastCloudSyncAt: {},
     noteSyncTimer: null,
+  },
+  prefs: {
+    animatedWallpaper: true,
+    compactGrid: false,
+    pauseCarousel: false,
+    showSavedStrip: true,
+  },
+  avatarEditor: {
+    activeStep: 'crop',
+    img: null,
+    objectUrl: '',
+    scale: 1,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    startOffsetX: 0,
+    startOffsetY: 0,
+    croppedDataUrl: '',
+    busy: false,
   },
   panelPin: {
     hasPin: false,
@@ -185,12 +244,12 @@ const state = {
   },
   announcement: {
     data: null,
-    dismissed: false,
     unsub: null,
   },
   siteSettings: {
     featuredGameId: '',
     featuredTagline: '',
+    spotlights: [],
     disabledGameIds: [],
     disabledSet: new Set(),
     maintenanceMode: false,
@@ -198,6 +257,7 @@ const state = {
     updatedByUsername: '',
     updatedAtMs: 0,
   },
+  spotlightExpiryTimer: null,
   suggest: {
     mode: 'game',
     busy: false,
@@ -337,7 +397,15 @@ const els = {
   openSigninBtn: document.getElementById('open-signin-btn'),
   openSignupBtn: document.getElementById('open-signup-btn'),
   headerUserActions: document.getElementById('header-user-actions'),
+  headerProfileWrap: document.getElementById('header-profile-wrap'),
+  headerProfileBtn: document.getElementById('header-profile-btn'),
+  headerProfileAvatar: document.getElementById('header-profile-avatar'),
   headerUsernameBadge: document.getElementById('header-username-badge'),
+  profileDropdownMenu: document.getElementById('profile-dropdown-menu'),
+  profileMenuAvatar: document.getElementById('profile-menu-avatar'),
+  profileMenuName: document.getElementById('profile-menu-name'),
+  profileMenuSub: document.getElementById('profile-menu-sub'),
+  profileMenuSettingsBtn: document.getElementById('profile-menu-settings-btn'),
   signoutBtn: document.getElementById('signout-btn'),
   accountModal: document.getElementById('account-modal'),
   accountModalTitle: document.getElementById('account-modal-title'),
@@ -345,11 +413,20 @@ const els = {
   accountTabSignup: document.getElementById('account-tab-signup'),
   accountTabSignin: document.getElementById('account-tab-signin'),
   accountForm: document.getElementById('account-form'),
+  accountFirstnameField: document.getElementById('account-firstname-field'),
+  accountFirstnameInput: document.getElementById('account-firstname-input'),
   accountUsernameInput: document.getElementById('account-username-input'),
   accountPasswordInput: document.getElementById('account-password-input'),
   accountErrorBox: document.getElementById('account-error-box'),
   accountCancelBtn: document.getElementById('account-cancel-btn'),
   accountSubmitBtn: document.getElementById('account-submit-btn'),
+  requiredFirstnameModal: document.getElementById('required-firstname-modal'),
+  requiredFirstnameAccountLabel: document.getElementById('required-firstname-account-label'),
+  requiredFirstnameForm: document.getElementById('required-firstname-form'),
+  requiredFirstnameInput: document.getElementById('required-firstname-input'),
+  requiredFirstnameError: document.getElementById('required-firstname-error'),
+  requiredFirstnameSignoutBtn: document.getElementById('required-firstname-signout-btn'),
+  requiredFirstnameSubmitBtn: document.getElementById('required-firstname-submit-btn'),
   openAdminPanelBtn: document.getElementById('open-admin-panel-btn'),
   openAdminPanelLabel: document.getElementById('open-admin-panel-label'),
   adminPanelNotifBadge: document.getElementById('admin-panel-notif-badge'),
@@ -404,13 +481,17 @@ const els = {
   adminAnnounceMessage: document.getElementById('admin-announce-message'),
   adminAnnounceFeedback: document.getElementById('admin-announce-feedback'),
   adminAnnouncePreviewBtn: document.getElementById('admin-announce-preview-btn'),
+  adminAnnounceClearInputsBtn: document.getElementById('admin-announce-clear-inputs-btn'),
   adminAnnounceClearBtn: document.getElementById('admin-announce-clear-btn'),
   adminAnnounceSaveBtn: document.getElementById('admin-announce-save-btn'),
   adminSpotlightSearch: document.getElementById('admin-spotlight-search'),
   adminSpotlightSelect: document.getElementById('admin-spotlight-select'),
   adminSpotlightTagline: document.getElementById('admin-spotlight-tagline'),
+  adminSpotlightExpiresInput: document.getElementById('admin-spotlight-expires-input'),
+  adminSpotlightClearInputsBtn: document.getElementById('admin-spotlight-clear-inputs-btn'),
   adminSpotlightClearBtn: document.getElementById('admin-spotlight-clear-btn'),
   adminSpotlightSaveBtn: document.getElementById('admin-spotlight-save-btn'),
+  adminSpotlightsList: document.getElementById('admin-spotlights-list'),
   adminSpotlightFeedback: document.getElementById('admin-spotlight-feedback'),
   adminDisabledGamesCount: document.getElementById('admin-disabled-games-count'),
   adminDisabledGamesChips: document.getElementById('admin-disabled-games-chips'),
@@ -438,21 +519,56 @@ const els = {
   panelPinSettingsFeedback: document.getElementById('panel-pin-settings-feedback'),
   panelPinRemoveBtn: document.getElementById('panel-pin-remove-btn'),
   panelPinSaveBtn: document.getElementById('panel-pin-save-btn'),
-  siteAnnouncementBanner: document.getElementById('site-announcement-banner'),
-  siteAnnouncementBadge: document.getElementById('site-announcement-badge'),
-  siteAnnouncementTitle: document.getElementById('site-announcement-title'),
-  siteAnnouncementBody: document.getElementById('site-announcement-body'),
-  siteAnnouncementDismissBtn: document.getElementById('site-announcement-dismiss-btn'),
-  siteMaintenanceBanner: document.getElementById('site-maintenance-banner'),
-  siteMaintenanceMessage: document.getElementById('site-maintenance-message'),
   siteAnnouncementModal: document.getElementById('site-announcement-modal'),
   siteAnnouncementModalCard: document.getElementById('site-announcement-modal-card'),
   siteAnnouncementModalBadge: document.getElementById('site-announcement-modal-badge'),
-  siteAnnouncementModalMeta: document.getElementById('site-announcement-modal-meta'),
   siteAnnouncementModalTitle: document.getElementById('site-announcement-modal-title'),
   siteAnnouncementModalBody: document.getElementById('site-announcement-modal-body'),
+  siteAnnouncementModalMeta: document.getElementById('site-announcement-modal-meta'),
   siteAnnouncementModalCloseBtn: document.getElementById('site-announcement-modal-close-btn'),
   siteAnnouncementModalOkBtn: document.getElementById('site-announcement-modal-ok-btn'),
+  siteMaintenanceBanner: document.getElementById('site-maintenance-banner'),
+  siteMaintenanceMessage: document.getElementById('site-maintenance-message'),
+  userSettingsModal: document.getElementById('user-settings-modal'),
+  userSettingsCloseBtn: document.getElementById('user-settings-close-btn'),
+  settingsCurrentAvatar: document.getElementById('settings-current-avatar'),
+  settingsProfileUsername: document.getElementById('settings-profile-username'),
+  settingsProfileRole: document.getElementById('settings-profile-role'),
+  settingsProfileFirstname: document.getElementById('settings-profile-firstname'),
+  avatarPickerStage: document.getElementById('avatar-picker-stage'),
+  avatarFileInput: document.getElementById('avatar-file-input'),
+  avatarChooseBtn: document.getElementById('avatar-choose-btn'),
+  avatarRemoveBtn: document.getElementById('avatar-remove-btn'),
+  avatarErrorBox: document.getElementById('avatar-error-box'),
+  avatarEditorShell: document.getElementById('avatar-editor-shell'),
+  avatarStepTabCrop: document.getElementById('avatar-step-tab-crop'),
+  avatarStepTabReview: document.getElementById('avatar-step-tab-review'),
+  avatarCropStage: document.getElementById('avatar-crop-stage'),
+  avatarCropCanvas: document.getElementById('avatar-crop-canvas'),
+  avatarScaleInput: document.getElementById('avatar-scale-input'),
+  avatarScaleValue: document.getElementById('avatar-scale-value'),
+  avatarCropResetBtn: document.getElementById('avatar-crop-reset-btn'),
+  avatarCropCancelBtn: document.getElementById('avatar-crop-cancel-btn'),
+  avatarCropNextBtn: document.getElementById('avatar-crop-next-btn'),
+  avatarReviewStage: document.getElementById('avatar-review-stage'),
+  avatarReviewImgLg: document.getElementById('avatar-review-img-lg'),
+  avatarReviewImgSm: document.getElementById('avatar-review-img-sm'),
+  avatarReviewNamePreview: document.getElementById('avatar-review-name-preview'),
+  avatarReviewFeedback: document.getElementById('avatar-review-feedback'),
+  avatarReviewBackBtn: document.getElementById('avatar-review-back-btn'),
+  avatarReviewCancelBtn: document.getElementById('avatar-review-cancel-btn'),
+  avatarConfirmSaveBtn: document.getElementById('avatar-confirm-save-btn'),
+  settingsFirstnameForm: document.getElementById('settings-firstname-form'),
+  settingsFirstnameInput: document.getElementById('settings-firstname-input'),
+  settingsFirstnameSaveBtn: document.getElementById('settings-firstname-save-btn'),
+  settingsFirstnameFeedback: document.getElementById('settings-firstname-feedback'),
+  settingBgVideoToggle: document.getElementById('setting-bg-video-toggle'),
+  settingCompactGridToggle: document.getElementById('setting-compact-grid-toggle'),
+  settingPauseCarouselToggle: document.getElementById('setting-pause-carousel-toggle'),
+  settingShowSavedStripToggle: document.getElementById('setting-show-saved-strip-toggle'),
+  settingsWhatsnewBtn: document.getElementById('settings-whatsnew-btn'),
+  settingsTourBtn: document.getElementById('settings-tour-btn'),
+  settingsSignoutBtn: document.getElementById('settings-signout-btn'),
   heroSuggestGameBtn: document.getElementById('hero-suggest-game-btn'),
   catalogSuggestGameBtn: document.getElementById('catalog-suggest-game-btn'),
   footerSuggestGameBtn: document.getElementById('footer-suggest-game-btn'),
@@ -555,6 +671,67 @@ function loadLocalStorageState() {
     }
   } catch {
     state.saves = {};
+  }
+
+  try {
+    const prefsRaw = localStorage.getItem(STORAGE_USER_PREFS_KEY);
+    if (prefsRaw) {
+      const parsedPrefs = JSON.parse(prefsRaw);
+      if (parsedPrefs && typeof parsedPrefs === 'object') {
+        state.prefs = {
+          animatedWallpaper: parsedPrefs.animatedWallpaper !== false,
+          compactGrid: Boolean(parsedPrefs.compactGrid),
+          pauseCarousel: Boolean(parsedPrefs.pauseCarousel),
+          showSavedStrip: parsedPrefs.showSavedStrip !== false,
+        };
+      }
+    }
+  } catch {
+    // Use defaults
+  }
+}
+
+function saveUserPrefs() {
+  try {
+    localStorage.setItem(STORAGE_USER_PREFS_KEY, JSON.stringify(state.prefs));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+function applyUserPrefsToUI({ rerenderCatalog = false } = {}) {
+  const { animatedWallpaper, compactGrid, pauseCarousel } = state.prefs;
+
+  if (els.wallpaperVideo) {
+    els.wallpaperVideo.classList.toggle('is-visible', animatedWallpaper);
+    if (!animatedWallpaper) {
+      setWallpaperPaused(true);
+    } else if (!state.activeGameId && state.heroInView && !document.hidden) {
+      setWallpaperPaused(false);
+    }
+  }
+
+  state.featuredPaused = Boolean(pauseCarousel);
+  if (pauseCarousel) {
+    stopFeaturedAutoScroll();
+    restartFeaturedProgressBar();
+  } else if (!state.activeGameId && state.heroInView && !document.hidden) {
+    startFeaturedAutoScroll();
+  }
+
+  if (els.gamesGrid) {
+    els.gamesGrid.className = compactGrid
+      ? 'mt-5 sm:mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5'
+      : 'mt-5 sm:mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6';
+  }
+
+  if (els.settingBgVideoToggle) els.settingBgVideoToggle.checked = animatedWallpaper;
+  if (els.settingCompactGridToggle) els.settingCompactGridToggle.checked = compactGrid;
+  if (els.settingPauseCarouselToggle) els.settingPauseCarouselToggle.checked = pauseCarousel;
+  if (els.settingShowSavedStripToggle) els.settingShowSavedStripToggle.checked = state.prefs.showSavedStrip;
+
+  if (rerenderCatalog) {
+    renderCatalog();
   }
 }
 
@@ -980,21 +1157,28 @@ function isBlockedByMaintenance() {
   return Boolean(state.siteSettings && state.siteSettings.maintenanceMode && !hasStaffPanelAccess());
 }
 
+function getActiveSpotlights(nowMs = Date.now()) {
+  const list = Array.isArray(state.siteSettings && state.siteSettings.spotlights)
+    ? state.siteSettings.spotlights
+    : [];
+  return list.filter((sp) => sp && sp.gameId && (!sp.expiresAtMs || sp.expiresAtMs > nowMs));
+}
+
 function getFeaturedGames() {
   const picked = [];
   const usedIds = new Set();
+  const activeSpotlights = getActiveSpotlights();
 
-  const spotlightId = state.siteSettings && state.siteSettings.featuredGameId;
-  if (spotlightId && !isGameDisabled(spotlightId)) {
-    const spotlightMatch = state.games.find((g) => g.id === spotlightId);
+  activeSpotlights.forEach((sp) => {
+    if (!sp || !sp.gameId || isGameDisabled(sp.gameId) || usedIds.has(sp.gameId)) return;
+    const spotlightMatch = state.games.find((g) => g.id === sp.gameId);
     if (spotlightMatch) {
       picked.push(spotlightMatch);
       usedIds.add(spotlightMatch.id);
     }
-  }
+  });
 
   FEATURED_GAME_IDS.forEach((id) => {
-    if (picked.length >= 5) return;
     const match = state.games.find((g) => g.id === id);
     if (match && !usedIds.has(match.id) && !isGameDisabled(match.id)) {
       picked.push(match);
@@ -1002,11 +1186,13 @@ function getFeaturedGames() {
     }
   });
 
-  for (const game of state.games) {
-    if (picked.length >= 5) break;
-    if (!usedIds.has(game.id) && !isGameDisabled(game.id)) {
-      picked.push(game);
-      usedIds.add(game.id);
+  if (picked.length === 0) {
+    for (const game of state.games) {
+      if (!usedIds.has(game.id) && !isGameDisabled(game.id)) {
+        picked.push(game);
+        usedIds.add(game.id);
+        if (picked.length >= 5) break;
+      }
     }
   }
 
@@ -1016,7 +1202,7 @@ function getFeaturedGames() {
     }
   }
 
-  return picked.slice(0, 5);
+  return picked;
 }
 
 function restartFeaturedProgressBar() {
@@ -1143,7 +1329,7 @@ function startFeaturedAutoScroll() {
   }, FEATURED_AUTO_MS);
 }
 
-function createFeaturedSlideElement(game) {
+function createFeaturedSlideElement(game, activeSpotlights = getActiveSpotlights()) {
   const slide = document.createElement('div');
   slide.className = 'featured-slide relative w-full h-full shrink-0 flex items-center justify-center group';
 
@@ -1163,11 +1349,10 @@ function createFeaturedSlideElement(game) {
   const textWrap = document.createElement('div');
   const kicker = document.createElement('p');
   kicker.className = 'featured-slide-kicker text-xs font-medium text-amber-400';
-  const isStaffSpotlight =
-    state.siteSettings && state.siteSettings.featuredGameId === game.id;
-  if (isStaffSpotlight && state.siteSettings.featuredTagline) {
-    kicker.textContent = `Staff Spotlight · ${state.siteSettings.featuredTagline} · ${game.category}`;
-  } else if (isStaffSpotlight) {
+  const matchedSpotlight = activeSpotlights.find((sp) => sp.gameId === game.id) || null;
+  if (matchedSpotlight && matchedSpotlight.tagline) {
+    kicker.textContent = `Staff Spotlight · ${matchedSpotlight.tagline} · ${game.category}`;
+  } else if (matchedSpotlight) {
     kicker.textContent = `Staff Spotlight · ${game.category}`;
   } else {
     kicker.textContent = `Featured Pick · ${game.category}`;
@@ -1243,7 +1428,7 @@ function renderFeaturedCarousel() {
     els.featuredDots.appendChild(dotBtn);
   });
 
-  // Append a clone of the 1st slide at the end so sliding past game #5 glides seamlessly to game #1
+  // Append a clone of the 1st slide at the end so sliding past the last featured game glides seamlessly back to #1
   if (state.featuredGames.length > 1) {
     const cloneSlide = createFeaturedSlideElement(state.featuredGames[0]);
     cloneSlide.setAttribute('aria-hidden', 'true');
@@ -1561,7 +1746,7 @@ function confirmDeleteAllSaves() {
 }
 
 function renderSavedGames() {
-  if (state.activeGameId) {
+  if (state.activeGameId || !state.prefs.showSavedStrip) {
     els.savedGrid.replaceChildren();
     els.savedSection.classList.add('hidden');
     return;
@@ -1815,8 +2000,11 @@ function createCatalogCardElement(game, idxInBatch) {
   thumbBtn.appendChild(buildThumbnailContainer(game));
   thumbBtn.addEventListener('click', () => launchGame(game.id));
 
+  const compact = Boolean(state.prefs && state.prefs.compactGrid);
   const body = document.createElement('div');
-  body.className = 'flex flex-1 flex-col justify-between p-3 sm:p-5';
+  body.className = compact
+    ? 'flex flex-1 flex-col justify-between p-2.5 sm:p-3.5'
+    : 'flex flex-1 flex-col justify-between p-3 sm:p-5';
 
   const top = document.createElement('div');
 
@@ -1825,12 +2013,15 @@ function createCatalogCardElement(game, idxInBatch) {
   meta.textContent = buildCatalogCardMetaText(game, savedInfo, isFav);
 
   const title = document.createElement('h3');
-  title.className =
-    'mt-1 sm:mt-1.5 font-display text-sm sm:text-lg font-bold text-slate-50 leading-snug line-clamp-2 sm:line-clamp-none group-hover:text-amber-200 transition-colors';
+  title.className = compact
+    ? 'mt-1 font-display text-xs sm:text-sm font-bold text-slate-50 leading-snug line-clamp-2 group-hover:text-amber-200 transition-colors'
+    : 'mt-1 sm:mt-1.5 font-display text-sm sm:text-lg font-bold text-slate-50 leading-snug line-clamp-2 sm:line-clamp-none group-hover:text-amber-200 transition-colors';
   title.textContent = game.title;
 
   const desc = document.createElement('p');
-  desc.className = 'mt-1.5 sm:mt-2 text-[11px] sm:text-xs leading-relaxed text-slate-400 line-clamp-2';
+  desc.className = compact
+    ? 'mt-1 text-[11px] leading-snug text-slate-400 line-clamp-1'
+    : 'mt-1.5 sm:mt-2 text-[11px] sm:text-xs leading-relaxed text-slate-400 line-clamp-2';
   desc.textContent = game.description || '';
 
   top.appendChild(meta);
@@ -1845,7 +2036,9 @@ function createCatalogCardElement(game, idxInBatch) {
   top.appendChild(desc);
 
   const footer = document.createElement('div');
-  footer.className = 'mt-3.5 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 sm:gap-2';
+  footer.className = compact
+    ? 'mt-2.5 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5'
+    : 'mt-3.5 sm:mt-5 pt-3 sm:pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5 sm:gap-2';
 
   const playBtn = document.createElement('button');
   playBtn.type = 'button';
@@ -2388,7 +2581,7 @@ function wireEvents() {
       stopFeaturedAutoScroll();
     });
     els.featuredCarousel.addEventListener('mouseleave', () => {
-      state.featuredPaused = false;
+      state.featuredPaused = Boolean(state.prefs.pauseCarousel);
       startFeaturedAutoScroll();
     });
     els.featuredCarousel.addEventListener('focusin', () => {
@@ -2397,7 +2590,7 @@ function wireEvents() {
     });
     els.featuredCarousel.addEventListener('focusout', (e) => {
       if (!els.featuredCarousel.contains(e.relatedTarget)) {
-        state.featuredPaused = false;
+        state.featuredPaused = Boolean(state.prefs.pauseCarousel);
         startFeaturedAutoScroll();
       }
     });
@@ -2499,12 +2692,19 @@ function wireEvents() {
   }
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (isRequiredFirstNameModalOpen()) {
+        return;
+      }
       if (state.walkthrough.active) {
         stopWalkthrough({ skipped: true });
       } else if (isWhatsNewModalOpen()) {
         closeWhatsNewModal();
       } else if (isSiteAnnouncementModalOpen()) {
         closeSiteAnnouncementModal();
+      } else if (els.profileDropdownMenu && !els.profileDropdownMenu.classList.contains('hidden')) {
+        toggleProfileDropdown(false);
+      } else if (els.userSettingsModal && !els.userSettingsModal.classList.contains('hidden') && !state.avatarEditor.busy) {
+        closeUserSettingsModal();
       } else if (els.walkthroughPromptModal && !els.walkthroughPromptModal.classList.contains('hidden')) {
         closeWalkthroughPromptModal();
         markWalkthroughDone();
@@ -2529,6 +2729,172 @@ function wireEvents() {
       }
     }
   });
+
+  document.addEventListener('click', (e) => {
+    if (
+      els.profileDropdownMenu &&
+      !els.profileDropdownMenu.classList.contains('hidden') &&
+      els.headerProfileWrap &&
+      !els.headerProfileWrap.contains(e.target)
+    ) {
+      toggleProfileDropdown(false);
+    }
+  });
+
+  if (els.headerProfileBtn) {
+    els.headerProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleProfileDropdown();
+    });
+  }
+  if (els.profileMenuSettingsBtn) {
+    els.profileMenuSettingsBtn.addEventListener('click', () => {
+      toggleProfileDropdown(false);
+      openUserSettingsModal();
+    });
+  }
+  if (els.userSettingsCloseBtn) {
+    els.userSettingsCloseBtn.addEventListener('click', () => {
+      if (!state.avatarEditor.busy) closeUserSettingsModal();
+    });
+  }
+  if (els.userSettingsModal) {
+    els.userSettingsModal.addEventListener('click', (e) => {
+      if (e.target === els.userSettingsModal && !state.avatarEditor.busy) {
+        closeUserSettingsModal();
+      }
+    });
+  }
+  if (els.avatarChooseBtn && els.avatarFileInput) {
+    els.avatarChooseBtn.addEventListener('click', () => {
+      if (!state.account.user || state.avatarEditor.busy) return;
+      els.avatarFileInput.click();
+    });
+  }
+  if (els.avatarFileInput) {
+    els.avatarFileInput.addEventListener('change', handleAvatarFileSelection);
+  }
+  if (els.avatarRemoveBtn) {
+    els.avatarRemoveBtn.addEventListener('click', handleRemoveProfilePictureClick);
+  }
+  if (els.avatarScaleInput) {
+    els.avatarScaleInput.addEventListener('input', (e) => {
+      state.avatarEditor.scale = Number(e.target.value) || 1;
+      if (els.avatarScaleValue) {
+        els.avatarScaleValue.textContent = `${state.avatarEditor.scale.toFixed(2)}x`;
+      }
+      clampAvatarCropOffsets();
+      drawAvatarCropCanvas();
+    });
+  }
+  if (els.avatarCropCanvas) {
+    els.avatarCropCanvas.addEventListener('pointerdown', (e) => {
+      if (!state.avatarEditor.img || state.avatarEditor.busy) return;
+      state.avatarEditor.dragging = true;
+      state.avatarEditor.dragStartX = e.clientX;
+      state.avatarEditor.dragStartY = e.clientY;
+      state.avatarEditor.startOffsetX = state.avatarEditor.offsetX;
+      state.avatarEditor.startOffsetY = state.avatarEditor.offsetY;
+      try {
+        els.avatarCropCanvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore pointer capture restrictions
+      }
+    });
+    els.avatarCropCanvas.addEventListener('pointermove', (e) => {
+      if (!state.avatarEditor.dragging) return;
+      const rect = els.avatarCropCanvas.getBoundingClientRect();
+      const ratio = rect.width > 0 ? 240 / rect.width : 1;
+      state.avatarEditor.offsetX =
+        state.avatarEditor.startOffsetX + (e.clientX - state.avatarEditor.dragStartX) * ratio;
+      state.avatarEditor.offsetY =
+        state.avatarEditor.startOffsetY + (e.clientY - state.avatarEditor.dragStartY) * ratio;
+      clampAvatarCropOffsets();
+      drawAvatarCropCanvas();
+    });
+    const endAvatarDrag = (e) => {
+      if (!state.avatarEditor.dragging) return;
+      state.avatarEditor.dragging = false;
+      try {
+        els.avatarCropCanvas.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore pointer release errors
+      }
+    };
+    els.avatarCropCanvas.addEventListener('pointerup', endAvatarDrag);
+    els.avatarCropCanvas.addEventListener('pointercancel', endAvatarDrag);
+  }
+  if (els.avatarCropResetBtn) {
+    els.avatarCropResetBtn.addEventListener('click', resetAvatarCropTransform);
+  }
+  if (els.avatarCropCancelBtn) {
+    els.avatarCropCancelBtn.addEventListener('click', closeAvatarEditor);
+  }
+  if (els.avatarCropNextBtn) {
+    els.avatarCropNextBtn.addEventListener('click', handleAvatarCropNextClick);
+  }
+  if (els.avatarReviewBackBtn) {
+    els.avatarReviewBackBtn.addEventListener('click', () => {
+      if (!state.avatarEditor.busy) setAvatarEditorStep('crop');
+    });
+  }
+  if (els.avatarReviewCancelBtn) {
+    els.avatarReviewCancelBtn.addEventListener('click', () => {
+      if (!state.avatarEditor.busy) closeAvatarEditor();
+    });
+  }
+  if (els.avatarConfirmSaveBtn) {
+    els.avatarConfirmSaveBtn.addEventListener('click', handleConfirmSaveProfilePicture);
+  }
+  if (els.settingsFirstnameForm) {
+    els.settingsFirstnameForm.addEventListener('submit', handleSettingsFirstNameSubmit);
+  }
+  if (els.settingBgVideoToggle) {
+    els.settingBgVideoToggle.addEventListener('change', () => {
+      state.prefs.animatedWallpaper = Boolean(els.settingBgVideoToggle.checked);
+      saveUserPrefs();
+      applyUserPrefsToUI();
+    });
+  }
+  if (els.settingCompactGridToggle) {
+    els.settingCompactGridToggle.addEventListener('change', () => {
+      state.prefs.compactGrid = Boolean(els.settingCompactGridToggle.checked);
+      saveUserPrefs();
+      applyUserPrefsToUI({ rerenderCatalog: true });
+    });
+  }
+  if (els.settingPauseCarouselToggle) {
+    els.settingPauseCarouselToggle.addEventListener('change', () => {
+      state.prefs.pauseCarousel = Boolean(els.settingPauseCarouselToggle.checked);
+      saveUserPrefs();
+      applyUserPrefsToUI();
+    });
+  }
+  if (els.settingShowSavedStripToggle) {
+    els.settingShowSavedStripToggle.addEventListener('change', () => {
+      state.prefs.showSavedStrip = Boolean(els.settingShowSavedStripToggle.checked);
+      saveUserPrefs();
+      renderSavedGames();
+    });
+  }
+  if (els.settingsWhatsnewBtn) {
+    els.settingsWhatsnewBtn.addEventListener('click', () => {
+      closeUserSettingsModal();
+      openWhatsNewModal({ force: true });
+    });
+  }
+  if (els.settingsTourBtn) {
+    els.settingsTourBtn.addEventListener('click', () => {
+      closeUserSettingsModal();
+      startWalkthrough({ force: true });
+    });
+  }
+  if (els.settingsSignoutBtn) {
+    els.settingsSignoutBtn.addEventListener('click', () => {
+      closeUserSettingsModal();
+      handleSignOut();
+    });
+  }
 
   if (els.openSigninBtn) {
     els.openSigninBtn.addEventListener('click', () => openAccountModal('signin'));
@@ -2559,6 +2925,24 @@ function wireEvents() {
   }
   if (els.accountForm) {
     els.accountForm.addEventListener('submit', handleAccountFormSubmit);
+  }
+  if (els.requiredFirstnameForm) {
+    els.requiredFirstnameForm.addEventListener('submit', handleRequiredFirstNameSubmit);
+  }
+  if (els.requiredFirstnameSignoutBtn) {
+    els.requiredFirstnameSignoutBtn.addEventListener('click', () => {
+      if (state.account.requiredFirstnameBusy) return;
+      closeRequiredFirstNameModal();
+      handleSignOut();
+    });
+  }
+  if (els.requiredFirstnameModal) {
+    els.requiredFirstnameModal.addEventListener('click', (e) => {
+      if (e.target === els.requiredFirstnameModal) {
+        setRequiredFirstNameError('Please enter your real first name to continue, or click Sign out.');
+        if (els.requiredFirstnameInput) els.requiredFirstnameInput.focus();
+      }
+    });
   }
 
   [els.heroSuggestGameBtn, els.catalogSuggestGameBtn, els.footerSuggestGameBtn].forEach((btn) => {
@@ -2790,6 +3174,9 @@ function wireEvents() {
   if (els.adminAnnouncePreviewBtn) {
     els.adminAnnouncePreviewBtn.addEventListener('click', handlePreviewAnnouncementClick);
   }
+  if (els.adminAnnounceClearInputsBtn) {
+    els.adminAnnounceClearInputsBtn.addEventListener('click', handleClearAnnouncementInputsClick);
+  }
   if (els.adminAnnounceSaveBtn) {
     els.adminAnnounceSaveBtn.addEventListener('click', handleSaveAnnouncementClick);
   }
@@ -2801,6 +3188,9 @@ function wireEvents() {
       state.admin.spotlightSearch = e.target.value;
       renderSpotlightGameOptions();
     });
+  }
+  if (els.adminSpotlightClearInputsBtn) {
+    els.adminSpotlightClearInputsBtn.addEventListener('click', handleClearSpotlightInputsClick);
   }
   if (els.adminSpotlightSaveBtn) {
     els.adminSpotlightSaveBtn.addEventListener('click', handleSaveSpotlightClick);
@@ -2829,12 +3219,6 @@ function wireEvents() {
   if (els.adminResetMatthewPinBtn) {
     els.adminResetMatthewPinBtn.addEventListener('click', confirmResetAdminMatthewPin);
   }
-  if (els.siteAnnouncementDismissBtn) {
-    els.siteAnnouncementDismissBtn.addEventListener('click', () => {
-      state.announcement.dismissed = true;
-      renderSiteAnnouncementBanner();
-    });
-  }
   if (els.siteAnnouncementModalCloseBtn) {
     els.siteAnnouncementModalCloseBtn.addEventListener('click', closeSiteAnnouncementModal);
   }
@@ -2861,11 +3245,12 @@ function wireEvents() {
 }
 
 function setWallpaperPaused(paused) {
-  state.wallpaper.paused = paused;
+  const effectivePaused = paused || !state.prefs.animatedWallpaper;
+  state.wallpaper.paused = effectivePaused;
   const video = els.wallpaperVideo;
   if (!video) return;
 
-  if (paused) {
+  if (effectivePaused) {
     video.pause();
     return;
   }
@@ -2886,7 +3271,7 @@ function initWallpaperLooper() {
   video.playsInline = true;
 
   const ensurePlaying = () => {
-    if (state.wallpaper.paused || state.activeGameId || !state.heroInView || document.hidden) return;
+    if (!state.prefs.animatedWallpaper || state.wallpaper.paused || state.activeGameId || !state.heroInView || document.hidden) return;
     video.muted = true;
     video.loop = true;
     if (video.paused) {
@@ -2897,7 +3282,7 @@ function initWallpaperLooper() {
   video.addEventListener('loadeddata', ensurePlaying);
   video.addEventListener('canplay', ensurePlaying);
   video.addEventListener('ended', () => {
-    if (state.wallpaper.paused) return;
+    if (!state.prefs.animatedWallpaper || state.wallpaper.paused) return;
     video.currentTime = 0;
     video.play().catch(() => {});
   });
@@ -2906,9 +3291,12 @@ function initWallpaperLooper() {
     if (document.hidden) {
       setWallpaperPaused(true);
       stopFeaturedAutoScroll();
-    } else if (!state.activeGameId && state.heroInView) {
-      setWallpaperPaused(false);
-      startFeaturedAutoScroll();
+    } else {
+      checkExpiredSpotlights();
+      if (!state.activeGameId && state.heroInView) {
+        setWallpaperPaused(false);
+        startFeaturedAutoScroll();
+      }
     }
   });
 
@@ -2922,6 +3310,431 @@ function hasStaffPanelAccess() {
   return Boolean(state.account.user && (state.account.isOwner || state.account.isAdmin));
 }
 
+function renderAvatarBadgeContent(containerEl, photoDataUrl, displayLabel) {
+  if (!containerEl) return;
+  containerEl.replaceChildren();
+  const initial = ((displayLabel || 'P').trim().charAt(0) || 'P').toUpperCase();
+  if (typeof photoDataUrl === 'string' && photoDataUrl.startsWith('data:image/')) {
+    const img = document.createElement('img');
+    img.src = photoDataUrl;
+    img.alt = `${displayLabel || 'User'} profile photo`;
+    img.className = 'h-full w-full object-cover';
+    img.addEventListener('error', () => {
+      containerEl.replaceChildren();
+      containerEl.textContent = initial;
+    });
+    containerEl.appendChild(img);
+    return;
+  }
+  containerEl.textContent = initial;
+}
+
+function toggleProfileDropdown(forceOpen = null) {
+  const menu = els.profileDropdownMenu;
+  const btn = els.headerProfileBtn;
+  if (!menu || !btn) return;
+  const currentlyOpen = !menu.classList.contains('hidden');
+  const nextOpen =
+    forceOpen !== null ? Boolean(forceOpen) : Boolean(state.account.user) && !currentlyOpen;
+  menu.classList.toggle('hidden', !nextOpen);
+  btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+}
+
+function setAvatarError(message) {
+  if (!els.avatarErrorBox) return;
+  if (!message) {
+    els.avatarErrorBox.textContent = '';
+    els.avatarErrorBox.classList.add('hidden');
+    return;
+  }
+  els.avatarErrorBox.textContent = message;
+  els.avatarErrorBox.classList.remove('hidden');
+}
+
+function setAvatarReviewFeedback(message, isError = true) {
+  if (!els.avatarReviewFeedback) return;
+  if (!message) {
+    els.avatarReviewFeedback.textContent = '';
+    els.avatarReviewFeedback.className = 'hidden text-xs';
+    return;
+  }
+  els.avatarReviewFeedback.textContent = message;
+  els.avatarReviewFeedback.className = isError
+    ? 'text-xs text-red-300'
+    : 'text-xs text-emerald-300';
+}
+
+function setSettingsFirstnameFeedback(message, isError = true) {
+  if (!els.settingsFirstnameFeedback) return;
+  if (!message) {
+    els.settingsFirstnameFeedback.textContent = '';
+    els.settingsFirstnameFeedback.className = 'hidden text-xs';
+    return;
+  }
+  els.settingsFirstnameFeedback.textContent = message;
+  els.settingsFirstnameFeedback.className = isError
+    ? 'text-xs text-red-300'
+    : 'text-xs text-emerald-300';
+}
+
+function revokeAvatarEditorObjectUrl() {
+  if (state.avatarEditor.objectUrl) {
+    try {
+      URL.revokeObjectURL(state.avatarEditor.objectUrl);
+    } catch {
+      // Ignore cleanup warnings
+    }
+    state.avatarEditor.objectUrl = '';
+  }
+}
+
+function setAvatarEditorStep(step) {
+  const normalized = step === 'review' ? 'review' : 'crop';
+  state.avatarEditor.activeStep = normalized;
+  const isCrop = normalized === 'crop';
+
+  const activeCls = 'px-3 py-2 text-center text-xs font-bold rounded-lg bg-amber-400 text-slate-950';
+  const inactiveCls =
+    'px-3 py-2 text-center text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+
+  if (els.avatarStepTabCrop) els.avatarStepTabCrop.className = isCrop ? activeCls : inactiveCls;
+  if (els.avatarStepTabReview) els.avatarStepTabReview.className = !isCrop ? activeCls : inactiveCls;
+  if (els.avatarCropStage) els.avatarCropStage.classList.toggle('hidden', !isCrop);
+  if (els.avatarReviewStage) els.avatarReviewStage.classList.toggle('hidden', isCrop);
+  setAvatarReviewFeedback('');
+}
+
+function getAvatarCropMetrics(size = 240) {
+  const img = state.avatarEditor.img;
+  if (!img || !img.naturalWidth || !img.naturalHeight) {
+    return { drawW: size, drawH: size, maxX: 0, maxY: 0 };
+  }
+  const baseScale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+  const totalScale = baseScale * (state.avatarEditor.scale || 1);
+  const drawW = img.naturalWidth * totalScale;
+  const drawH = img.naturalHeight * totalScale;
+  const maxX = Math.max(0, (drawW - size) / 2);
+  const maxY = Math.max(0, (drawH - size) / 2);
+  return { drawW, drawH, maxX, maxY };
+}
+
+function clampAvatarCropOffsets() {
+  const { maxX, maxY } = getAvatarCropMetrics(240);
+  state.avatarEditor.offsetX = Math.max(-maxX, Math.min(maxX, state.avatarEditor.offsetX));
+  state.avatarEditor.offsetY = Math.max(-maxY, Math.min(maxY, state.avatarEditor.offsetY));
+}
+
+function drawAvatarCropCanvas() {
+  const canvas = els.avatarCropCanvas;
+  const img = state.avatarEditor.img;
+  if (!canvas || !img) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const size = 240;
+  clampAvatarCropOffsets();
+  const { drawW, drawH } = getAvatarCropMetrics(size);
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, size, size);
+
+  const drawX = size / 2 + state.avatarEditor.offsetX - drawW / 2;
+  const drawY = size / 2 + state.avatarEditor.offsetY - drawH / 2;
+  ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+  // Dim area outside circular avatar preview
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, size, size);
+  ctx.arc(size / 2, size / 2, size / 2 - 10, 0, Math.PI * 2, true);
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+  ctx.fill('evenodd');
+
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2 - 10, 0, Math.PI * 2);
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function resetAvatarCropTransform() {
+  state.avatarEditor.scale = 1;
+  state.avatarEditor.offsetX = 0;
+  state.avatarEditor.offsetY = 0;
+  if (els.avatarScaleInput) els.avatarScaleInput.value = '1';
+  if (els.avatarScaleValue) els.avatarScaleValue.textContent = '1.00x';
+  drawAvatarCropCanvas();
+}
+
+function exportCroppedAvatarDataUrl() {
+  const img = state.avatarEditor.img;
+  if (!img) return '';
+  const previewRadius = 110; // matches (240 / 2 - 10)
+  const previewScaleRatio = 240 / (previewRadius * 2);
+
+  for (const outSize of [256, 192]) {
+    const out = document.createElement('canvas');
+    out.width = outSize;
+    out.height = outSize;
+    const ctx = out.getContext('2d');
+    if (!ctx) return '';
+
+    const { drawW, drawH } = getAvatarCropMetrics(240);
+    const scaleFactor = (outSize / 240) * previewScaleRatio;
+    const scaledW = drawW * scaleFactor;
+    const scaledH = drawH * scaleFactor;
+    const drawX = outSize / 2 + state.avatarEditor.offsetX * scaleFactor - scaledW / 2;
+    const drawY = outSize / 2 + state.avatarEditor.offsetY * scaleFactor - scaledH / 2;
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, outSize, outSize);
+    ctx.drawImage(img, drawX, drawY, scaledW, scaledH);
+
+    for (const quality of [0.86, 0.72, 0.58]) {
+      const dataUrl = out.toDataURL('image/jpeg', quality);
+      if (dataUrl.length <= 185000) {
+        return dataUrl;
+      }
+    }
+  }
+  return '';
+}
+
+function closeAvatarEditor() {
+  revokeAvatarEditorObjectUrl();
+  state.avatarEditor.img = null;
+  state.avatarEditor.croppedDataUrl = '';
+  state.avatarEditor.dragging = false;
+  state.avatarEditor.busy = false;
+  if (els.avatarEditorShell) els.avatarEditorShell.classList.add('hidden');
+  setAvatarError('');
+  setAvatarReviewFeedback('');
+}
+
+function handleAvatarFileSelection(event) {
+  setAvatarError('');
+  if (!state.account.user) {
+    setAvatarError('Create or sign in to an account first to set a profile picture.');
+    return;
+  }
+  const input = event.target;
+  const file = input && input.files && input.files[0];
+  if (input) input.value = '';
+  if (!file) return;
+
+  const mimeOk = file.type ? AVATAR_ACCEPTED_MIME_TYPES.has(file.type.toLowerCase()) : false;
+  const extOk = !file.type && AVATAR_ACCEPTED_EXT_REGEX.test(file.name || '');
+  if (!mimeOk && !extOk) {
+    setAvatarError('Unsupported file format. Please choose a PNG, JPG/JPEG, or WebP image.');
+    return;
+  }
+
+  if (file.size > AVATAR_MAX_FILE_BYTES) {
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+    setAvatarError(`File size (${sizeMb} MB) exceeds the 5 MB limit. Please pick a smaller image.`);
+    return;
+  }
+
+  revokeAvatarEditorObjectUrl();
+  const objectUrl = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    state.avatarEditor.objectUrl = objectUrl;
+    state.avatarEditor.img = img;
+    state.avatarEditor.croppedDataUrl = '';
+    if (els.avatarEditorShell) els.avatarEditorShell.classList.remove('hidden');
+    setAvatarEditorStep('crop');
+    resetAvatarCropTransform();
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(objectUrl);
+    setAvatarError('Could not load that image. Please choose a valid PNG, JPG, or WebP photo.');
+  };
+  img.src = objectUrl;
+}
+
+function handleAvatarCropNextClick() {
+  if (!state.account.user || !state.avatarEditor.img) return;
+  const dataUrl = exportCroppedAvatarDataUrl();
+  if (!dataUrl) {
+    setAvatarError('Unable to process that crop. Please try another photo.');
+    return;
+  }
+  state.avatarEditor.croppedDataUrl = dataUrl;
+  if (els.avatarReviewImgLg) els.avatarReviewImgLg.src = dataUrl;
+  if (els.avatarReviewImgSm) els.avatarReviewImgSm.src = dataUrl;
+  if (els.avatarReviewNamePreview) {
+    els.avatarReviewNamePreview.textContent =
+      state.account.firstName || state.account.username || 'Player';
+  }
+  setAvatarEditorStep('review');
+}
+
+function syncUserInAdminAccountsCache() {
+  const uid = state.account.user?.uid;
+  if (!uid || !Array.isArray(state.admin.accounts)) return;
+  const target = state.admin.accounts.find((a) => a.uid === uid);
+  if (target) {
+    target.firstName = state.account.firstName || '';
+    target.photoDataUrl = state.account.photoDataUrl || '';
+    if (isAdminPanelOpen() && state.admin.activeTab === 'accounts') {
+      renderAdminAccountsList();
+      if (state.admin.selectedUid === uid) {
+        renderAdminInspector();
+      }
+    }
+  }
+}
+
+async function handleConfirmSaveProfilePicture() {
+  if (!state.account.user || !state.avatarEditor.croppedDataUrl || state.avatarEditor.busy) return;
+  state.avatarEditor.busy = true;
+  if (els.avatarConfirmSaveBtn) {
+    els.avatarConfirmSaveBtn.disabled = true;
+    els.avatarConfirmSaveBtn.textContent = 'Saving...';
+  }
+  if (els.avatarReviewBackBtn) els.avatarReviewBackBtn.disabled = true;
+  if (els.avatarReviewCancelBtn) els.avatarReviewCancelBtn.disabled = true;
+  setAvatarReviewFeedback('');
+
+  try {
+    const savedUrl = await updateUserProfilePhoto(
+      state.account.user.uid,
+      state.avatarEditor.croppedDataUrl
+    );
+    state.account.photoDataUrl = savedUrl;
+    syncUserInAdminAccountsCache();
+    updateAccountHeaderUI();
+    refreshUserSettingsUI();
+    closeAvatarEditor();
+    showToastNotification(
+      'Profile Picture Updated',
+      'Your new profile picture is now visible on your profile and to staff.',
+      3800
+    );
+  } catch (err) {
+    setAvatarReviewFeedback(
+      err instanceof Error ? err.message : 'Unable to save profile picture.',
+      true
+    );
+  } finally {
+    state.avatarEditor.busy = false;
+    if (els.avatarConfirmSaveBtn) {
+      els.avatarConfirmSaveBtn.disabled = false;
+      els.avatarConfirmSaveBtn.textContent = 'Set profile picture';
+    }
+    if (els.avatarReviewBackBtn) els.avatarReviewBackBtn.disabled = false;
+    if (els.avatarReviewCancelBtn) els.avatarReviewCancelBtn.disabled = false;
+  }
+}
+
+async function handleRemoveProfilePictureClick() {
+  if (!state.account.user || state.avatarEditor.busy) return;
+  state.avatarEditor.busy = true;
+  if (els.avatarRemoveBtn) {
+    els.avatarRemoveBtn.disabled = true;
+    els.avatarRemoveBtn.textContent = 'Removing...';
+  }
+  setAvatarError('');
+  try {
+    await updateUserProfilePhoto(state.account.user.uid, '');
+    state.account.photoDataUrl = '';
+    syncUserInAdminAccountsCache();
+    updateAccountHeaderUI();
+    refreshUserSettingsUI();
+  } catch (err) {
+    setAvatarError(err instanceof Error ? err.message : 'Unable to remove profile picture.');
+  } finally {
+    state.avatarEditor.busy = false;
+    if (els.avatarRemoveBtn) {
+      els.avatarRemoveBtn.disabled = false;
+      els.avatarRemoveBtn.textContent = 'Remove';
+    }
+  }
+}
+
+async function handleSettingsFirstNameSubmit(event) {
+  event.preventDefault();
+  if (!state.account.user) return;
+  const rawName = els.settingsFirstnameInput ? els.settingsFirstnameInput.value : '';
+  const check = validateFirstName(rawName);
+  if (!check.ok) {
+    setSettingsFirstnameFeedback(check.error, true);
+    return;
+  }
+  setSettingsFirstnameFeedback('Saving first name...', false);
+  if (els.settingsFirstnameSaveBtn) els.settingsFirstnameSaveBtn.disabled = true;
+  try {
+    const savedName = await updateUserFirstName(state.account.user.uid, check.firstName);
+    state.account.firstName = savedName;
+    syncUserInAdminAccountsCache();
+    updateAccountHeaderUI();
+    refreshUserSettingsUI();
+    setSettingsFirstnameFeedback(`Saved first name "${savedName}".`, false);
+  } catch (err) {
+    setSettingsFirstnameFeedback(
+      err instanceof Error ? err.message : 'Unable to save first name.',
+      true
+    );
+  } finally {
+    if (els.settingsFirstnameSaveBtn) els.settingsFirstnameSaveBtn.disabled = false;
+  }
+}
+
+function refreshUserSettingsUI() {
+  if (!state.account.user) return;
+  const label = state.account.firstName || state.account.username || 'Player';
+  renderAvatarBadgeContent(els.settingsCurrentAvatar, state.account.photoDataUrl, label);
+  if (els.settingsProfileUsername) {
+    els.settingsProfileUsername.textContent = state.account.username || 'Player';
+  }
+  if (els.settingsProfileRole) {
+    els.settingsProfileRole.textContent = state.account.isOwner
+      ? 'Owner'
+      : state.account.isAdmin
+        ? 'Admin'
+        : 'Player';
+  }
+  if (els.settingsProfileFirstname) {
+    els.settingsProfileFirstname.textContent = state.account.firstName
+      ? `First name: ${state.account.firstName}`
+      : 'First name: Not set yet';
+  }
+  if (els.settingsFirstnameInput) {
+    els.settingsFirstnameInput.value = state.account.firstName || '';
+  }
+  if (els.avatarRemoveBtn) {
+    els.avatarRemoveBtn.classList.toggle('hidden', !state.account.photoDataUrl);
+  }
+  applyUserPrefsToUI();
+}
+
+function openUserSettingsModal() {
+  if (!state.account.user) {
+    openAccountModal('signup');
+    return;
+  }
+  if (!els.userSettingsModal) return;
+  toggleProfileDropdown(false);
+  closeAvatarEditor();
+  setSettingsFirstnameFeedback('');
+  refreshUserSettingsUI();
+  els.userSettingsModal.classList.remove('hidden');
+  if (els.userSettingsCloseBtn) {
+    els.userSettingsCloseBtn.focus();
+  }
+}
+
+function closeUserSettingsModal() {
+  closeAvatarEditor();
+  setSettingsFirstnameFeedback('');
+  if (els.userSettingsModal) {
+    els.userSettingsModal.classList.add('hidden');
+  }
+}
+
 function updateAccountHeaderUI() {
   const isSignedIn = Boolean(state.account.user);
   const showPanelBtn = Boolean(isSignedIn && (state.account.isOwner || state.account.isAdmin));
@@ -2930,6 +3743,11 @@ function updateAccountHeaderUI() {
   }
   if (els.headerUserActions) {
     els.headerUserActions.classList.toggle('hidden', !isSignedIn);
+  }
+  if (!isSignedIn) {
+    toggleProfileDropdown(false);
+    closeUserSettingsModal();
+    closeRequiredFirstNameModal();
   }
   if (els.openAdminPanelBtn) {
     els.openAdminPanelBtn.classList.toggle('hidden', !showPanelBtn);
@@ -2941,6 +3759,29 @@ function updateAccountHeaderUI() {
     }
   }
   updateStaffNotificationUI();
+
+  const avatarLabel = state.account.firstName || state.account.username || 'P';
+  if (els.headerProfileAvatar) {
+    renderAvatarBadgeContent(els.headerProfileAvatar, state.account.photoDataUrl, avatarLabel);
+  }
+  if (els.profileMenuAvatar) {
+    renderAvatarBadgeContent(els.profileMenuAvatar, state.account.photoDataUrl, avatarLabel);
+  }
+  if (els.profileMenuName) {
+    els.profileMenuName.textContent = !isSignedIn
+      ? 'Guest'
+      : state.account.firstName
+        ? `${state.account.firstName} (@${state.account.username})`
+        : state.account.username || 'Player';
+  }
+  if (els.profileMenuSub) {
+    els.profileMenuSub.textContent = state.account.isOwner
+      ? 'Owner Account'
+      : state.account.isAdmin
+        ? 'Admin Account'
+        : 'Player Account';
+  }
+
   if (els.headerUsernameBadge) {
     if (!isSignedIn) {
       els.headerUsernameBadge.textContent = '';
@@ -2979,6 +3820,7 @@ function setAccountBusy(busy) {
   if (els.accountCancelBtn) els.accountCancelBtn.disabled = busy;
   if (els.accountTabSignup) els.accountTabSignup.disabled = busy;
   if (els.accountTabSignin) els.accountTabSignin.disabled = busy;
+  if (els.accountFirstnameInput) els.accountFirstnameInput.disabled = busy;
   if (els.accountUsernameInput) els.accountUsernameInput.disabled = busy;
   if (els.accountPasswordInput) els.accountPasswordInput.disabled = busy;
 }
@@ -2994,7 +3836,7 @@ function setAccountModalMode(mode) {
   }
   if (els.accountModalSubtitle) {
     els.accountModalSubtitle.textContent = isSignup
-      ? 'Pick a username and password to keep all your game saves and favorites synced.'
+      ? 'Enter your real first name and pick a username and password to keep all your game saves synced.'
       : 'Enter your username and password to restore your saved games and favorites.';
   }
 
@@ -3011,6 +3853,13 @@ function setAccountModalMode(mode) {
     els.accountTabSignin.className = !isSignup ? activeTabCls : inactiveTabCls;
     els.accountTabSignin.setAttribute('aria-selected', !isSignup ? 'true' : 'false');
   }
+  if (els.accountFirstnameField) {
+    els.accountFirstnameField.classList.toggle('hidden', !isSignup);
+    els.accountFirstnameField.style.display = isSignup ? '' : 'none';
+  }
+  if (els.accountFirstnameInput) {
+    els.accountFirstnameInput.required = isSignup;
+  }
   if (els.accountPasswordInput) {
     els.accountPasswordInput.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
     els.accountPasswordInput.placeholder = isSignup ? 'At least 6 characters' : 'Enter your password';
@@ -3020,23 +3869,140 @@ function setAccountModalMode(mode) {
   }
 }
 
+function isRequiredFirstNameModalOpen() {
+  return Boolean(
+    els.requiredFirstnameModal && !els.requiredFirstnameModal.classList.contains('hidden')
+  );
+}
+
+function setRequiredFirstNameError(message) {
+  if (!els.requiredFirstnameError) return;
+  if (!message) {
+    els.requiredFirstnameError.textContent = '';
+    els.requiredFirstnameError.classList.add('hidden');
+  } else {
+    els.requiredFirstnameError.textContent = message;
+    els.requiredFirstnameError.classList.remove('hidden');
+  }
+}
+
+function needsRequiredFirstName() {
+  if (!state.account.user || !state.account.profileLoaded) return false;
+  return !validateFirstName(state.account.firstName).ok;
+}
+
+function openRequiredFirstNameModal() {
+  if (!els.requiredFirstnameModal || !state.account.user) return;
+  toggleProfileDropdown(false);
+  closeUserSettingsModal();
+  setRequiredFirstNameError('');
+  if (els.requiredFirstnameAccountLabel) {
+    const uname = state.account.username || getDisplayUsername(state.account.user);
+    els.requiredFirstnameAccountLabel.textContent = `Signed in as @${uname}`;
+  }
+  if (els.requiredFirstnameInput) {
+    els.requiredFirstnameInput.value = '';
+  }
+  els.requiredFirstnameModal.classList.remove('hidden');
+  if (els.requiredFirstnameInput) {
+    els.requiredFirstnameInput.focus();
+  }
+}
+
+function closeRequiredFirstNameModal() {
+  if (!els.requiredFirstnameModal) return;
+  els.requiredFirstnameModal.classList.add('hidden');
+  setRequiredFirstNameError('');
+  if (els.requiredFirstnameInput) {
+    els.requiredFirstnameInput.value = '';
+  }
+}
+
+function syncRequiredFirstNameGate() {
+  if (needsRequiredFirstName()) {
+    openRequiredFirstNameModal();
+  } else {
+    closeRequiredFirstNameModal();
+  }
+}
+
+async function handleRequiredFirstNameSubmit(event) {
+  event.preventDefault();
+  if (!state.account.user || state.account.requiredFirstnameBusy) return;
+  const rawName = els.requiredFirstnameInput ? els.requiredFirstnameInput.value : '';
+  const check = validateFirstName(rawName);
+  if (!check.ok) {
+    setRequiredFirstNameError(check.error);
+    if (els.requiredFirstnameInput) els.requiredFirstnameInput.focus();
+    return;
+  }
+  setRequiredFirstNameError('');
+  state.account.requiredFirstnameBusy = true;
+  if (els.requiredFirstnameSubmitBtn) {
+    els.requiredFirstnameSubmitBtn.disabled = true;
+    els.requiredFirstnameSubmitBtn.textContent = 'Saving...';
+  }
+  if (els.requiredFirstnameSignoutBtn) {
+    els.requiredFirstnameSignoutBtn.disabled = true;
+  }
+  if (els.requiredFirstnameInput) {
+    els.requiredFirstnameInput.disabled = true;
+  }
+  try {
+    const savedName = await updateUserFirstName(state.account.user.uid, check.firstName);
+    state.account.firstName = savedName;
+    syncUserInAdminAccountsCache();
+    updateAccountHeaderUI();
+    refreshUserSettingsUI();
+    closeRequiredFirstNameModal();
+    showToastNotification(
+      'First Name Saved',
+      `Welcome, ${savedName}! Your account is ready to play.`,
+      3500
+    );
+  } catch (err) {
+    setRequiredFirstNameError(
+      err instanceof Error ? err.message : 'Unable to save your first name right now.'
+    );
+  } finally {
+    state.account.requiredFirstnameBusy = false;
+    if (els.requiredFirstnameSubmitBtn) {
+      els.requiredFirstnameSubmitBtn.disabled = false;
+      els.requiredFirstnameSubmitBtn.textContent = 'Save & Continue';
+    }
+    if (els.requiredFirstnameSignoutBtn) {
+      els.requiredFirstnameSignoutBtn.disabled = false;
+    }
+    if (els.requiredFirstnameInput) {
+      els.requiredFirstnameInput.disabled = false;
+    }
+  }
+}
+
 function openAccountModal(mode = 'signup') {
   if (!els.accountModal) return;
   setAccountModalMode(mode);
+  if (els.accountFirstnameInput) {
+    els.accountFirstnameInput.value = '';
+  }
   if (els.accountPasswordInput) {
     els.accountPasswordInput.value = '';
   }
   els.accountModal.classList.remove('hidden');
-  if (els.accountUsernameInput) {
+  if (mode === 'signup' && els.accountFirstnameInput) {
+    els.accountFirstnameInput.focus();
+  } else if (els.accountUsernameInput) {
     els.accountUsernameInput.focus();
   }
 }
 
 function closeAccountModal({ keepPendingSuggest = false, keepPendingWalkthrough = false } = {}) {
   if (!els.accountModal) return;
-  const wasOpen = !els.accountModal.classList.contains('hidden');
   els.accountModal.classList.add('hidden');
   setAccountError('');
+  if (els.accountFirstnameInput) {
+    els.accountFirstnameInput.value = '';
+  }
   if (els.accountPasswordInput) {
     els.accountPasswordInput.value = '';
   }
@@ -3045,9 +4011,6 @@ function closeAccountModal({ keepPendingSuggest = false, keepPendingWalkthrough 
   }
   if (!keepPendingWalkthrough) {
     state.walkthrough.pendingAfterSignup = false;
-  }
-  if (wasOpen && !keepPendingSuggest && !keepPendingWalkthrough) {
-    maybeShowSiteAnnouncementAfterWhatsNew();
   }
 }
 
@@ -3077,13 +4040,21 @@ function applyAccountDataToWebsite(accountData, user) {
   state.account.lastCloudSyncAt = {};
   persistSavesToStorage();
 
+  const prof = accountData && accountData.profile ? accountData.profile : null;
   state.account.user = user;
-  state.account.username = getDisplayUsername(user, accountData ? accountData.profile : null);
-  state.account.isOwner = isOwnerAccount(accountData ? accountData.profile : null, user);
-  state.account.isAdmin = isStaffAdminAccount(accountData ? accountData.profile : null, user);
-  state.account.role = getAccountRole(accountData ? accountData.profile : null, user);
+  state.account.profileLoaded = Boolean(accountData && 'profile' in accountData);
+  state.account.username = getDisplayUsername(user, prof);
+  state.account.firstName = prof && typeof prof.firstName === 'string' ? prof.firstName : '';
+  state.account.photoDataUrl =
+    prof && typeof prof.photoDataUrl === 'string' && prof.photoDataUrl.startsWith('data:image/')
+      ? prof.photoDataUrl
+      : '';
+  state.account.isOwner = isOwnerAccount(prof, user);
+  state.account.isAdmin = isStaffAdminAccount(prof, user);
+  state.account.role = getAccountRole(prof, user);
   updateAccountHeaderUI();
   updateSuggestAuthUI();
+  syncRequiredFirstNameGate();
 
   if (accountData && accountData.moderation && accountData.moderation.action === 'warned') {
     const warnReason = accountData.moderation.reason || 'Please follow site rules.';
@@ -3110,10 +4081,21 @@ async function handleAccountFormSubmit(event) {
   event.preventDefault();
   if (state.account.busy) return;
 
+  const firstName = els.accountFirstnameInput ? els.accountFirstnameInput.value : '';
   const username = els.accountUsernameInput ? els.accountUsernameInput.value : '';
   const password = els.accountPasswordInput ? els.accountPasswordInput.value : '';
 
   setAccountError('');
+
+  if (state.account.mode === 'signup') {
+    const fnCheck = validateFirstName(firstName);
+    if (!fnCheck.ok) {
+      setAccountError(fnCheck.error);
+      if (els.accountFirstnameInput) els.accountFirstnameInput.focus();
+      return;
+    }
+  }
+
   setAccountBusy(true);
   state.account.suppressNextAuthSync = true;
 
@@ -3121,13 +4103,21 @@ async function handleAccountFormSubmit(event) {
     if (state.account.mode === 'signup') {
       commitActiveGameSave(false, false);
       const guestSnapshot = {
+        firstName,
         favorites: [...state.favorites],
         saves: { ...state.saves },
         storageEntries: collectPgGameStorageEntries(),
       };
       const result = await signUpWithUsername(username, password, guestSnapshot);
       state.account.user = result.user;
+      state.account.profileLoaded = true;
       state.account.username = getDisplayUsername(result.user, result.profile);
+      state.account.firstName =
+        result.profile && typeof result.profile.firstName === 'string' ? result.profile.firstName : '';
+      state.account.photoDataUrl =
+        result.profile && typeof result.profile.photoDataUrl === 'string'
+          ? result.profile.photoDataUrl
+          : '';
       state.account.isOwner = isOwnerAccount(result.profile, result.user);
       state.account.isAdmin = isStaffAdminAccount(result.profile, result.user);
       state.account.role = getAccountRole(result.profile, result.user);
@@ -3198,8 +4188,14 @@ async function handleSignOut() {
   }
 
   stopStaffRealtimeListeners();
+  toggleProfileDropdown(false);
+  closeUserSettingsModal();
+  closeRequiredFirstNameModal();
   state.account.user = null;
+  state.account.profileLoaded = false;
   state.account.username = '';
+  state.account.firstName = '';
+  state.account.photoDataUrl = '';
   state.account.isOwner = false;
   state.account.isAdmin = false;
   state.account.role = 'player';
@@ -3819,7 +4815,20 @@ function renderAdminInspector() {
   const header = document.createElement('div');
   header.className = 'flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-800';
 
+  const identityRow = document.createElement('div');
+  identityRow.className = 'flex items-center gap-3 min-w-0';
+
+  const avatarEl = document.createElement('div');
+  avatarEl.className =
+    'flex h-14 w-14 shrink-0 items-center justify-center rounded-full overflow-hidden bg-amber-400 text-lg font-bold text-slate-950 border-2 border-amber-400/50';
+  renderAvatarBadgeContent(
+    avatarEl,
+    selected.photoDataUrl,
+    selected.firstName || selected.username
+  );
+
   const titleWrap = document.createElement('div');
+  titleWrap.className = 'min-w-0';
   const titleRow = document.createElement('div');
   titleRow.className = 'flex flex-wrap items-center gap-2';
 
@@ -3854,11 +4863,15 @@ function renderAdminInspector() {
 
   const metaEl = document.createElement('p');
   metaEl.className = 'mt-1 text-xs text-slate-400 font-mono';
-  metaEl.textContent = `Joined ${formatAdminDate(selected.createdAtMs)} · ${selected.favorites.length} favorites`;
+  metaEl.textContent = `First name: ${selected.firstName || 'Not provided'} · Joined ${formatAdminDate(
+    selected.createdAtMs
+  )} · ${selected.favorites.length} favorites`;
 
   titleWrap.appendChild(titleRow);
   titleWrap.appendChild(metaEl);
-  header.appendChild(titleWrap);
+  identityRow.appendChild(avatarEl);
+  identityRow.appendChild(titleWrap);
+  header.appendChild(identityRow);
 
   const btnGroup = document.createElement('div');
   btnGroup.className = 'flex flex-wrap items-center gap-2';
@@ -4302,7 +5315,11 @@ function renderAdminAccountsList() {
     if (state.admin.accountsFilter === 'staff' && !a.isOwner && !a.isAdmin) {
       return false;
     }
-    if (q && !a.username.toLowerCase().includes(q)) {
+    if (
+      q &&
+      !a.username.toLowerCase().includes(q) &&
+      !(a.firstName || '').toLowerCase().includes(q)
+    ) {
       return false;
     }
     return true;
@@ -4323,7 +5340,7 @@ function renderAdminAccountsList() {
     const p = document.createElement('p');
     p.className = 'text-xs text-slate-400';
     p.textContent = q
-      ? 'No accounts match that username.'
+      ? 'No accounts match that search.'
       : state.admin.accountsFilter === 'moderated'
         ? 'No moderated accounts right now.'
         : state.admin.accountsFilter === 'staff'
@@ -4346,10 +5363,19 @@ function renderAdminAccountsList() {
     }`;
 
     const topRow = document.createElement('div');
-    topRow.className = 'flex items-center justify-between gap-2';
+    topRow.className = 'flex items-center gap-2.5';
+
+    const avatarEl = document.createElement('div');
+    avatarEl.className =
+      'flex h-9 w-9 shrink-0 items-center justify-center rounded-full overflow-hidden bg-amber-400 text-xs font-bold text-slate-950 border border-amber-400/45';
+    renderAvatarBadgeContent(
+      avatarEl,
+      account.photoDataUrl,
+      account.firstName || account.username
+    );
 
     const info = document.createElement('div');
-    info.className = 'min-w-0';
+    info.className = 'min-w-0 flex-1';
 
     const nameLine = document.createElement('div');
     nameLine.className = 'flex flex-wrap items-center gap-1.5';
@@ -4357,6 +5383,13 @@ function renderAdminAccountsList() {
     nameEl.className = 'text-sm font-semibold text-slate-100 truncate';
     nameEl.textContent = account.username;
     nameLine.appendChild(nameEl);
+
+    if (account.firstName) {
+      const fnBadge = document.createElement('span');
+      fnBadge.className = 'text-[11px] font-medium text-amber-200/90 truncate';
+      fnBadge.textContent = `(${account.firstName})`;
+      nameLine.appendChild(fnBadge);
+    }
 
     if (account.isOwner) {
       const badge = document.createElement('span');
@@ -4383,11 +5416,12 @@ function renderAdminAccountsList() {
     }
 
     const sub = document.createElement('p');
-    sub.className = 'text-[11px] text-slate-400 mt-0.5';
+    sub.className = 'text-[11px] text-slate-400 mt-0.5 truncate';
     sub.textContent = `Joined ${formatAdminDate(account.createdAtMs)} · ${account.favorites.length} favs`;
 
     info.appendChild(nameLine);
     info.appendChild(sub);
+    topRow.appendChild(avatarEl);
     topRow.appendChild(info);
 
     const actions = document.createElement('div');
@@ -5273,54 +6307,8 @@ function getAnnouncementToneStyle(rawTone) {
   };
 }
 
-function renderSiteAnnouncementBanner() {
-  const banner = els.siteAnnouncementBanner;
-  if (!banner) return;
-  const data = state.announcement.data;
-  if (!data || !data.enabled || state.announcement.dismissed || (!data.title && !data.message)) {
-    banner.classList.add('hidden');
-    return;
-  }
-
-  const style = getAnnouncementToneStyle(data.tone);
-  banner.className = style.bannerCls;
-  if (els.siteAnnouncementBadge) {
-    els.siteAnnouncementBadge.className = style.bannerBadgeCls;
-    els.siteAnnouncementBadge.textContent = style.label;
-  }
-
-  if (els.siteAnnouncementTitle) {
-    els.siteAnnouncementTitle.textContent = data.title || 'Announcement';
-  }
-  if (els.siteAnnouncementBody) {
-    els.siteAnnouncementBody.textContent = data.message || '';
-    els.siteAnnouncementBody.classList.toggle('hidden', !data.message);
-  }
-}
-
-function getAnnouncementSignature(data) {
-  if (!data || !data.enabled || (!data.title && !data.message)) return '';
-  return `${data.tone || 'announcement'}|${data.title || ''}|${data.message || ''}`;
-}
-
-function hasSeenAnnouncementThisSession(data) {
-  const sig = getAnnouncementSignature(data);
-  if (!sig) return true;
-  try {
-    return sessionStorage.getItem(SESSION_ANNOUNCEMENT_SEEN_KEY) === sig;
-  } catch {
-    return false;
-  }
-}
-
-function markAnnouncementSeen(data) {
-  const sig = getAnnouncementSignature(data);
-  if (!sig) return;
-  try {
-    sessionStorage.setItem(SESSION_ANNOUNCEMENT_SEEN_KEY, sig);
-  } catch {
-    // Ignore restricted sessionStorage
-  }
+function hasActiveSiteAnnouncement(data) {
+  return Boolean(data && data.enabled && (data.title || data.message));
 }
 
 function isSiteAnnouncementModalOpen() {
@@ -5329,33 +6317,40 @@ function isSiteAnnouncementModalOpen() {
   );
 }
 
-function openSiteAnnouncementModal(data, { markSeen = true } = {}) {
-  if (!els.siteAnnouncementModal || !data || (!data.title && !data.message)) {
+function openSiteAnnouncementModal({ overrideData = null, force = false } = {}) {
+  const modal = els.siteAnnouncementModal;
+  if (!modal) return false;
+  const data = overrideData || state.announcement.data;
+  if (!force && !hasActiveSiteAnnouncement(data)) {
     return false;
   }
-  const style = getAnnouncementToneStyle(data.tone);
+
+  const style = getAnnouncementToneStyle(data ? data.tone : 'announcement');
   if (els.siteAnnouncementModalCard) {
-    els.siteAnnouncementModalCard.className = `w-full max-w-md max-h-[88dvh] flex flex-col rounded-2xl border ${style.modalBorderCls} bg-slate-900 p-5 sm:p-6 shadow-2xl my-auto`;
+    els.siteAnnouncementModalCard.className = `w-full max-w-md rounded-2xl border ${style.modalBorderCls} bg-slate-900 p-5 sm:p-6 shadow-2xl my-auto space-y-4`;
   }
   if (els.siteAnnouncementModalBadge) {
     els.siteAnnouncementModalBadge.className = style.modalBadgeCls;
     els.siteAnnouncementModalBadge.textContent = style.label;
   }
-  if (els.siteAnnouncementModalMeta) {
-    const author = data.updatedByUsername ? `From ${data.updatedByUsername}` : 'Staff Notice';
-    const datePart = data.updatedAtMs ? ` · ${formatAdminDate(data.updatedAtMs)}` : '';
-    els.siteAnnouncementModalMeta.textContent = `${author}${datePart}`;
-  }
   if (els.siteAnnouncementModalTitle) {
-    els.siteAnnouncementModalTitle.textContent = data.title || 'Site Announcement';
+    els.siteAnnouncementModalTitle.textContent =
+      (data && data.title) || 'Site Announcement';
   }
   if (els.siteAnnouncementModalBody) {
-    els.siteAnnouncementModalBody.textContent = data.message || data.title || '';
+    const msg = (data && data.message) || '';
+    els.siteAnnouncementModalBody.textContent = msg;
+    els.siteAnnouncementModalBody.classList.toggle('hidden', !msg);
   }
-  if (markSeen) {
-    markAnnouncementSeen(data);
+  if (els.siteAnnouncementModalMeta) {
+    const parts = [];
+    if (data && data.updatedByUsername) parts.push(`Posted by ${data.updatedByUsername}`);
+    if (data && data.updatedAtMs) parts.push(formatAdminDate(data.updatedAtMs));
+    els.siteAnnouncementModalMeta.textContent = parts.join(' · ');
+    els.siteAnnouncementModalMeta.classList.toggle('hidden', parts.length === 0);
   }
-  els.siteAnnouncementModal.classList.remove('hidden');
+
+  modal.classList.remove('hidden');
   if (els.siteAnnouncementModalOkBtn) {
     els.siteAnnouncementModalOkBtn.focus();
   }
@@ -5364,7 +6359,6 @@ function openSiteAnnouncementModal(data, { markSeen = true } = {}) {
 
 function closeSiteAnnouncementModal() {
   if (!els.siteAnnouncementModal) return;
-  markAnnouncementSeen(state.announcement.data);
   els.siteAnnouncementModal.classList.add('hidden');
   if (state.whatsNew.pendingWelcome) {
     state.whatsNew.pendingWelcome = false;
@@ -5375,36 +6369,19 @@ function closeSiteAnnouncementModal() {
 }
 
 function maybeShowSiteAnnouncementAfterWhatsNew() {
-  const data = state.announcement.data;
-  if (!data || !data.enabled || (!data.title && !data.message)) return false;
-  if (hasSeenAnnouncementThisSession(data)) return false;
-  if (isWhatsNewModalOpen()) return false;
-  if (els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) return false;
-  if (els.panelPinModal && !els.panelPinModal.classList.contains('hidden')) return false;
-  if (els.accountModal && !els.accountModal.classList.contains('hidden')) return false;
-  return openSiteAnnouncementModal(data);
+  if (hasActiveSiteAnnouncement(state.announcement.data)) {
+    return openSiteAnnouncementModal();
+  }
+  return false;
 }
 
-function applyIncomingSiteAnnouncement(data, { allowPopup = true } = {}) {
-  const prevSig = getAnnouncementSignature(state.announcement.data);
-  const nextSig = getAnnouncementSignature(data);
-  if (nextSig && nextSig !== prevSig) {
-    state.announcement.dismissed = false;
-  }
-  state.announcement.data = data;
-  renderSiteAnnouncementBanner();
-  if (allowPopup) {
-    maybeShowSiteAnnouncementAfterWhatsNew();
-  }
-}
-
-async function loadSiteAnnouncementBanner({ allowPopup = true } = {}) {
+async function loadSiteAnnouncementData() {
   const data = await fetchSiteAnnouncement();
-  applyIncomingSiteAnnouncement(data, { allowPopup });
+  state.announcement.data = data;
 }
 
 function startSiteAnnouncementListener() {
-  loadSiteAnnouncementBanner({ allowPopup: true });
+  loadSiteAnnouncementData();
   if (typeof state.announcement.unsub === 'function') {
     try {
       state.announcement.unsub();
@@ -5412,9 +6389,8 @@ function startSiteAnnouncementListener() {
       // Ignore cleanup issues
     }
   }
-  state.announcement.unsub = subscribeToSiteAnnouncement((data, meta) => {
-    const allowPopup = !(meta && meta.hasPendingWrites);
-    applyIncomingSiteAnnouncement(data, { allowPopup });
+  state.announcement.unsub = subscribeToSiteAnnouncement((data) => {
+    state.announcement.data = data;
     state.admin.announcement = data;
     if (isAdminPanelOpen() && state.admin.activeTab === 'tools') {
       updateAnnouncementStatusBadge(data);
@@ -5426,9 +6402,28 @@ function applySiteSettingsData(data) {
   const cleanDisabled = Array.isArray(data && data.disabledGameIds)
     ? data.disabledGameIds.filter((id) => typeof id === 'string')
     : [];
+  const rawSpotlights = Array.isArray(data && data.spotlights) ? data.spotlights : [];
+  const cleanSpotlights = rawSpotlights
+    .filter((sp) => sp && typeof sp.gameId === 'string' && sp.gameId)
+    .map((sp, idx) => ({
+      id: typeof sp.id === 'string' && sp.id ? sp.id : `sp_${idx + 1}_${sp.gameId}`,
+      gameId: sp.gameId,
+      tagline: typeof sp.tagline === 'string' ? sp.tagline : '',
+      expiresAtMs: Number(sp.expiresAtMs) > 0 ? Math.floor(Number(sp.expiresAtMs)) : 0,
+    }));
+  if (cleanSpotlights.length === 0 && data && typeof data.featuredGameId === 'string' && data.featuredGameId) {
+    cleanSpotlights.push({
+      id: 'legacy_1',
+      gameId: data.featuredGameId,
+      tagline: typeof data.featuredTagline === 'string' ? data.featuredTagline : '',
+      expiresAtMs: 0,
+    });
+  }
+
   state.siteSettings = {
-    featuredGameId: data && typeof data.featuredGameId === 'string' ? data.featuredGameId : '',
-    featuredTagline: data && typeof data.featuredTagline === 'string' ? data.featuredTagline : '',
+    featuredGameId: cleanSpotlights[0] ? cleanSpotlights[0].gameId : '',
+    featuredTagline: cleanSpotlights[0] ? cleanSpotlights[0].tagline : '',
+    spotlights: cleanSpotlights,
     disabledGameIds: cleanDisabled,
     disabledSet: new Set(cleanDisabled),
     maintenanceMode: Boolean(data && data.maintenanceMode),
@@ -5438,6 +6433,80 @@ function applySiteSettingsData(data) {
       data && typeof data.updatedByUsername === 'string' ? data.updatedByUsername : '',
     updatedAtMs: data && typeof data.updatedAtMs === 'number' ? data.updatedAtMs : 0,
   };
+}
+
+function formatDatetimeLocalValue(ms) {
+  if (!ms || !Number.isFinite(ms)) return '';
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(
+    d.getMinutes()
+  )}`;
+}
+
+function formatSpotlightExpiryLabel(expiresAtMs) {
+  if (!expiresAtMs) return 'Stays until deleted';
+  const now = Date.now();
+  if (expiresAtMs <= now) return 'Expired — removing...';
+  const diffMin = Math.ceil((expiresAtMs - now) / 60000);
+  const exactStr = new Date(expiresAtMs).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  if (diffMin < 60) return `Auto-removes in ${diffMin}m (${exactStr})`;
+  return `Auto-removes ${exactStr}`;
+}
+
+async function checkExpiredSpotlights() {
+  const list = Array.isArray(state.siteSettings && state.siteSettings.spotlights)
+    ? state.siteSettings.spotlights
+    : [];
+  if (list.length === 0) return;
+
+  const now = Date.now();
+  const hasExpired = list.some((sp) => sp.expiresAtMs > 0 && sp.expiresAtMs <= now);
+  if (!hasExpired) return;
+
+  const remaining = list.filter((sp) => !sp.expiresAtMs || sp.expiresAtMs > now);
+  applySiteSettingsData({
+    ...state.siteSettings,
+    spotlights: remaining,
+    featuredGameId: remaining[0] ? remaining[0].gameId : '',
+    featuredTagline: remaining[0] ? remaining[0].tagline : '',
+  });
+  if (state.games.length > 0) {
+    renderFeaturedCarousel();
+  }
+  if (isAdminPanelOpen() && state.admin.activeTab === 'tools') {
+    renderAdminSpotlightsList();
+    renderSpotlightGameOptions();
+  }
+
+  if (hasStaffPanelAccess()) {
+    try {
+      await saveSiteSettings(
+        {
+          spotlights: remaining,
+          disabledGameIds: state.siteSettings.disabledGameIds || [],
+          maintenanceMode: Boolean(state.siteSettings.maintenanceMode),
+          maintenanceMessage: state.siteSettings.maintenanceMessage || '',
+        },
+        state.account.username || 'Staff'
+      );
+    } catch {
+      // Non-critical background cleanup
+    }
+  }
+}
+
+function startSpotlightExpirationWatcher() {
+  if (state.spotlightExpiryTimer) {
+    clearInterval(state.spotlightExpiryTimer);
+  }
+  state.spotlightExpiryTimer = setInterval(checkExpiredSpotlights, 15000);
 }
 
 function renderSiteMaintenanceBanner() {
@@ -5457,6 +6526,7 @@ function renderSiteMaintenanceBanner() {
 async function loadSiteSettingsConfig() {
   const data = await fetchSiteSettings();
   applySiteSettingsData(data);
+  checkExpiredSpotlights();
   renderSiteMaintenanceBanner();
   if (state.games.length > 0) {
     renderFeaturedCarousel();
@@ -5467,20 +6537,19 @@ async function loadSiteSettingsConfig() {
 function renderSpotlightGameOptions() {
   const select = els.adminSpotlightSelect;
   if (!select) return;
-  const currentSelected = state.siteSettings.featuredGameId || '';
+  const currentVal = select.value || '';
   const search = (state.admin.spotlightSearch || '').trim().toLowerCase();
 
   select.replaceChildren();
   const defOpt = document.createElement('option');
   defOpt.value = '';
-  defOpt.textContent = 'Default (1v1.lol)';
+  defOpt.textContent = 'Choose a game to add to Spotlight...';
   select.appendChild(defOpt);
 
   const sorted = [...state.games].sort((a, b) => a.title.localeCompare(b.title));
   let count = 0;
   for (const game of sorted) {
-    const isPinned = game.id === currentSelected;
-    if (search && !isPinned && !game.title.toLowerCase().includes(search) && !game.id.toLowerCase().includes(search)) {
+    if (search && !game.title.toLowerCase().includes(search) && !game.id.toLowerCase().includes(search)) {
       continue;
     }
     const opt = document.createElement('option');
@@ -5490,13 +6559,225 @@ function renderSpotlightGameOptions() {
     count += 1;
     if (count >= 250 && !search) break;
   }
-  if (currentSelected && ![...select.options].some((o) => o.value === currentSelected)) {
-    const fallbackOpt = document.createElement('option');
-    fallbackOpt.value = currentSelected;
-    fallbackOpt.textContent = currentSelected;
-    select.appendChild(fallbackOpt);
+  if (currentVal && [...select.options].some((o) => o.value === currentVal)) {
+    select.value = currentVal;
+  } else {
+    select.value = '';
   }
-  select.value = currentSelected;
+}
+
+function renderAdminSpotlightsList() {
+  const listEl = els.adminSpotlightsList;
+  if (!listEl) return;
+  listEl.replaceChildren();
+
+  const activeList = getActiveSpotlights();
+  if (els.adminSpotlightClearBtn) {
+    els.adminSpotlightClearBtn.classList.toggle('hidden', activeList.length === 0);
+  }
+
+  if (activeList.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'text-xs text-slate-500';
+    p.textContent = `No custom spotlights added yet. Showing all ${FEATURED_GAME_IDS.length} default featured games.`;
+    listEl.appendChild(p);
+    return;
+  }
+
+  activeList.forEach((sp, idx) => {
+    const game = getGameById(sp.gameId);
+    const titleText = game ? game.title : sp.gameId;
+
+    const card = document.createElement('div');
+    card.className =
+      'rounded-xl border border-amber-400/35 bg-slate-950/75 p-3 space-y-2.5';
+
+    const top = document.createElement('div');
+    top.className = 'flex flex-wrap items-center justify-between gap-2';
+
+    const left = document.createElement('div');
+    left.className = 'flex items-center gap-2.5 min-w-0';
+
+    if (game) {
+      const thumb = document.createElement('img');
+      thumb.alt = titleText;
+      thumb.className =
+        'h-9 w-9 rounded-lg object-contain bg-slate-900 border border-slate-800 p-0.5 shrink-0';
+      attachResilientGameImage(thumb, game, {
+        fallbackClassName:
+          'h-9 w-9 rounded-lg object-cover bg-slate-900 border border-slate-800 shrink-0',
+      });
+      left.appendChild(thumb);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'min-w-0';
+
+    const titleRow = document.createElement('div');
+    titleRow.className = 'flex flex-wrap items-center gap-1.5';
+
+    const slotBadge = document.createElement('span');
+    slotBadge.className =
+      'px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-400 text-slate-950';
+    slotBadge.textContent = `Slide #${idx + 1}`;
+    titleRow.appendChild(slotBadge);
+
+    const nameEl = document.createElement('p');
+    nameEl.className = 'text-xs font-bold text-slate-100 truncate';
+    nameEl.textContent = titleText;
+    titleRow.appendChild(nameEl);
+
+    if (sp.tagline) {
+      const tagEl = document.createElement('span');
+      tagEl.className = 'text-[11px] text-amber-300 truncate';
+      tagEl.textContent = `· ${sp.tagline}`;
+      titleRow.appendChild(tagEl);
+    }
+
+    const expLabel = document.createElement('p');
+    expLabel.className = 'text-[11px] font-mono text-slate-400 mt-0.5';
+    expLabel.textContent = formatSpotlightExpiryLabel(sp.expiresAtMs);
+
+    info.appendChild(titleRow);
+    info.appendChild(expLabel);
+    left.appendChild(info);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className =
+      'btn-tactile px-2.5 py-1 text-[11px] font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-lg cursor-pointer shrink-0';
+    delBtn.textContent = 'Delete';
+    delBtn.addEventListener('click', () => handleDeleteSingleSpotlight(sp.id, titleText));
+
+    top.appendChild(left);
+    top.appendChild(delBtn);
+
+    const timerRow = document.createElement('div');
+    timerRow.className = 'flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80';
+
+    const timerLbl = document.createElement('span');
+    timerLbl.className = 'text-[11px] font-semibold text-slate-300';
+    timerLbl.textContent = 'Auto-remove:';
+
+    const dtInput = document.createElement('input');
+    dtInput.type = 'datetime-local';
+    dtInput.value = formatDatetimeLocalValue(sp.expiresAtMs);
+    dtInput.setAttribute('aria-label', `Auto-remove date and time for ${titleText}`);
+    dtInput.className =
+      'px-2.5 py-1 text-[11px] text-slate-100 bg-slate-900 border border-slate-700 rounded-md focus:outline-none focus:border-amber-400 [color-scheme:dark]';
+
+    const saveTimerBtn = document.createElement('button');
+    saveTimerBtn.type = 'button';
+    saveTimerBtn.className =
+      'btn-tactile px-2.5 py-1 text-[11px] font-semibold text-amber-200 bg-amber-400/10 border border-amber-400/35 hover:bg-amber-400/20 rounded-md cursor-pointer';
+    saveTimerBtn.textContent = 'Save Time';
+    saveTimerBtn.addEventListener('click', () => {
+      const rawVal = dtInput.value ? dtInput.value.trim() : '';
+      if (!rawVal) {
+        handleUpdateSpotlightExpiry(sp.id, titleText, 0);
+        return;
+      }
+      const parsedMs = new Date(rawVal).getTime();
+      if (!Number.isFinite(parsedMs) || parsedMs <= Date.now()) {
+        if (els.adminSpotlightFeedback) {
+          els.adminSpotlightFeedback.textContent = 'Please pick a future date & time for auto-removal.';
+          els.adminSpotlightFeedback.className = 'text-xs text-amber-300';
+        }
+        return;
+      }
+      handleUpdateSpotlightExpiry(sp.id, titleText, parsedMs);
+    });
+
+    const neverBtn = document.createElement('button');
+    neverBtn.type = 'button';
+    neverBtn.className =
+      'btn-tactile px-2 py-1 text-[11px] font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-md cursor-pointer';
+    neverBtn.textContent = 'Keep Until Deleted';
+    neverBtn.addEventListener('click', () => handleUpdateSpotlightExpiry(sp.id, titleText, 0));
+
+    timerRow.appendChild(timerLbl);
+    timerRow.appendChild(dtInput);
+    timerRow.appendChild(saveTimerBtn);
+    if (sp.expiresAtMs > 0) {
+      timerRow.appendChild(neverBtn);
+    }
+
+    card.appendChild(top);
+    card.appendChild(timerRow);
+    listEl.appendChild(card);
+  });
+}
+
+async function persistSpotlightsUpdate(nextSpotlights, feedbackMsg, logTarget, logDetails) {
+  const nextPayload = {
+    spotlights: nextSpotlights,
+    disabledGameIds: state.siteSettings.disabledGameIds || [],
+    maintenanceMode: Boolean(state.siteSettings.maintenanceMode),
+    maintenanceMessage: state.siteSettings.maintenanceMessage || '',
+  };
+  await saveSiteSettings(nextPayload, state.account.username);
+  applySiteSettingsData({
+    ...nextPayload,
+    updatedByUsername: state.account.username,
+    updatedAtMs: Date.now(),
+  });
+  state.featuredIndex = 0;
+  renderFeaturedCarousel();
+  renderSpotlightGameOptions();
+  renderAdminSpotlightsList();
+  if (els.adminSpotlightFeedback && feedbackMsg) {
+    els.adminSpotlightFeedback.textContent = feedbackMsg;
+    els.adminSpotlightFeedback.className = 'text-xs text-emerald-300';
+  }
+  if (logTarget) {
+    recordStaffLog('spotlight', logTarget, logDetails || 'Updated featured spotlights');
+  }
+}
+
+async function handleDeleteSingleSpotlight(spotlightId, titleText) {
+  if (!hasStaffPanelAccess() || !spotlightId) return;
+  if (els.adminSpotlightFeedback) {
+    els.adminSpotlightFeedback.textContent = `Removing "${titleText}" spotlight...`;
+    els.adminSpotlightFeedback.className = 'text-xs text-slate-300';
+  }
+  try {
+    const remaining = getActiveSpotlights().filter((sp) => sp.id !== spotlightId);
+    await persistSpotlightsUpdate(
+      remaining,
+      `Deleted "${titleText}" from custom spotlights.`,
+      titleText,
+      'Deleted featured spotlight'
+    );
+  } catch (err) {
+    if (els.adminSpotlightFeedback) {
+      els.adminSpotlightFeedback.textContent =
+        err instanceof Error ? err.message : 'Unable to delete spotlight.';
+      els.adminSpotlightFeedback.className = 'text-xs text-red-300';
+    }
+  }
+}
+
+async function handleUpdateSpotlightExpiry(spotlightId, titleText, expiresAtMs) {
+  if (!hasStaffPanelAccess() || !spotlightId) return;
+  if (els.adminSpotlightFeedback) {
+    els.adminSpotlightFeedback.textContent = `Updating timer for "${titleText}"...`;
+    els.adminSpotlightFeedback.className = 'text-xs text-slate-300';
+  }
+  try {
+    const updated = getActiveSpotlights().map((sp) =>
+      sp.id === spotlightId ? { ...sp, expiresAtMs } : sp
+    );
+    const msg = expiresAtMs
+      ? `"${titleText}" will auto-remove on ${new Date(expiresAtMs).toLocaleString()}.`
+      : `"${titleText}" will stay in spotlights until deleted.`;
+    await persistSpotlightsUpdate(updated, msg, titleText, msg);
+  } catch (err) {
+    if (els.adminSpotlightFeedback) {
+      els.adminSpotlightFeedback.textContent =
+        err instanceof Error ? err.message : 'Unable to update spotlight timer.';
+      els.adminSpotlightFeedback.className = 'text-xs text-red-300';
+    }
+  }
 }
 
 function renderDisabledGameChips() {
@@ -5628,8 +6909,7 @@ async function toggleGameDisabled(gameId) {
 
   try {
     const nextPayload = {
-      featuredGameId: state.siteSettings.featuredGameId || '',
-      featuredTagline: state.siteSettings.featuredTagline || '',
+      spotlights: getActiveSpotlights(),
       disabledGameIds: nextDisabled,
       maintenanceMode: Boolean(state.siteSettings.maintenanceMode),
       maintenanceMessage: state.siteSettings.maintenanceMessage || '',
@@ -5669,50 +6949,122 @@ async function handleSaveSpotlightClick() {
   if (!hasStaffPanelAccess()) return;
   const pickedId = els.adminSpotlightSelect ? els.adminSpotlightSelect.value : '';
   const tagline = els.adminSpotlightTagline ? els.adminSpotlightTagline.value.trim() : '';
+  const rawExpires = els.adminSpotlightExpiresInput
+    ? els.adminSpotlightExpiresInput.value.trim()
+    : '';
+
+  if (!pickedId) {
+    if (els.adminSpotlightFeedback) {
+      els.adminSpotlightFeedback.textContent = 'Select a game above to add as a Spotlight slide.';
+      els.adminSpotlightFeedback.className = 'text-xs text-amber-300';
+    }
+    return;
+  }
+
+  let expiresAtMs = 0;
+  if (rawExpires) {
+    const parsedMs = new Date(rawExpires).getTime();
+    if (!Number.isFinite(parsedMs) || parsedMs <= Date.now()) {
+      if (els.adminSpotlightFeedback) {
+        els.adminSpotlightFeedback.textContent =
+          'Please pick a future date & time, or click Clear to leave it blank so it stays until deleted.';
+        els.adminSpotlightFeedback.className = 'text-xs text-amber-300';
+      }
+      return;
+    }
+    expiresAtMs = parsedMs;
+  }
+
+  const activeList = getActiveSpotlights();
+  if (activeList.some((sp) => sp.gameId === pickedId)) {
+    if (els.adminSpotlightFeedback) {
+      els.adminSpotlightFeedback.textContent =
+        'That game is already in your active Spotlights list below — adjust its timer or delete it first.';
+      els.adminSpotlightFeedback.className = 'text-xs text-amber-300';
+    }
+    return;
+  }
+  if (activeList.length >= 20) {
+    if (els.adminSpotlightFeedback) {
+      els.adminSpotlightFeedback.textContent = 'Maximum of 20 active spotlights reached. Delete one first.';
+      els.adminSpotlightFeedback.className = 'text-xs text-amber-300';
+    }
+    return;
+  }
 
   if (els.adminSpotlightFeedback) {
-    els.adminSpotlightFeedback.textContent = 'Saving spotlight...';
+    els.adminSpotlightFeedback.textContent = 'Adding spotlight...';
     els.adminSpotlightFeedback.className = 'text-xs text-slate-300';
   }
   try {
-    const nextPayload = {
-      featuredGameId: pickedId,
-      featuredTagline: tagline,
-      disabledGameIds: state.siteSettings.disabledGameIds || [],
-      maintenanceMode: Boolean(state.siteSettings.maintenanceMode),
-      maintenanceMessage: state.siteSettings.maintenanceMessage || '',
+    const newItem = {
+      id: `sp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      gameId: pickedId,
+      tagline,
+      expiresAtMs,
     };
-    await saveSiteSettings(nextPayload, state.account.username);
-    applySiteSettingsData({
-      ...nextPayload,
-      updatedByUsername: state.account.username,
-      updatedAtMs: Date.now(),
-    });
-    state.featuredIndex = 0;
-    renderFeaturedCarousel();
-    renderSpotlightGameOptions();
-    const pickedGame = pickedId ? getGameById(pickedId) : null;
-    const label = pickedGame ? pickedGame.title : 'Default Spotlight';
-    if (els.adminSpotlightFeedback) {
-      els.adminSpotlightFeedback.textContent = pickedId
-        ? `Pinned "${label}" to Spotlight slot #1!`
-        : 'Using default featured spotlight rotation.';
-      els.adminSpotlightFeedback.className = 'text-xs text-emerald-300';
-    }
-    recordStaffLog('spotlight', label, tagline || 'Updated featured spotlight');
+    const nextSpotlights = [newItem, ...activeList];
+    const pickedGame = getGameById(pickedId);
+    const label = pickedGame ? pickedGame.title : pickedId;
+    const expiryNote = expiresAtMs
+      ? ` (auto-removes ${new Date(expiresAtMs).toLocaleString()})`
+      : '';
+    await persistSpotlightsUpdate(
+      nextSpotlights,
+      `Added "${label}" to Featured Spotlights${expiryNote}! Existing featured games stayed on the carousel.`,
+      label,
+      `${tagline || 'Added featured spotlight'}${expiryNote}`
+    );
+    if (els.adminSpotlightSelect) els.adminSpotlightSelect.value = '';
+    if (els.adminSpotlightTagline) els.adminSpotlightTagline.value = '';
+    if (els.adminSpotlightExpiresInput) els.adminSpotlightExpiresInput.value = '';
   } catch (err) {
     if (els.adminSpotlightFeedback) {
       els.adminSpotlightFeedback.textContent =
-        err instanceof Error ? err.message : 'Unable to save spotlight.';
+        err instanceof Error ? err.message : 'Unable to add spotlight.';
       els.adminSpotlightFeedback.className = 'text-xs text-red-300';
     }
   }
 }
 
-async function handleClearSpotlightClick() {
+function handleClearSpotlightInputsClick() {
+  if (!hasStaffPanelAccess()) return;
+  state.admin.spotlightSearch = '';
+  if (els.adminSpotlightSearch) els.adminSpotlightSearch.value = '';
+  renderSpotlightGameOptions();
   if (els.adminSpotlightSelect) els.adminSpotlightSelect.value = '';
   if (els.adminSpotlightTagline) els.adminSpotlightTagline.value = '';
-  await handleSaveSpotlightClick();
+  if (els.adminSpotlightExpiresInput) els.adminSpotlightExpiresInput.value = '';
+  if (els.adminSpotlightFeedback) {
+    els.adminSpotlightFeedback.textContent =
+      'Spotlight fields cleared — pick a game to add to the spotlight carousel.';
+    els.adminSpotlightFeedback.className = 'text-xs text-slate-300';
+  }
+  if (els.adminSpotlightSearch) {
+    els.adminSpotlightSearch.focus();
+  }
+}
+
+async function handleClearSpotlightClick() {
+  if (!hasStaffPanelAccess()) return;
+  if (els.adminSpotlightFeedback) {
+    els.adminSpotlightFeedback.textContent = 'Clearing custom spotlights...';
+    els.adminSpotlightFeedback.className = 'text-xs text-slate-300';
+  }
+  try {
+    await persistSpotlightsUpdate(
+      [],
+      'Cleared all custom spotlights. Showing default featured games.',
+      'All Custom Spotlights',
+      'Cleared custom spotlights'
+    );
+  } catch (err) {
+    if (els.adminSpotlightFeedback) {
+      els.adminSpotlightFeedback.textContent =
+        err instanceof Error ? err.message : 'Unable to clear spotlights.';
+      els.adminSpotlightFeedback.className = 'text-xs text-red-300';
+    }
+  }
 }
 
 async function handleSaveMaintenanceModeClick() {
@@ -5726,8 +7078,7 @@ async function handleSaveMaintenanceModeClick() {
   }
   try {
     const nextPayload = {
-      featuredGameId: state.siteSettings.featuredGameId || '',
-      featuredTagline: state.siteSettings.featuredTagline || '',
+      spotlights: getActiveSpotlights(),
       disabledGameIds: state.siteSettings.disabledGameIds || [],
       maintenanceMode: enabled,
       maintenanceMessage: message,
@@ -5871,6 +7222,8 @@ function handleExportAccountsJson() {
   const rows = (state.admin.accounts || []).map((a) => ({
     uid: a.uid,
     username: a.username,
+    firstName: a.firstName || '',
+    hasProfilePhoto: Boolean(a.photoDataUrl),
     role: a.role,
     favoritesCount: Array.isArray(a.favorites) ? a.favorites.length : 0,
     favorites: a.favorites || [],
@@ -5920,10 +7273,8 @@ function renderAdminToolsView() {
   if (els.adminAnnounceTone) els.adminAnnounceTone.value = ann && ann.tone ? ann.tone : 'announcement';
   if (els.adminAnnounceMessage) els.adminAnnounceMessage.value = ann && ann.message ? ann.message : '';
 
-  if (els.adminSpotlightTagline) {
-    els.adminSpotlightTagline.value = state.siteSettings.featuredTagline || '';
-  }
   renderSpotlightGameOptions();
+  renderAdminSpotlightsList();
   renderDisabledGameChips();
   renderGameMaintenanceToggleResults();
 
@@ -6008,17 +7359,32 @@ function handlePreviewAnnouncementClick() {
     }
     return;
   }
-  openSiteAnnouncementModal(
-    {
+  openSiteAnnouncementModal({
+    overrideData: {
       enabled: true,
-      title,
+      title: title || 'Site Announcement',
       message,
       tone,
       updatedByUsername: state.account.username || 'Staff',
       updatedAtMs: Date.now(),
     },
-    { markSeen: false }
-  );
+    force: true,
+  });
+}
+
+function handleClearAnnouncementInputsClick() {
+  if (!hasStaffPanelAccess()) return;
+  if (els.adminAnnounceTitle) els.adminAnnounceTitle.value = '';
+  if (els.adminAnnounceMessage) els.adminAnnounceMessage.value = '';
+  if (els.adminAnnounceTone) els.adminAnnounceTone.value = 'announcement';
+  if (els.adminAnnounceFeedback) {
+    els.adminAnnounceFeedback.textContent =
+      'Inputs cleared — type your next announcement and click Publish Popup.';
+    els.adminAnnounceFeedback.className = 'text-xs text-slate-300';
+  }
+  if (els.adminAnnounceTitle) {
+    els.adminAnnounceTitle.focus();
+  }
 }
 
 async function handleSaveAnnouncementClick() {
@@ -6028,8 +7394,16 @@ async function handleSaveAnnouncementClick() {
   const message = els.adminAnnounceMessage ? els.adminAnnounceMessage.value.trim() : '';
   const tone = els.adminAnnounceTone ? els.adminAnnounceTone.value : 'announcement';
 
+  if (!title && !message) {
+    if (els.adminAnnounceFeedback) {
+      els.adminAnnounceFeedback.textContent = 'Enter a headline or message before publishing.';
+      els.adminAnnounceFeedback.className = 'text-xs text-amber-300';
+    }
+    return;
+  }
+
   if (els.adminAnnounceFeedback) {
-    els.adminAnnounceFeedback.textContent = 'Publishing announcement...';
+    els.adminAnnounceFeedback.textContent = 'Publishing announcement popup...';
     els.adminAnnounceFeedback.className = 'text-xs text-slate-300';
   }
   try {
@@ -6042,15 +7416,12 @@ async function handleSaveAnnouncementClick() {
       updatedByUsername: state.account.username || 'Staff',
       updatedAtMs: Date.now(),
     };
-    state.announcement.dismissed = false;
     state.announcement.data = localCopy;
     state.admin.announcement = localCopy;
-    markAnnouncementSeen(localCopy);
     updateAnnouncementStatusBadge(localCopy);
-    renderSiteAnnouncementBanner();
     if (els.adminAnnounceFeedback) {
       els.adminAnnounceFeedback.textContent =
-        'Announcement is live! Everyone will see the banner and popup right after What’s New.';
+        'Announcement popup published! Visitors will see it every time they close What’s New.';
       els.adminAnnounceFeedback.className = 'text-xs text-emerald-300';
     }
     recordStaffLog('announcement', title || 'Published', `[${tone}] ${message.slice(0, 120)}`);
@@ -6093,9 +7464,9 @@ async function handleClearAnnouncementClick() {
     state.announcement.data = offCopy;
     state.admin.announcement = offCopy;
     updateAnnouncementStatusBadge(offCopy);
-    renderSiteAnnouncementBanner();
+    closeSiteAnnouncementModal();
     if (els.adminAnnounceFeedback) {
-      els.adminAnnounceFeedback.textContent = 'Announcement turned off.';
+      els.adminAnnounceFeedback.textContent = 'Announcement popup turned off.';
       els.adminAnnounceFeedback.className = 'text-xs text-emerald-300';
     }
     recordStaffLog('announcement', 'Turned Off', 'Hid site-wide announcement');
@@ -6480,7 +7851,6 @@ function closeAdminPanel() {
   els.adminPanelModal.classList.add('hidden');
   setAdminStatus('');
   setPanelPinSettingsFeedback('');
-  maybeShowSiteAnnouncementAfterWhatsNew();
 }
 
 function setSuggestFeedback(message, isError = true) {
@@ -7321,11 +8691,7 @@ function openWelcomeModal() {
 
 function closeWelcomeModal() {
   if (!els.welcomeAccountModal) return;
-  const wasOpen = !els.welcomeAccountModal.classList.contains('hidden');
   els.welcomeAccountModal.classList.add('hidden');
-  if (wasOpen && (!els.accountModal || els.accountModal.classList.contains('hidden'))) {
-    maybeShowSiteAnnouncementAfterWhatsNew();
-  }
 }
 
 function openWalkthroughPromptModal() {
@@ -7374,15 +8740,37 @@ function markWhatsNewSeen() {
   }
 }
 
+function parseWhatsNewEndOfDayMs(dateStr) {
+  if (typeof dateStr !== 'string' || !dateStr.trim()) return 0;
+  const parsed = new Date(dateStr.trim());
+  if (!Number.isFinite(parsed.getTime())) return 0;
+  parsed.setHours(23, 59, 59, 999);
+  return parsed.getTime();
+}
+
+function getVisibleWhatsNewItems() {
+  const now = Date.now();
+  const recent = WHATS_NEW_ITEMS.filter((item) => {
+    const endOfDayMs = parseWhatsNewEndOfDayMs(item && item.date);
+    if (!endOfDayMs) return true;
+    return now - endOfDayMs <= WHATS_NEW_MAX_AGE_MS;
+  });
+  if (recent.length >= WHATS_NEW_MIN_KEEP) {
+    return recent;
+  }
+  return WHATS_NEW_ITEMS.slice(0, Math.min(WHATS_NEW_MIN_KEEP, WHATS_NEW_ITEMS.length));
+}
+
 function renderWhatsNewList() {
   if (!els.whatsNewList) return;
+  const items = getVisibleWhatsNewItems();
   const frag = document.createDocumentFragment();
-  WHATS_NEW_ITEMS.forEach((item, index) => {
+  items.forEach((item, index) => {
     const li = document.createElement('li');
     li.className =
       index === 0
         ? 'py-3 first:pt-0'
-        : index === WHATS_NEW_ITEMS.length - 1
+        : index === items.length - 1
           ? 'py-3 last:pb-0'
           : 'py-3';
 
@@ -7423,9 +8811,10 @@ function openWhatsNewModal({ force = false } = {}) {
 
 function closeWhatsNewModal() {
   if (!els.whatsNewModal) return;
+  const wasOpen = isWhatsNewModalOpen();
   markWhatsNewSeen();
   els.whatsNewModal.classList.add('hidden');
-  if (maybeShowSiteAnnouncementAfterWhatsNew()) {
+  if (wasOpen && maybeShowSiteAnnouncementAfterWhatsNew()) {
     return;
   }
   if (state.whatsNew.pendingWelcome) {
@@ -7444,8 +8833,12 @@ function initAccountAuthSync() {
 
     if (!user) {
       stopStaffRealtimeListeners();
+      closeRequiredFirstNameModal();
       state.account.user = null;
+      state.account.profileLoaded = false;
       state.account.username = '';
+      state.account.firstName = '';
+      state.account.photoDataUrl = '';
       state.account.isOwner = false;
       state.account.isAdmin = false;
       state.account.role = 'player';
@@ -7459,7 +8852,7 @@ function initAccountAuthSync() {
       if (!state.account.onboardPromptChecked) {
         state.account.onboardPromptChecked = true;
         if (!hasOnboarded()) {
-          if (isWhatsNewModalOpen() || isSiteAnnouncementModalOpen()) {
+          if (isWhatsNewModalOpen()) {
             state.whatsNew.pendingWelcome = true;
           } else {
             openWelcomeModal();
@@ -7823,8 +9216,11 @@ function updateOfflineBanner() {
 function initPWAAndMobileInstall() {
   clearStaleLocalAssetCaches();
   try {
-    registerSW({
-      immediate: false,
+    const updateSW = registerSW({
+      immediate: true,
+      onNeedRefresh() {
+        updateSW?.(true);
+      },
       onRegisteredSW(_swUrl, registration) {
         registration?.update?.().catch(() => {});
       },
@@ -7923,6 +9319,7 @@ function initPWAAndMobileInstall() {
 }
 
 loadLocalStorageState();
+applyUserPrefsToUI();
 initWallpaperLooper();
 initCatalogScrollObserver();
 initHeroVisibilityObserver();
@@ -7931,5 +9328,6 @@ initPWAAndMobileInstall();
 initAccountAuthSync();
 startSiteAnnouncementListener();
 loadSiteSettingsConfig();
+startSpotlightExpirationWatcher();
 openWhatsNewModal();
 fetchGamesCatalog();

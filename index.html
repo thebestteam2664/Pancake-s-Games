@@ -125,53 +125,77 @@
                 class="hidden"
               >0</span>
             </button>
-            <span
-              id="header-username-badge"
-              class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 rounded-lg whitespace-nowrap max-w-[92px] sm:max-w-[150px] truncate"
-            ></span>
-            <button
-              type="button"
-              id="signout-btn"
-              class="btn-tactile min-h-[38px] sm:min-h-[36px] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 hover:border-red-400 hover:text-red-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              Sign out
-            </button>
+
+            <div id="header-profile-wrap" class="relative">
+              <button
+                type="button"
+                id="header-profile-btn"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                class="btn-tactile inline-flex items-center gap-2 min-h-[38px] sm:min-h-[36px] pl-1.5 pr-2.5 sm:pl-2 sm:pr-3 py-1 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:border-amber-300 hover:bg-amber-400/15 rounded-lg whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <span
+                  id="header-profile-avatar"
+                  class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full overflow-hidden bg-amber-400 text-[11px] font-bold text-slate-950 border border-amber-300/60"
+                >P</span>
+                <span
+                  id="header-username-badge"
+                  class="max-w-[84px] sm:max-w-[140px] truncate"
+                ></span>
+                <svg class="h-3.5 w-3.5 shrink-0 text-amber-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              <div
+                id="profile-dropdown-menu"
+                role="menu"
+                aria-labelledby="header-profile-btn"
+                class="hidden absolute right-0 mt-2 w-60 rounded-xl border border-slate-700/90 bg-slate-900/95 backdrop-blur-md shadow-2xl p-1.5 z-50"
+              >
+                <div class="flex items-center gap-2.5 px-2.5 py-2 border-b border-slate-800 mb-1">
+                  <span
+                    id="profile-menu-avatar"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full overflow-hidden bg-amber-400 text-xs font-bold text-slate-950 border border-amber-300/60"
+                  >P</span>
+                  <div class="min-w-0">
+                    <p id="profile-menu-name" class="text-xs font-bold text-slate-100 truncate">Player</p>
+                    <p id="profile-menu-sub" class="text-[11px] text-slate-400 truncate">Signed-in account</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  id="profile-menu-settings-btn"
+                  role="menuitem"
+                  class="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 hover:text-amber-300 rounded-lg cursor-pointer text-left transition-colors"
+                >
+                  <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                  </svg>
+                  <span>Settings</span>
+                </button>
+                <button
+                  type="button"
+                  id="signout-btn"
+                  role="menuitem"
+                  class="w-full flex items-center gap-2.5 px-2.5 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/15 hover:text-red-200 rounded-lg cursor-pointer text-left transition-colors"
+                >
+                  <svg class="h-4 w-4 shrink-0 text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Sign out</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </header>
 
     <main id="top" class="relative z-10 mx-auto max-w-[1320px] px-3 sm:px-6 pb-16 sm:pb-20">
-      <!-- Site-Wide Announcement Banner (Controlled from Owner / Admin Panel) -->
-      <section
-        id="site-announcement-banner"
-        aria-label="Site announcement"
-        class="hidden mt-4 rounded-xl border border-amber-400/45 bg-amber-500/10 px-4 py-3 shadow-lg"
-      >
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-start gap-2.5 min-w-0">
-            <span
-              id="site-announcement-badge"
-              class="mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-amber-400 text-slate-950"
-            >
-              Notice
-            </span>
-            <div class="min-w-0">
-              <p id="site-announcement-title" class="text-xs sm:text-sm font-bold text-slate-50 break-words"></p>
-              <p id="site-announcement-body" class="mt-0.5 text-xs text-slate-200 leading-relaxed break-words"></p>
-            </div>
-          </div>
-          <button
-            type="button"
-            id="site-announcement-dismiss-btn"
-            aria-label="Dismiss announcement"
-            class="shrink-0 rounded-md px-2 py-1 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      </section>
-
       <!-- Owner-Only Site-Wide Maintenance Gate Banner -->
       <section
         id="site-maintenance-banner"
@@ -668,9 +692,9 @@
       aria-modal="true"
       aria-labelledby="account-modal-title"
       aria-describedby="account-modal-subtitle"
-      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 overflow-y-auto"
     >
-      <div class="w-full max-w-md rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl">
+      <div class="w-full max-w-md max-h-[92dvh] overflow-y-auto my-auto rounded-2xl border border-amber-400/40 bg-slate-900 p-6 shadow-2xl">
         <div class="flex items-start gap-3">
           <div
             class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300"
@@ -686,7 +710,7 @@
               Create Your Account
             </h2>
             <p id="account-modal-subtitle" class="mt-1 text-sm leading-relaxed text-slate-300">
-              Pick a username and password to keep all your game saves and favorites synced.
+              Enter your real first name and pick a username and password to keep all your game saves and favorites synced.
             </p>
           </div>
         </div>
@@ -713,6 +737,25 @@
         </div>
 
         <form id="account-form" class="mt-5 space-y-4" novalidate>
+          <div id="account-firstname-field">
+            <label for="account-firstname-input" class="block text-xs font-semibold text-slate-200">
+              First Name <span class="text-amber-300">*</span>
+            </label>
+            <input
+              id="account-firstname-input"
+              type="text"
+              required
+              minlength="2"
+              maxlength="24"
+              autocomplete="given-name"
+              placeholder="Enter your real first name"
+              class="mt-1.5 w-full px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+            />
+            <p class="mt-1 text-[11px] text-slate-400">
+              Real first name only (letters, no numbers or random characters).
+            </p>
+          </div>
+
           <div>
             <label for="account-username-input" class="block text-xs font-semibold text-slate-200">
               Username
@@ -768,6 +811,82 @@
               class="btn-tactile px-5 py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Sign up
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div
+      id="required-firstname-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="required-firstname-title"
+      aria-describedby="required-firstname-subtitle"
+      class="hidden fixed inset-0 z-[62] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-sm overflow-y-auto"
+    >
+      <div class="w-full max-w-md my-auto rounded-2xl border border-amber-400/55 bg-slate-900 p-6 shadow-2xl">
+        <div class="flex items-start gap-3">
+          <div
+            class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300"
+            aria-hidden="true"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 id="required-firstname-title" class="font-display text-lg font-bold text-slate-50">
+              Add Your Real First Name
+            </h2>
+            <p id="required-firstname-subtitle" class="mt-1 text-sm leading-relaxed text-slate-300">
+              Before you continue playing, please add your real first name so we know who this account belongs to.
+            </p>
+            <p id="required-firstname-account-label" class="mt-1.5 text-xs font-mono text-amber-300"></p>
+          </div>
+        </div>
+
+        <form id="required-firstname-form" class="mt-5 space-y-4" novalidate>
+          <div>
+            <label for="required-firstname-input" class="block text-xs font-semibold text-slate-200">
+              First Name <span class="text-amber-300">*</span>
+            </label>
+            <input
+              id="required-firstname-input"
+              type="text"
+              required
+              minlength="2"
+              maxlength="24"
+              autocomplete="given-name"
+              placeholder="Enter your real first name"
+              class="mt-1.5 w-full px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+            />
+            <p class="mt-1 text-[11px] text-slate-400">
+              Real first name only (letters, no numbers or random characters).
+            </p>
+          </div>
+
+          <div
+            id="required-firstname-error"
+            role="alert"
+            class="hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-red-300"
+          ></div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              id="required-firstname-signout-btn"
+              class="btn-tactile px-3.5 py-2 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg whitespace-nowrap cursor-pointer"
+            >
+              Sign out
+            </button>
+            <button
+              type="submit"
+              id="required-firstname-submit-btn"
+              class="btn-tactile px-5 py-2.5 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              Save &amp; Continue
             </button>
           </div>
         </form>
@@ -1071,7 +1190,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Site-Wide Announcement</h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Shows as a popup for everyone right after What's New and as a live banner at the top of the page.</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Shows as a popup right after visitors click out of What's New.</p>
                 </div>
                 <div class="flex items-center gap-2">
                   <span
@@ -1126,9 +1245,16 @@
                   <button
                     type="button"
                     id="admin-announce-preview-btn"
-                    class="btn-tactile px-3 py-1.5 text-xs font-semibold text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 rounded-lg cursor-pointer"
+                    class="btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
                   >
-                    Preview Popup
+                    Preview
+                  </button>
+                  <button
+                    type="button"
+                    id="admin-announce-clear-inputs-btn"
+                    class="btn-tactile px-3 py-1.5 text-xs font-semibold text-amber-200 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/35 rounded-lg cursor-pointer"
+                  >
+                    Clear
                   </button>
                   <button
                     type="button"
@@ -1142,7 +1268,7 @@
                     id="admin-announce-save-btn"
                     class="btn-tactile px-4 py-1.5 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer"
                   >
-                    Publish Announcement
+                    Publish Popup
                   </button>
                 </div>
               </div>
@@ -1151,15 +1277,15 @@
             <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Featured Game Spotlight</h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Pin any game to slot #1 of the homepage hero carousel for everyone.</p>
+                  <h3 class="font-display text-sm sm:text-base font-bold text-slate-50">Featured Game Spotlights</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Add extra spotlight slides without removing existing featured games. Set an optional auto-remove date &amp; time or delete any spotlight anytime.</p>
                 </div>
                 <button
                   type="button"
                   id="admin-spotlight-clear-btn"
                   class="btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
                 >
-                  Use Default Pick
+                  Clear All Custom
                 </button>
               </div>
 
@@ -1169,23 +1295,23 @@
                   <input
                     id="admin-spotlight-search"
                     type="search"
-                    placeholder="Filter games to spotlight..."
+                    placeholder="Filter games to add..."
                     class="mt-1 w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
                   />
                 </div>
                 <div>
-                  <label for="admin-spotlight-select" class="block text-xs font-semibold text-slate-200">Spotlight Game</label>
+                  <label for="admin-spotlight-select" class="block text-xs font-semibold text-slate-200">Choose Game to Add</label>
                   <select
                     id="admin-spotlight-select"
                     class="mt-1 w-full px-3 py-2 text-xs text-slate-100 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
                   >
-                    <option value="">Default (1v1.lol)</option>
+                    <option value="">Choose a game to spotlight...</option>
                   </select>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-end gap-3">
-                <div class="flex-1 min-w-[200px]">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-4">
                   <label for="admin-spotlight-tagline" class="block text-xs font-semibold text-slate-200">
                     Optional Tagline <span class="text-slate-400 font-normal">(up to 80 chars)</span>
                   </label>
@@ -1197,14 +1323,35 @@
                     class="mt-1 w-full px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
                   />
                 </div>
-                <button
-                  type="button"
-                  id="admin-spotlight-save-btn"
-                  class="btn-tactile px-4 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap"
-                >
-                  Save Spotlight
-                </button>
+                <div class="sm:col-span-5">
+                  <label for="admin-spotlight-expires-input" class="block text-xs font-semibold text-slate-200">
+                    Auto-Remove Date &amp; Time <span class="text-slate-400 font-normal">(optional)</span>
+                  </label>
+                  <input
+                    id="admin-spotlight-expires-input"
+                    type="datetime-local"
+                    class="mt-1 w-full px-2.5 py-2 text-xs text-slate-100 bg-slate-950/90 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400 [color-scheme:dark]"
+                  />
+                </div>
+                <div class="sm:col-span-3 flex items-center gap-2">
+                  <button
+                    type="button"
+                    id="admin-spotlight-clear-inputs-btn"
+                    class="btn-tactile px-3 py-2 text-xs font-semibold text-amber-200 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/35 rounded-lg cursor-pointer whitespace-nowrap"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    id="admin-spotlight-save-btn"
+                    class="btn-tactile flex-1 px-3 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap"
+                  >
+                    Add Spotlight
+                  </button>
+                </div>
               </div>
+
+              <div id="admin-spotlights-list" class="space-y-2 pt-1"></div>
               <p id="admin-spotlight-feedback" class="text-xs text-slate-400"></p>
             </div>
 
@@ -2033,40 +2180,29 @@
       aria-modal="true"
       aria-labelledby="site-announcement-modal-title"
       aria-describedby="site-announcement-modal-body"
-      class="hidden fixed inset-0 z-[54] flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 overflow-y-auto"
+      class="hidden fixed inset-0 z-[56] flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 overflow-y-auto"
     >
       <div
         id="site-announcement-modal-card"
-        class="w-full max-w-md max-h-[88dvh] flex flex-col rounded-2xl border border-amber-400/45 bg-slate-900 p-5 sm:p-6 shadow-2xl my-auto"
+        class="w-full max-w-md rounded-2xl border border-sky-400/50 bg-slate-900 p-5 sm:p-6 shadow-2xl my-auto space-y-4"
       >
-        <div class="flex items-start justify-between gap-3 shrink-0">
-          <div class="flex items-start gap-3 min-w-0">
-            <img
-              src="./pwa-192x192.png"
-              alt="Pancake's Games hamster logo"
-              referrerpolicy="no-referrer"
-              class="h-10 w-10 shrink-0 rounded-xl border border-amber-400/35 object-cover bg-slate-950"
-            />
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span
-                  id="site-announcement-modal-badge"
-                  class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md bg-amber-400 text-slate-950"
-                >
-                  Announcement
-                </span>
-                <span id="site-announcement-modal-meta" class="text-[11px] font-mono text-slate-400"></span>
-              </div>
-              <h2 id="site-announcement-modal-title" class="mt-1.5 font-display text-lg font-bold text-slate-50 break-words">
-                Announcement
-              </h2>
-            </div>
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <span
+              id="site-announcement-modal-badge"
+              class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-md bg-sky-400 text-slate-950"
+            >
+              Announcement
+            </span>
+            <h2 id="site-announcement-modal-title" class="font-display text-lg font-bold text-slate-50 break-words">
+              Announcement
+            </h2>
           </div>
           <button
             type="button"
             id="site-announcement-modal-close-btn"
-            aria-label="Close announcement"
-            class="btn-tactile min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-50 hover:border-slate-500 cursor-pointer shrink-0"
+            aria-label="Close Announcement"
+            class="btn-tactile min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-50 hover:border-slate-500 cursor-pointer shrink-0"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -2075,21 +2211,326 @@
           </button>
         </div>
 
-        <div class="mt-4 flex-1 min-h-0 overflow-y-auto pr-1">
-          <p
-            id="site-announcement-modal-body"
-            class="rounded-xl border border-slate-800 bg-slate-950/75 px-4 py-3 text-sm leading-relaxed text-slate-200 whitespace-pre-wrap break-words"
-          ></p>
-        </div>
+        <p id="site-announcement-modal-body" class="text-sm leading-relaxed text-slate-200 whitespace-pre-wrap break-words"></p>
+        <p id="site-announcement-modal-meta" class="text-[11px] text-slate-400"></p>
 
-        <div class="mt-4 pt-4 border-t border-slate-800 shrink-0">
+        <div class="pt-3 border-t border-slate-800">
           <button
             type="button"
             id="site-announcement-modal-ok-btn"
-            class="btn-tactile min-h-[44px] w-full py-2.5 px-4 text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.45)]"
+            class="btn-tactile min-h-[42px] w-full py-2.5 px-4 text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_16px_-4px_rgba(251,191,36,0.45)]"
           >
-            OK
+            Got it
           </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="user-settings-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="user-settings-title"
+      class="hidden fixed inset-0 z-[54] flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 overflow-y-auto"
+    >
+      <div class="w-full max-w-xl max-h-[92dvh] flex flex-col rounded-2xl border border-amber-400/45 bg-slate-900 shadow-2xl overflow-hidden my-auto">
+        <div class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-800 bg-slate-950/70">
+          <div class="min-w-0">
+            <h2 id="user-settings-title" class="font-display text-base sm:text-lg font-bold text-slate-50">
+              Account &amp; Arcade Settings
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Customize your profile photo, display details, and how Pancake's Games runs.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="user-settings-close-btn"
+            aria-label="Close Settings"
+            class="btn-tactile min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-50 hover:border-slate-500 cursor-pointer shrink-0"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5">
+          <!-- Profile Picture Section (Signed-In Accounts Only) -->
+          <section class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div
+                  id="settings-current-avatar"
+                  class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full overflow-hidden bg-amber-400 text-lg font-bold text-slate-950 border-2 border-amber-400/50"
+                >P</div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p id="settings-profile-username" class="text-sm font-bold text-slate-50 truncate">Player</p>
+                    <span id="settings-profile-role" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-400/15 text-amber-300 border border-amber-400/35">Player</span>
+                  </div>
+                  <p id="settings-profile-firstname" class="text-xs text-slate-400 mt-0.5 truncate">First name: —</p>
+                </div>
+              </div>
+
+              <div id="avatar-picker-stage" class="flex flex-wrap items-center gap-2">
+                <input
+                  id="avatar-file-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  class="sr-only"
+                />
+                <button
+                  type="button"
+                  id="avatar-choose-btn"
+                  class="btn-tactile px-3.5 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap"
+                >
+                  Change Photo
+                </button>
+                <button
+                  type="button"
+                  id="avatar-remove-btn"
+                  class="hidden btn-tactile px-3 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-lg cursor-pointer whitespace-nowrap"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400">
+              Supported formats: <strong class="text-slate-200">PNG, JPG/JPEG, WebP</strong> &middot; Max file size: <strong class="text-slate-200">5 MB</strong>
+            </p>
+
+            <div
+              id="avatar-error-box"
+              role="alert"
+              class="hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300"
+            ></div>
+
+            <!-- Interactive Crop / Scale / Review Flow -->
+            <div id="avatar-editor-shell" class="hidden rounded-xl border border-amber-400/35 bg-slate-900/90 p-4 space-y-4">
+              <div class="grid grid-cols-2 gap-2" role="tablist" aria-label="Profile photo editor steps">
+                <div
+                  id="avatar-step-tab-crop"
+                  class="px-3 py-2 text-center text-xs font-bold rounded-lg bg-amber-400 text-slate-950"
+                >
+                  1. Crop &amp; Scale
+                </div>
+                <div
+                  id="avatar-step-tab-review"
+                  class="px-3 py-2 text-center text-xs font-bold rounded-lg bg-slate-800 text-slate-300 border border-slate-700"
+                >
+                  2. Review
+                </div>
+              </div>
+
+              <!-- Step 1: Crop & Scale -->
+              <div id="avatar-crop-stage" class="space-y-3.5">
+                <div class="flex flex-col items-center gap-2">
+                  <div class="relative rounded-2xl border border-slate-700 bg-slate-950 overflow-hidden shadow-inner">
+                    <canvas
+                      id="avatar-crop-canvas"
+                      width="240"
+                      height="240"
+                      class="block w-[220px] h-[220px] sm:w-[240px] sm:h-[240px] cursor-grab active:cursor-grabbing touch-none select-none"
+                    ></canvas>
+                  </div>
+                  <p class="text-[11px] text-slate-400">Drag image to reposition inside the circle</p>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <label for="avatar-scale-input" class="font-semibold text-slate-200">Photo Scale (Zoom)</label>
+                    <div class="flex items-center gap-2">
+                      <span id="avatar-scale-value" class="font-mono text-amber-300">1.00x</span>
+                      <button
+                        type="button"
+                        id="avatar-crop-reset-btn"
+                        class="text-[11px] font-semibold text-slate-300 hover:text-amber-300 underline cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  </div>
+                  <input
+                    id="avatar-scale-input"
+                    type="range"
+                    min="1"
+                    max="3"
+                    step="0.02"
+                    value="1"
+                    class="w-full accent-amber-400 cursor-pointer"
+                  />
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    id="avatar-crop-cancel-btn"
+                    class="btn-tactile px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    id="avatar-crop-next-btn"
+                    class="btn-tactile px-4 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step 2: Review Tab -->
+              <div id="avatar-review-stage" class="hidden space-y-4">
+                <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-4 flex flex-col sm:flex-row items-center gap-4">
+                  <img
+                    id="avatar-review-img-lg"
+                    alt="Cropped profile picture preview"
+                    class="h-24 w-24 shrink-0 rounded-full object-cover border-2 border-amber-400/70 bg-slate-900 shadow-lg"
+                  />
+                  <div class="space-y-2 text-center sm:text-left min-w-0">
+                    <p class="text-xs font-bold text-slate-100">Profile Picture Preview</p>
+                    <p class="text-[11px] text-slate-400">
+                      This photo will appear on your top bar profile and inside the Owner &amp; Admin panels.
+                    </p>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-400/35">
+                      <img
+                        id="avatar-review-img-sm"
+                        alt="Header badge avatar preview"
+                        class="h-5 w-5 rounded-full object-cover bg-slate-900"
+                      />
+                      <span id="avatar-review-name-preview" class="text-xs font-semibold text-amber-300">Player</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p id="avatar-review-feedback" class="hidden text-xs"></p>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    id="avatar-review-back-btn"
+                    class="btn-tactile px-3 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+                  >
+                    Back
+                  </button>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      id="avatar-review-cancel-btn"
+                      class="btn-tactile px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      id="avatar-confirm-save-btn"
+                      class="btn-tactile px-4 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer disabled:opacity-60"
+                    >
+                      Set profile picture
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Edit First Name -->
+          <section class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-100">First Name</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Shown to site staff so they know who your account belongs to.</p>
+            </div>
+            <form id="settings-firstname-form" class="flex flex-wrap sm:flex-nowrap items-center gap-2" novalidate>
+              <label for="settings-firstname-input" class="sr-only">First Name</label>
+              <input
+                id="settings-firstname-input"
+                type="text"
+                maxlength="24"
+                placeholder="Your first name"
+                class="flex-1 min-w-[160px] px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-900 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400"
+              />
+              <button
+                type="submit"
+                id="settings-firstname-save-btn"
+                class="btn-tactile px-3.5 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap disabled:opacity-60"
+              >
+                Save Name
+              </button>
+            </form>
+            <p id="settings-firstname-feedback" class="hidden text-xs"></p>
+          </section>
+
+          <!-- General Arcade Preferences -->
+          <section class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-100">Arcade &amp; Display Settings</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Personalize animations, game cards, and homepage layout.</p>
+            </div>
+
+            <div class="divide-y divide-slate-800/80 text-xs">
+              <label class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <p class="font-semibold text-slate-100">Animated Background Wallpaper</p>
+                  <p class="text-[11px] text-slate-400">Turn off to save battery or reduce motion behind the games.</p>
+                </div>
+                <input id="setting-bg-video-toggle" type="checkbox" checked class="h-4 w-4 accent-amber-400 rounded cursor-pointer shrink-0" />
+              </label>
+
+              <label class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <p class="font-semibold text-slate-100">Compact Game Grid</p>
+                  <p class="text-[11px] text-slate-400">Show more game cards per row with a tighter grid layout.</p>
+                </div>
+                <input id="setting-compact-grid-toggle" type="checkbox" class="h-4 w-4 accent-amber-400 rounded cursor-pointer shrink-0" />
+              </label>
+
+              <label class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <p class="font-semibold text-slate-100">Pause Hero Spotlight Auto-Rotation</p>
+                  <p class="text-[11px] text-slate-400">Keep the featured hero spotlight on one slide until you click a dot.</p>
+                </div>
+                <input id="setting-pause-carousel-toggle" type="checkbox" class="h-4 w-4 accent-amber-400 rounded cursor-pointer shrink-0" />
+              </label>
+
+              <label class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <p class="font-semibold text-slate-100">Show Continue Playing Strip</p>
+                  <p class="text-[11px] text-slate-400">Display your quick recent saved games row above All Games.</p>
+                </div>
+                <input id="setting-show-saved-strip-toggle" type="checkbox" checked class="h-4 w-4 accent-amber-400 rounded cursor-pointer shrink-0" />
+              </label>
+            </div>
+          </section>
+
+          <!-- Shortcuts & Sign Out -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="settings-whatsnew-btn"
+                class="btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+              >
+                What's New
+              </button>
+              <button
+                type="button"
+                id="settings-tour-btn"
+                class="btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
+              >
+                Replay Tour
+              </button>
+            </div>
+            <button
+              type="button"
+              id="settings-signout-btn"
+              class="btn-tactile px-3.5 py-1.5 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-lg cursor-pointer"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       </div>
     </div>
