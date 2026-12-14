@@ -529,6 +529,11 @@
           </button>
         </div>
         <div id="saved-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <nav
+          id="saved-pagination"
+          aria-label="Saved games pages"
+          class="hidden mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/70 px-3.5 py-2.5"
+        ></nav>
       </section>
 
       <!-- Catalog Section -->
@@ -606,6 +611,13 @@
 
         <!-- Games Grid -->
         <div id="games-grid" class="mt-5 sm:mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6"></div>
+
+        <!-- Saved Games Page Controls -->
+        <nav
+          id="catalog-saved-pagination"
+          aria-label="Saved games catalog pages"
+          class="hidden mt-7 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/70 px-4 py-3"
+        ></nav>
 
         <!-- Progressive Load More Controls -->
         <div id="catalog-load-more-wrap" class="hidden mt-8 flex flex-wrap items-center justify-center gap-3">

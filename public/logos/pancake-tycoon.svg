@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#451a03"/>
+      <stop offset="100%" stop-color="#1c1917"/>
+    </linearGradient>
+    <linearGradient id="syrup" x1="256" y1="120" x2="256" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="48" fill="url(#bg)"/>
+  <ellipse cx="256" cy="368" rx="176" ry="38" fill="#e2e8f0"/>
+  <ellipse cx="256" cy="340" rx="132" ry="34" fill="#d97706"/>
+  <ellipse cx="256" cy="326" rx="132" ry="30" fill="#fbbf24"/>
+  <ellipse cx="256" cy="292" rx="126" ry="32" fill="#d97706"/>
+  <ellipse cx="256" cy="278" rx="126" ry="28" fill="#fbbf24"/>
+  <ellipse cx="256" cy="244" rx="120" ry="30" fill="#d97706"/>
+  <ellipse cx="256" cy="230" rx="120" ry="27" fill="#fcd34d"/>
+  <ellipse cx="256" cy="196" rx="114" ry="28" fill="#d97706"/>
+  <ellipse cx="256" cy="182" rx="114" ry="25" fill="#fde68a"/>
+  <path d="M168 182 Q256 212 344 182 Q348 228 326 258 Q314 230 296 276 Q278 222 256 292 Q232 218 214 268 Q192 222 174 248 Z" fill="url(#syrup)"/>
+  <rect x="224" y="138" width="64" height="34" rx="8" fill="#fef08a" stroke="#f59e0b" stroke-width="4"/>
+  <text x="256" y="468" text-anchor="middle" fill="#fef3c7" font-family="system-ui,sans-serif" font-size="33" font-weight="800" letter-spacing="1.5">PANCAKE TYCOON</text>
+</svg>

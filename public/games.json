@@ -51,6 +51,66 @@
       "iframe": "<iframe src=\"./games/stopwatch-challenge/index.html\" title=\"Stopwatch Challenge\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
+      "id": "neon-brick-breaker",
+      "title": "Neon Brick Breaker",
+      "category": "Arcade",
+      "controls": "Mouse, Touch, or A/D / Arrow Keys to steer paddle · Space or Click to launch",
+      "description": "Smash glowing neon brick stages with Multi-Ball, Wide Paddle, Laser Blaster, and Slow-Mo power-ups plus combo multipliers.",
+      "thumbnail": "./logos/neon-brick-breaker.svg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/neon-brick-breaker/index.html\" title=\"Neon Brick Breaker\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "gravity-dash",
+      "title": "Gravity Dash",
+      "category": "Racing",
+      "controls": "Space, Up/Down Arrows, W/S, or Click/Tap to flip gravity between floor & ceiling",
+      "description": "Flip gravity at blazing speed to dodge plasma spikes and grab golden gems as the track accelerates.",
+      "thumbnail": "./logos/gravity-dash.svg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/gravity-dash/index.html\" title=\"Gravity Dash\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "shadow-survivor",
+      "title": "Shadow Flashlight",
+      "category": "Horror",
+      "controls": "WASD or Arrow Keys to move · Shift to sprint · Mouse to aim flashlight",
+      "description": "Explore dark haunted corridors with a narrow flashlight cone, collect all 6 fuses, and escape before the stalkers catch you.",
+      "thumbnail": "./logos/shadow-survivor.svg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/shadow-survivor/index.html\" title=\"Shadow Flashlight\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "galaxy-starfighter",
+      "title": "Galaxy Starfighter",
+      "category": "Action",
+      "controls": "Mouse, Touch, or WASD / Arrow Keys to pilot · Auto-fire lasers",
+      "description": "Blast through alien waves, collect Spread-Shot weapon upgrades, and defeat boss cruisers in deep space.",
+      "thumbnail": "./logos/galaxy-starfighter.svg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/galaxy-starfighter/index.html\" title=\"Galaxy Starfighter\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "penalty-shootout-pro",
+      "title": "Penalty Shootout Pro",
+      "category": "Sports",
+      "controls": "Click inside the net (or 1-3 / Arrow Keys) to shoot & dive as goalkeeper",
+      "description": "Step up to the penalty spot in a 5-round shootout—curve shots past the keeper then dive to make clutch saves.",
+      "thumbnail": "./logos/penalty-shootout-pro.svg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/penalty-shootout-pro/index.html\" title=\"Penalty Shootout Pro\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "pancake-tycoon",
+      "title": "Pancake Stacker Tycoon",
+      "category": "Idle",
+      "controls": "Click the pancake stack or press Space to flip · Buy kitchen upgrades",
+      "description": "Flip golden pancakes, unlock Griddle Chefs and Maple Fountains, catch Golden Syrup bonuses, and prestige your breakfast empire.",
+      "thumbnail": "./logos/pancake-tycoon.svg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/pancake-tycoon/index.html\" title=\"Pancake Stacker Tycoon\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
       "id": "retro-bowl",
       "title": "Retro Bowl",
       "category": "Sports",
@@ -199,16 +259,6 @@
       "thumbnail": "./logos/fnaf-4.ico",
       "featured": false,
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/fnaf4/game/index.html\" title=\"Five Nights at Freddy's 4\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "baldis-basics",
-      "title": "Baldi's Basics",
-      "category": "Horror",
-      "controls": "WASD to move · Mouse to look & interact · Shift to run",
-      "description": "Collect all 7 notebooks around the schoolhouse and escape while outsmarting Baldi and the hallway cast.",
-      "thumbnail": "./logos/baldis-basics.png",
-      "featured": false,
-      "iframe": "<iframe src=\"https://astro-assets.pages.dev/gs/src/baldi-basics/inde\" title=\"Baldi's Basics\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "burrito-bison",
@@ -5861,16 +5911,6 @@
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/shape%20fold/game/index.html\" title=\"Shape Fold\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
-      "id": "territorial-io-new",
-      "title": "Territorial.Io New",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Territorial.Io New unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog4/img/territorial.io%20new.jpg",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog4/html/territorial.io%20new/game/index.html\" title=\"Territorial.Io New\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
       "id": "among-us-online-edition",
       "title": "Among Us Online Edition",
       "category": "Arcade",
@@ -5959,26 +5999,6 @@
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/short%20life.jpg",
       "featured": false,
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/short%20life/game/index.html\" title=\"Short Life\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "fancade",
-      "title": "Fancade",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Fancade unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog4/img/fancade.jpg",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog4/html/fancade/game/index.html\" title=\"Fancade\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "hexarena-io-3d",
-      "title": "Hexarena.Io 3d",
-      "category": "Action",
-      "controls": "WASD or Arrow Keys to move · Mouse to aim & attack · Space to jump",
-      "description": "Play Hexarena.Io 3d unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog4/img/hexarena.io%203d.png",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog4/html/hexarena.io%203d/game/index.html\" title=\"Hexarena.Io 3d\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cats",
@@ -7661,36 +7681,6 @@
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/iron%20snout/game/index.html\" title=\"Iron Snout\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
-      "id": "drive-mad-200-levels",
-      "title": "Drive Mad 200 Levels",
-      "category": "Racing",
-      "controls": "WASD or Arrow Keys to steer · Space to brake or boost",
-      "description": "Play Drive Mad 200 Levels unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/drive%20mad%20200%20levels.jpg",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/drive%20mad%20200%20levels/game/index.html\" title=\"Drive Mad 200 Levels\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "cstimer",
-      "title": "Cstimer",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Cstimer unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/cstimer.png",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/cstimer/game/index.html\" title=\"Cstimer\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "kour-io",
-      "title": "Kour.Io",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Kour.Io unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/kour.io.jpg",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/kour.io/game/index.html\" title=\"Kour.Io\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
       "id": "thats-not-my-neighbor",
       "title": "Thats Not My Neighbor",
       "category": "Arcade",
@@ -7729,36 +7719,6 @@
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/img/run%20billy%20run.png",
       "featured": false,
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/run%20billy%20run/gamereal/index.html\" title=\"Run Billy Run\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "death-by-ai",
-      "title": "Death By Ai",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Death By Ai unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/death%20by%20ai.jpg",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/death%20by%20ai/game/index.html\" title=\"Death By Ai\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "narwhale-io",
-      "title": "Narwhale.Io",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Narwhale.Io unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/narwhale.io.png",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/narwhale.io/game/index.html\" title=\"Narwhale.Io\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "taming-io",
-      "title": "Taming.Io",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Taming.Io unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/taming.io.jpg",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog3/html/taming.io/game/index.html\" title=\"Taming.Io\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "dinogen-arena",
@@ -10601,16 +10561,6 @@
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog2/html/viscous%20ventures/gamereal/index.html\" title=\"Viscous Ventures\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
-      "id": "steel-and-claw",
-      "title": "Steel And Claw",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Steel And Claw unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog2/img/steel%20and%20claw.png",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/strongdog2/html/steel%20and%20claw/gamereal/index.html\" title=\"Steel And Claw\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
       "id": "slime-knight",
       "title": "Slime Knight",
       "category": "Arcade",
@@ -12631,16 +12581,6 @@
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/The%20Ninja%205%20Hacked!.html\" title=\"The Ninja 5 Hacked\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
-      "id": "1v1-space",
-      "title": "1v1 Space",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play 1v1 Space unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/img/1v1space.webp",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/1v1space/game/index.html\" title=\"1v1 Space\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
       "id": "100-pong",
       "title": "100 Pong",
       "category": "Arcade",
@@ -12759,16 +12699,6 @@
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/img/biters.webp",
       "featured": false,
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/biters-io/game/index.html\" title=\"Biters\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "browserquest",
-      "title": "Browserquest",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Browserquest unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/img/BrowserQuest.webp",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/browserquest/game/index.html\" title=\"Browserquest\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "big-tower-tiny-square",
@@ -13229,16 +13159,6 @@
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/img/toe.webp",
       "featured": false,
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/tic-tac-toe/game/index.html\" title=\"Tic-Tac-Toe\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "tic-tac-toe-ai",
-      "title": "Tic-Tac-Toe AI",
-      "category": "Arcade",
-      "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
-      "description": "Play Tic-Tac-Toe AI unblocked in your browser with automatic progress saving.",
-      "thumbnail": "https://malick-dog.global.ssl.fastly.net/img/toeai.webp",
-      "featured": false,
-      "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/tic-tac-toe-ai/game/index.html\" title=\"Tic-Tac-Toe AI\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "tower-master",

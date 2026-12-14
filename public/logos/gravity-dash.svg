@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050b1a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="runner" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="48" fill="url(#bg)"/>
+  <rect x="0" y="92" width="512" height="16" fill="#38bdf8" opacity="0.75"/>
+  <rect x="0" y="380" width="512" height="16" fill="#22d3ee" opacity="0.85"/>
+  <polygon points="150,380 185,310 220,380" fill="#ef4444"/>
+  <polygon points="340,108 375,178 410,108" fill="#ef4444"/>
+  <path d="M90 340 Q180 260 250 180" stroke="#fbbf24" stroke-width="8" stroke-dasharray="12 10" stroke-linecap="round" opacity="0.8"/>
+  <rect x="226" y="132" width="64" height="64" rx="14" transform="rotate(-14 258 164)" fill="url(#runner)"/>
+  <circle cx="268" cy="154" r="7" fill="#0f172a"/>
+  <circle cx="385" cy="285" r="24" fill="#fbbf24" opacity="0.25"/>
+  <polygon points="385,263 402,285 385,307 368,285" fill="#fde047"/>
+  <text x="256" y="468" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="36" font-weight="800" letter-spacing="2">GRAVITY DASH</text>
+</svg>

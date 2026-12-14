@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Penalty Shootout Pro</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; width: 100%; height: 100%;
+        background: #022c22; color: #f8fafc;
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+        overflow: hidden; user-select: none; touch-action: manipulation;
+      }
+      .shell { display: flex; flex-direction: column; width: 100%; height: 100%; }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 10px 16px; background: rgba(6, 78, 59, 0.94);
+        border-bottom: 1px solid rgba(52, 211, 153, 0.3); font-size: 13px;
+      }
+      .stats { display: flex; flex-wrap: wrap; gap: 16px; font-variant-numeric: tabular-nums; }
+      .stat span { color: #a7f3d0; margin-right: 4px; }
+      .stat strong { color: #fbbf24; }
+      .actions { display: flex; gap: 8px; }
+      button {
+        border: 1px solid rgba(255, 255, 255, 0.22); background: #065f46; color: #f8fafc;
+        padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      }
+      button:hover { border-color: #fbbf24; color: #fbbf24; }
+      .btn-gold { background: #fbbf24; color: #052e16; border-color: #fbbf24; }
+      .btn-gold:hover { background: #fde047; color: #052e16; }
+      .stage { position: relative; flex: 1; }
+      canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+      .banner {
+        position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+        padding: 7px 16px; border-radius: 999px; background: rgba(2, 44, 34, 0.9);
+        border: 1px solid rgba(251, 191, 36, 0.45); font-size: 13px; font-weight: 700; color: #fde68a;
+        pointer-events: none; white-space: nowrap;
+      }
+      .overlay {
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 12px; background: rgba(2, 24, 18, 0.82);
+        backdrop-filter: blur(6px); text-align: center; padding: 24px;
+      }
+      .overlay.hidden { display: none; }
+      .overlay h1 { margin: 0; font-size: clamp(24px, 4.2vw, 38px); color: #fbbf24; }
+      .overlay p { margin: 0; max-width: 460px; color: #d1fae5; font-size: 14px; line-height: 1.5; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span>You</span><strong id="hud-you">0</strong></div>
+          <div class="stat"><span>CPU</span><strong id="hud-cpu">0</strong></div>
+          <div class="stat"><span>Round</span><strong id="hud-round">1 / 5</strong></div>
+          <div class="stat"><span>Trophies</span><strong id="hud-trophies">0</strong></div>
+          <div class="stat"><span>Goals</span><strong id="hud-goals">0</strong></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="sound-btn">Sound: On</button>
+          <button type="button" id="restart-btn">New Match</button>
+        </div>
+      </header>
+      <div class="stage">
+        <canvas id="canvas" width="960" height="560"></canvas>
+        <div id="turn-banner" class="banner">Click anywhere inside the goal to shoot!</div>
+        <div id="overlay" class="overlay">
+          <h1 id="overlay-title">PENALTY SHOOTOUT PRO</h1>
+          <p id="overlay-desc">Take 5 penalty kicks and defend 5 shots! On your turn, click inside the goal (or press 1-3) to aim your shot. As keeper, click Left, Center, or Right of the net (or Arrow Keys) to make the save!</p>
+          <button type="button" id="play-btn" class="btn-gold" style="padding: 11px 28px; font-size: 14px;">Kick Off</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const STORAGE_KEY = '__pg_game_penalty-shootout-pro__:state';
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const GOAL = { x: 220, y: 110, w: 520, h: 210 };
+
+        const els = {
+          you: document.getElementById('hud-you'),
+          cpu: document.getElementById('hud-cpu'),
+          round: document.getElementById('hud-round'),
+          trophies: document.getElementById('hud-trophies'),
+          goals: document.getElementById('hud-goals'),
+          banner: document.getElementById('turn-banner'),
+          soundBtn: document.getElementById('sound-btn'),
+          restartBtn: document.getElementById('restart-btn'),
+          overlay: document.getElementById('overlay'),
+          overlayTitle: document.getElementById('overlay-title'),
+          overlayDesc: document.getElementById('overlay-desc'),
+          playBtn: document.getElementById('play-btn'),
+        };
+
+        const saved = (() => {
+          try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+        })();
+
+        const state = {
+          running: false,
+          trophies: Number(saved.trophies) || 0,
+          careerGoals: Number(saved.careerGoals) || 0,
+          soundOn: saved.soundOn !== false,
+          youScore: 0,
+          cpuScore: 0,
+          round: 1,
+          phase: 'AIM_SHOT', // AIM_SHOT, ANIM_SHOT, AIM_SAVE, ANIM_SAVE
+          keeperX: W / 2,
+          keeperTargetX: W / 2,
+          keeperY: GOAL.y + GOAL.h - 46,
+          ball: { x: W / 2, y: 455, r: 22, tx: W / 2, ty: GOAL.y + 105, progress: 0 },
+          animTick: 0,
+          aimHover: { x: W / 2, y: GOAL.y + 100 },
+        };
+
+        let audioCtx = null;
+        function beep(freq, dur = 0.09, type = 'triangle', vol = 0.08) {
+          if (!state.soundOn) return;
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(vol, now + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + dur + 0.02);
+        }
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              trophies: state.trophies,
+              careerGoals: state.careerGoals,
+              soundOn: state.soundOn,
+            }));
+          } catch {}
+        }
+
+        function updateHud() {
+          els.you.textContent = String(state.youScore);
+          els.cpu.textContent = String(state.cpuScore);
+          els.round.textContent = state.round <= 5 ? `${state.round} / 5` : `SD ${state.round}`;
+          els.trophies.textContent = String(state.trophies);
+          els.goals.textContent = String(state.careerGoals);
+          els.soundBtn.textContent = state.soundOn ? 'Sound: On' : 'Sound: Off';
+        }
+
+        function resetBallAndKeeper() {
+          state.ball = { x: W / 2, y: 455, r: 22, tx: W / 2, ty: GOAL.y + 105, progress: 0 };
+          state.keeperX = W / 2;
+          state.keeperTargetX = W / 2;
+          state.keeperY = GOAL.y + GOAL.h - 46;
+        }
+
+        function newMatch() {
+          state.youScore = 0;
+          state.cpuScore = 0;
+          state.round = 1;
+          state.phase = 'AIM_SHOT';
+          resetBallAndKeeper();
+          els.banner.textContent = `Round 1: Click inside the goal to shoot!`;
+          updateHud();
+        }
+
+        function checkMatchComplete() {
+          const kicksLeft = Math.max(0, 5 - state.round);
+          const lead = Math.abs(state.youScore - state.cpuScore);
+          const decidedEarly = state.round <= 5 && lead > kicksLeft;
+          const ended = (state.round >= 5 && state.youScore !== state.cpuScore) || decidedEarly;
+          if (!ended) {
+            state.round += 1;
+            state.phase = 'AIM_SHOT';
+            resetBallAndKeeper();
+            els.banner.textContent = `Round ${state.round}: Click inside the goal to shoot!`;
+            updateHud();
+            return;
+          }
+          state.running = false;
+          const won = state.youScore > state.cpuScore;
+          if (won) {
+            state.trophies += 1;
+            saveState();
+            beep(880, 0.25, 'sine', 0.1);
+            els.overlayTitle.textContent = 'CHAMPION!';
+            els.overlayDesc.textContent = `You won the shootout ${state.youScore} - ${state.cpuScore}! Trophies earned: ${state.trophies}.`;
+          } else {
+            beep(180, 0.25, 'sawtooth', 0.09);
+            els.overlayTitle.textContent = 'SO CLOSE!';
+            els.overlayDesc.textContent = `CPU won ${state.cpuScore} - ${state.youScore}. Step back up to the spot for a rematch!`;
+          }
+          els.playBtn.textContent = 'Play Rematch';
+          els.overlay.classList.remove('hidden');
+          updateHud();
+        }
+
+        function takePlayerShot(tx, ty) {
+          if (!state.running || state.phase !== 'AIM_SHOT') return;
+          state.phase = 'ANIM_SHOT';
+          state.animTick = 0;
+          state.ball.tx = Math.max(GOAL.x + 22, Math.min(GOAL.x + GOAL.w - 22, tx));
+          state.ball.ty = Math.max(GOAL.y + 22, Math.min(GOAL.y + GOAL.h - 20, ty));
+          const lanes = [GOAL.x + 95, W / 2, GOAL.x + GOAL.w - 95];
+          state.keeperTargetX = lanes[Math.floor(Math.random() * lanes.length)];
+          beep(320, 0.08, 'triangle', 0.08);
+          els.banner.textContent = 'Shot away...';
+        }
+
+        function diveKeeper(laneX) {
+          if (!state.running || state.phase !== 'AIM_SAVE') return;
+          state.phase = 'ANIM_SAVE';
+          state.animTick = 0;
+          state.keeperTargetX = laneX;
+          const lanes = [GOAL.x + 85, W / 2, GOAL.x + GOAL.w - 85];
+          state.ball.tx = lanes[Math.floor(Math.random() * lanes.length)] + (Math.random() - 0.5) * 40;
+          state.ball.ty = GOAL.y + 40 + Math.random() * (GOAL.h - 75);
+          beep(280, 0.08, 'triangle', 0.08);
+          els.banner.textContent = 'Incoming shot!';
+        }
+
+        function step() {
+          if (!state.running) return;
+          if (state.phase === 'ANIM_SHOT' || state.phase === 'ANIM_SAVE') {
+            state.animTick += 1;
+            const t = Math.min(1, state.animTick / 26);
+            state.ball.progress = t;
+            state.ball.x = W / 2 + (state.ball.tx - W / 2) * t;
+            state.ball.y = 455 + (state.ball.ty - 455) * t - Math.sin(t * Math.PI) * 45;
+            state.ball.r = 22 - t * 8;
+            state.keeperX += (state.keeperTargetX - state.keeperX) * 0.22;
+
+            if (state.animTick === 28) {
+              const savedShot = Math.abs(state.ball.tx - state.keeperX) < 76;
+              if (state.phase === 'ANIM_SHOT') {
+                if (savedShot) {
+                  beep(190, 0.18, 'sawtooth', 0.08);
+                  els.banner.textContent = 'SAVED by the keeper! Your turn to defend...';
+                } else {
+                  state.youScore += 1;
+                  state.careerGoals += 1;
+                  saveState();
+                  beep(760, 0.22, 'sine', 0.1);
+                  els.banner.textContent = 'GOAL!! Now dive Left, Center, or Right to save!';
+                }
+              } else {
+                if (savedShot) {
+                  beep(740, 0.2, 'sine', 0.1);
+                  els.banner.textContent = 'GREAT SAVE!';
+                } else {
+                  state.cpuScore += 1;
+                  beep(190, 0.18, 'sawtooth', 0.08);
+                  els.banner.textContent = 'CPU scored!';
+                }
+              }
+              updateHud();
+            }
+
+            if (state.animTick >= 55) {
+              if (state.phase === 'ANIM_SHOT') {
+                state.phase = 'AIM_SAVE';
+                resetBallAndKeeper();
+                els.banner.textContent = `Defend Round ${state.round}: Click Left, Center, or Right to dive!`;
+              } else {
+                checkMatchComplete();
+              }
+            }
+          }
+        }
+
+        function draw() {
+          // Pitch & stands
+          const sky = ctx.createLinearGradient(0, 0, 0, 170);
+          sky.addColorStop(0, '#0f172a');
+          sky.addColorStop(1, '#1e293b');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, W, 170);
+
+          ctx.fillStyle = '#065f46';
+          ctx.fillRect(0, 170, W, H - 170);
+          for (let i = 0; i < 6; i++) {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(16, 185, 129, 0.12)' : 'transparent';
+            ctx.fillRect(0, 170 + i * 65, W, 65);
+          }
+
+          // Penalty box lines
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(120, 220, W - 240, 270);
+          ctx.beginPath();
+          ctx.arc(W / 2, 455, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff';
+          ctx.fill();
+
+          // Goal net
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
+          ctx.fillRect(GOAL.x, GOAL.y, GOAL.w, GOAL.h);
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+          ctx.lineWidth = 1;
+          for (let x = GOAL.x; x <= GOAL.x + GOAL.w; x += 26) {
+            ctx.beginPath(); ctx.moveTo(x, GOAL.y); ctx.lineTo(x, GOAL.y + GOAL.h); ctx.stroke();
+          }
+          for (let y = GOAL.y; y <= GOAL.y + GOAL.h; y += 26) {
+            ctx.beginPath(); ctx.moveTo(GOAL.x, y); ctx.lineTo(GOAL.x + GOAL.w, y); ctx.stroke();
+          }
+
+          // Aim reticle or dive zones
+          if (state.running && state.phase === 'AIM_SHOT') {
+            const ax = Math.max(GOAL.x + 22, Math.min(GOAL.x + GOAL.w - 22, state.aimHover.x));
+            const ay = Math.max(GOAL.y + 22, Math.min(GOAL.y + GOAL.h - 20, state.aimHover.y));
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(ax, ay, 18, 0, Math.PI * 2); ctx.stroke();
+          } else if (state.running && state.phase === 'AIM_SAVE') {
+            ['LEFT', 'CENTER', 'RIGHT'].forEach((lbl, idx) => {
+              const zx = GOAL.x + idx * (GOAL.w / 3);
+              ctx.fillStyle = 'rgba(251, 191, 36, 0.12)';
+              ctx.fillRect(zx + 6, GOAL.y + 10, GOAL.w / 3 - 12, GOAL.h - 20);
+              ctx.fillStyle = '#fde68a';
+              ctx.font = 'bold 14px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(`DIVE ${lbl}`, zx + GOAL.w / 6, GOAL.y + 42);
+            });
+          }
+
+          // Goal frame
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(GOAL.x, GOAL.y + GOAL.h);
+          ctx.lineTo(GOAL.x, GOAL.y);
+          ctx.lineTo(GOAL.x + GOAL.w, GOAL.y);
+          ctx.lineTo(GOAL.x + GOAL.w, GOAL.y + GOAL.h);
+          ctx.stroke();
+
+          // Keeper
+          ctx.fillStyle = state.phase.includes('SAVE') ? '#38bdf8' : '#f43f5e';
+          ctx.beginPath();
+          ctx.roundRect(state.keeperX - 24, state.keeperY - 40, 48, 76, 12);
+          ctx.fill();
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath(); ctx.arc(state.keeperX, state.keeperY - 52, 14, 0, Math.PI * 2); ctx.fill();
+          // Gloves
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.arc(state.keeperX - 34, state.keeperY - 12, 10, 0, Math.PI * 2);
+          ctx.arc(state.keeperX + 34, state.keeperY - 12, 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Ball
+          const b = state.ball;
+          ctx.fillStyle = 'rgba(0,0,0,0.3)';
+          ctx.beginPath(); ctx.ellipse(b.x, b.y + b.r + 3, b.r * 0.9, b.r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        function loop() {
+          step();
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          state.aimHover.x = ((e.clientX - rect.left) / rect.width) * W;
+          state.aimHover.y = ((e.clientY - rect.top) / rect.height) * H;
+        });
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (!state.running) return;
+          const rect = canvas.getBoundingClientRect();
+          const cx = ((e.clientX - rect.left) / rect.width) * W;
+          const cy = ((e.clientY - rect.top) / rect.height) * H;
+          if (state.phase === 'AIM_SHOT') {
+            takePlayerShot(cx, cy);
+          } else if (state.phase === 'AIM_SAVE') {
+            const lane = cx < GOAL.x + GOAL.w / 3 ? GOAL.x + 90 : cx > GOAL.x + (GOAL.w * 2) / 3 ? GOAL.x + GOAL.w - 90 : W / 2;
+            diveKeeper(lane);
+          }
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (!state.running) return;
+          if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key)) e.preventDefault();
+          if (state.phase === 'AIM_SHOT') {
+            if (e.key === '1' || e.key === 'ArrowLeft') takePlayerShot(GOAL.x + 85, GOAL.y + 80);
+            if (e.key === '2' || e.key === 'ArrowUp' || e.key === ' ') takePlayerShot(W / 2, GOAL.y + 70);
+            if (e.key === '3' || e.key === 'ArrowRight') takePlayerShot(GOAL.x + GOAL.w - 85, GOAL.y + 80);
+          } else if (state.phase === 'AIM_SAVE') {
+            if (e.key === 'ArrowLeft' || e.key === '1') diveKeeper(GOAL.x + 90);
+            if (e.key === 'ArrowUp' || e.key === '2' || e.key === ' ') diveKeeper(W / 2);
+            if (e.key === 'ArrowRight' || e.key === '3') diveKeeper(GOAL.x + GOAL.w - 90);
+          }
+        });
+
+        els.playBtn.addEventListener('click', () => {
+          newMatch();
+          state.running = true;
+          els.overlay.classList.add('hidden');
+        });
+        els.restartBtn.addEventListener('click', () => {
+          newMatch();
+          state.running = true;
+          els.overlay.classList.add('hidden');
+        });
+        els.soundBtn.addEventListener('click', () => {
+          state.soundOn = !state.soundOn;
+          saveState();
+          updateHud();
+        });
+
+        newMatch();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

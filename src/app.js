@@ -76,6 +76,18 @@ const WHATS_NEW_MIN_KEEP = 3;
 // prepend a dated entry to WHATS_NEW_ITEMS (never wait for a reminder).
 const WHATS_NEW_ITEMS = [
   {
+    title: '6 New HTML5 Games & Broken Game Cleanup',
+    description:
+      'Removed 14 unavailable/broken games after checking every game link, and added 6 brand-new locally hosted HTML5 games: Neon Brick Breaker, Gravity Dash, Shadow Flashlight, Galaxy Starfighter, Penalty Shootout Pro, and Pancake Stacker Tycoon.',
+    date: 'December 14, 2026',
+  },
+  {
+    title: 'Saved Games Page Controls',
+    description:
+      'Added page buttons (Previous, numbered pages, and Next) to both Continue Playing and the Saved Games tab whenever you have lots of saved games.',
+    date: 'December 14, 2026',
+  },
+  {
     title: 'Profile Picture Next to Your Top-Right Name',
     description:
       'Your circular profile picture now sits prominently right to the left of your name badge in the top-right corner so it is always easy to spot.',
@@ -176,12 +188,16 @@ const FEATURED_GAME_IDS = ['1v1-lol', 'football-bros', 'ragdoll-hit', 'fnaf-1', 
 const FEATURED_AUTO_MS = 5000;
 const CLOUD_AUTOSYNC_INTERVAL_MS = 25000;
 const CATALOG_BATCH_SIZE = 48;
+const SAVED_STRIP_PAGE_SIZE = 6;
+const SAVED_CATALOG_PAGE_SIZE = 12;
 
 const state = {
   games: [],
   gameById: new Map(),
   filteredGames: [],
   renderedCatalogCount: 0,
+  savedStripPage: 1,
+  savedCatalogPage: 1,
   featuredGames: [],
   featuredIndex: 0,
   featuredTimer: null,
@@ -380,6 +396,7 @@ const els = {
   statFavoritesCount: document.getElementById('stat-favorites-count'),
   savedSection: document.getElementById('saved-section'),
   savedGrid: document.getElementById('saved-grid'),
+  savedPagination: document.getElementById('saved-pagination'),
   clearSavedBtn: document.getElementById('clear-saved-btn'),
   catalogSection: document.getElementById('catalog-section'),
   catalogDeleteAllBtn: document.getElementById('catalog-delete-all-btn'),
@@ -389,6 +406,7 @@ const els = {
   resultsCount: document.getElementById('results-count'),
   catalogStatus: document.getElementById('catalog-status'),
   gamesGrid: document.getElementById('games-grid'),
+  catalogSavedPagination: document.getElementById('catalog-saved-pagination'),
   catalogLoadMoreWrap: document.getElementById('catalog-load-more-wrap'),
   catalogLoadMoreBtn: document.getElementById('catalog-load-more-btn'),
   catalogShowingCount: document.getElementById('catalog-showing-count'),
@@ -1751,9 +1769,114 @@ function confirmDeleteAllSaves() {
   });
 }
 
+function buildPaginationModel(currentPage, totalPages) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, idx) => idx + 1);
+  }
+  const pages = [1];
+  const windowStart = Math.max(2, currentPage - 1);
+  const windowEnd = Math.min(totalPages - 1, currentPage + 1);
+
+  if (windowStart > 2) {
+    pages.push('ellipsis-left');
+  }
+  for (let p = windowStart; p <= windowEnd; p += 1) {
+    pages.push(p);
+  }
+  if (windowEnd < totalPages - 1) {
+    pages.push('ellipsis-right');
+  }
+  pages.push(totalPages);
+  return pages;
+}
+
+function renderPaginationControls(
+  containerEl,
+  { currentPage, totalPages, totalItems, itemLabel = 'saved games', onPageChange }
+) {
+  if (!containerEl) return;
+  containerEl.replaceChildren();
+  if (totalPages <= 1 || totalItems <= 0) {
+    containerEl.classList.add('hidden');
+    return;
+  }
+
+  containerEl.classList.remove('hidden');
+
+  const summary = document.createElement('p');
+  summary.className = 'text-xs font-mono text-slate-400 tabular-nums';
+  summary.textContent = `Page ${currentPage} of ${totalPages} · ${totalItems} ${itemLabel}`;
+
+  const controls = document.createElement('div');
+  controls.className = 'flex flex-wrap items-center gap-1.5';
+
+  const makeNavButton = (label, targetPage, disabled, ariaLabel) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = disabled;
+    btn.textContent = label;
+    btn.setAttribute('aria-label', ariaLabel);
+    btn.className = disabled
+      ? 'px-2.5 py-1.5 text-xs font-semibold text-slate-500 bg-slate-900/60 border border-slate-800 rounded-lg cursor-not-allowed opacity-60'
+      : 'btn-tactile px-2.5 py-1.5 text-xs font-semibold text-slate-200 bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+    if (!disabled) {
+      btn.addEventListener('click', () => onPageChange(targetPage));
+    }
+    return btn;
+  };
+
+  controls.appendChild(
+    makeNavButton('Prev', Math.max(1, currentPage - 1), currentPage <= 1, 'Previous page')
+  );
+
+  const tokens = buildPaginationModel(currentPage, totalPages);
+  tokens.forEach((token) => {
+    if (typeof token !== 'number') {
+      const dots = document.createElement('span');
+      dots.className = 'px-1.5 text-xs font-mono text-slate-500 select-none';
+      dots.textContent = '...';
+      dots.setAttribute('aria-hidden', 'true');
+      controls.appendChild(dots);
+      return;
+    }
+
+    const isActive = token === currentPage;
+    const pageBtn = document.createElement('button');
+    pageBtn.type = 'button';
+    pageBtn.textContent = String(token);
+    pageBtn.setAttribute('aria-label', isActive ? `Current page, page ${token}` : `Go to page ${token}`);
+    if (isActive) {
+      pageBtn.setAttribute('aria-current', 'page');
+      pageBtn.className =
+        'min-w-[32px] px-2.5 py-1.5 text-xs font-bold text-slate-950 bg-amber-400 border border-amber-300 rounded-lg shadow-sm tabular-nums cursor-default';
+    } else {
+      pageBtn.className =
+        'btn-tactile min-w-[32px] px-2.5 py-1.5 text-xs font-semibold text-slate-200 bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg tabular-nums cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400';
+      pageBtn.addEventListener('click', () => onPageChange(token));
+    }
+    controls.appendChild(pageBtn);
+  });
+
+  controls.appendChild(
+    makeNavButton(
+      'Next',
+      Math.min(totalPages, currentPage + 1),
+      currentPage >= totalPages,
+      'Next page'
+    )
+  );
+
+  containerEl.appendChild(summary);
+  containerEl.appendChild(controls);
+}
+
 function renderSavedGames() {
   if (state.activeGameId || !state.prefs.showSavedStrip) {
     els.savedGrid.replaceChildren();
+    if (els.savedPagination) {
+      els.savedPagination.replaceChildren();
+      els.savedPagination.classList.add('hidden');
+    }
     els.savedSection.classList.add('hidden');
     return;
   }
@@ -1767,16 +1890,26 @@ function renderSavedGames() {
     .sort((a, b) => (b.info.savedAt || 0) - (a.info.savedAt || 0));
 
   if (entries.length === 0) {
+    state.savedStripPage = 1;
     els.savedGrid.replaceChildren();
+    if (els.savedPagination) {
+      els.savedPagination.replaceChildren();
+      els.savedPagination.classList.add('hidden');
+    }
     els.savedSection.classList.add('hidden');
     return;
   }
+
+  const totalPages = Math.max(1, Math.ceil(entries.length / SAVED_STRIP_PAGE_SIZE));
+  state.savedStripPage = Math.min(Math.max(1, Number(state.savedStripPage) || 1), totalPages);
+  const startIdx = (state.savedStripPage - 1) * SAVED_STRIP_PAGE_SIZE;
+  const pageEntries = entries.slice(startIdx, startIdx + SAVED_STRIP_PAGE_SIZE);
 
   els.savedSection.classList.remove('hidden');
   els.savedGrid.replaceChildren();
   const fragment = document.createDocumentFragment();
 
-  entries.forEach(({ game, info }, idx) => {
+  pageEntries.forEach(({ game, info }, idx) => {
     const card = document.createElement('div');
     card.style.setProperty('--stagger', String(Math.min(idx, 8)));
     card.className =
@@ -1847,6 +1980,18 @@ function renderSavedGames() {
   });
 
   els.savedGrid.appendChild(fragment);
+
+  renderPaginationControls(els.savedPagination, {
+    currentPage: state.savedStripPage,
+    totalPages,
+    totalItems: entries.length,
+    itemLabel: entries.length === 1 ? 'saved game' : 'saved games',
+    onPageChange: (nextPage) => {
+      state.savedStripPage = nextPage;
+      renderSavedGames();
+      els.savedSection?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    },
+  });
 }
 
 function pickInGameSuggestedGames(activeGame) {
@@ -2107,6 +2252,10 @@ function createCatalogCardElement(game, idxInBatch) {
 
 function updateCatalogLoadMoreUI() {
   if (!els.catalogLoadMoreWrap) return;
+  if (state.activeCategory === 'Saved') {
+    els.catalogLoadMoreWrap.classList.add('hidden');
+    return;
+  }
   const total = state.filteredGames.length;
   const shown = state.renderedCatalogCount;
   const remaining = Math.max(0, total - shown);
@@ -2127,7 +2276,7 @@ function updateCatalogLoadMoreUI() {
 }
 
 function appendNextCatalogBatch() {
-  if (state.activeGameId || state.loading || state.error) return;
+  if (state.activeGameId || state.loading || state.error || state.activeCategory === 'Saved') return;
   const total = state.filteredGames.length;
   if (state.renderedCatalogCount >= total) {
     updateCatalogLoadMoreUI();
@@ -2201,10 +2350,18 @@ function renderCatalog() {
     els.catalogDeleteAllBtn.classList.toggle('hidden', !showCatalogDeleteAll);
   }
 
+  const hideSavedCatalogPagination = () => {
+    if (els.catalogSavedPagination) {
+      els.catalogSavedPagination.replaceChildren();
+      els.catalogSavedPagination.classList.add('hidden');
+    }
+  };
+
   if (state.loading) {
     state.filteredGames = [];
     state.renderedCatalogCount = 0;
     els.gamesGrid.replaceChildren();
+    hideSavedCatalogPagination();
     updateCatalogLoadMoreUI();
     els.catalogStatus.classList.remove('hidden');
     els.catalogStatus.textContent = 'Loading games...';
@@ -2216,6 +2373,7 @@ function renderCatalog() {
     state.filteredGames = [];
     state.renderedCatalogCount = 0;
     els.gamesGrid.replaceChildren();
+    hideSavedCatalogPagination();
     updateCatalogLoadMoreUI();
     els.catalogStatus.classList.remove('hidden');
     els.catalogStatus.replaceChildren();
@@ -2244,6 +2402,7 @@ function renderCatalog() {
 
   if (filtered.length === 0) {
     els.gamesGrid.replaceChildren();
+    hideSavedCatalogPagination();
     updateCatalogLoadMoreUI();
     els.catalogStatus.classList.remove('hidden');
     els.catalogStatus.replaceChildren();
@@ -2265,6 +2424,7 @@ function renderCatalog() {
     resetBtn.textContent = 'Show All Games';
     resetBtn.addEventListener('click', () => {
       state.activeCategory = 'All';
+      state.savedCatalogPage = 1;
       state.searchQuery = '';
       els.searchInput.value = '';
       renderCatalog();
@@ -2277,6 +2437,34 @@ function renderCatalog() {
 
   els.catalogStatus.classList.add('hidden');
   els.gamesGrid.replaceChildren();
+
+  if (state.activeCategory === 'Saved') {
+    const totalPages = Math.max(1, Math.ceil(filtered.length / SAVED_CATALOG_PAGE_SIZE));
+    state.savedCatalogPage = Math.min(Math.max(1, Number(state.savedCatalogPage) || 1), totalPages);
+    const start = (state.savedCatalogPage - 1) * SAVED_CATALOG_PAGE_SIZE;
+    const end = Math.min(filtered.length, start + SAVED_CATALOG_PAGE_SIZE);
+    const fragment = document.createDocumentFragment();
+    for (let i = start; i < end; i += 1) {
+      fragment.appendChild(createCatalogCardElement(filtered[i], i - start));
+    }
+    els.gamesGrid.appendChild(fragment);
+    state.renderedCatalogCount = filtered.length;
+    updateCatalogLoadMoreUI();
+    renderPaginationControls(els.catalogSavedPagination, {
+      currentPage: state.savedCatalogPage,
+      totalPages,
+      totalItems: filtered.length,
+      itemLabel: filtered.length === 1 ? 'saved game' : 'saved games',
+      onPageChange: (nextPage) => {
+        state.savedCatalogPage = nextPage;
+        renderCatalog();
+        els.catalogSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+    });
+    return;
+  }
+
+  hideSavedCatalogPagination();
   appendNextCatalogBatch();
 }
 
@@ -2538,6 +2726,7 @@ function wireEvents() {
   els.brandHomeLink.addEventListener('click', (e) => {
     e.preventDefault();
     state.activeCategory = 'All';
+    state.savedCatalogPage = 1;
     state.searchQuery = '';
     els.searchInput.value = '';
     closePlayerAndReturnHome();
@@ -2547,6 +2736,7 @@ function wireEvents() {
   els.navFilterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       state.activeCategory = btn.dataset.navFilter || 'All';
+      state.savedCatalogPage = 1;
       closePlayerAndReturnHome();
       document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' });
     });
@@ -2555,6 +2745,7 @@ function wireEvents() {
   els.categoryTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       state.activeCategory = tab.dataset.category || 'All';
+      state.savedCatalogPage = 1;
       closePlayerAndReturnHome();
     });
   });
@@ -2564,6 +2755,7 @@ function wireEvents() {
     clearTimeout(state.searchDebounceTimer);
     state.searchDebounceTimer = setTimeout(() => {
       state.searchQuery = nextQuery;
+      state.savedCatalogPage = 1;
       renderCatalog();
     }, 120);
   });
@@ -4050,6 +4242,8 @@ function applyAccountDataToWebsite(accountData, user) {
 
   state.saves =
     accountData && accountData.saves && typeof accountData.saves === 'object' ? { ...accountData.saves } : {};
+  state.savedStripPage = 1;
+  state.savedCatalogPage = 1;
   state.account.lastCloudSyncAt = {};
   persistSavesToStorage();
 
@@ -4231,6 +4425,8 @@ async function handleSignOut() {
   setAdminPanelTab('accounts');
   state.favorites = new Set();
   state.saves = {};
+  state.savedStripPage = 1;
+  state.savedCatalogPage = 1;
   saveFavorites();
   persistSavesToStorage();
   clearAllPgGameLocalStorage();
