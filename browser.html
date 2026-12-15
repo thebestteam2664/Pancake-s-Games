@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Pancake Browser — Web Search</title>
+    <title>Pancake Browser &amp; Apps — Web Search &amp; Online Apps</title>
     <meta
       name="description"
-      content="Built-in web browser in Pancake's Games."
+      content="Built-in web browser, online apps hub, and retro emulators in Pancake's Games."
     />
     <meta name="theme-color" content="#020617" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -20,8 +20,9 @@
   </head>
   <body>
     <div id="pb-shell" class="pb-embed-shell">
-      <header class="pb-embed-bar">
-        <a href="./index.html" class="pb-home-arcade-link" title="Return to Pancake's Games">
+      <div class="pb-embed-header-wrap pg-slider-wrap">
+        <header class="pb-embed-bar" data-auto-slider data-slider-label="Scroll browser navigation and tools">
+          <a href="./index.html" class="pb-home-arcade-link" title="Return to Pancake's Games">
           <svg class="pb-icon" style="width: 14px; height: 14px" aria-hidden="true">
             <path d="m12 19-7-7 7-7" />
             <path d="M19 12H5" />
@@ -29,24 +30,119 @@
           <span>Back to Games</span>
         </a>
 
+        <nav class="pb-mode-switcher" role="tablist" aria-label="Switch online app">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="pb-mode-btn is-active"
+            data-url="https://z.gmsgroup.app/b"
+            data-label="Web Browser"
+          >
+            Web Browser
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="pb-mode-btn"
+            data-url="https://z.gmsgroup.app/a"
+            data-label="Online Apps Hub"
+          >
+            Apps Hub
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="pb-mode-btn"
+            data-url="./gba.html"
+            data-label="GBA Game Library"
+          >
+            GBA Library
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="pb-mode-btn"
+            data-url="./emulator.html"
+            data-label="Emulator & ROM Hub"
+          >
+            Emulator Hub
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="pb-mode-btn"
+            data-url="https://z.gmsgroup.app/-"
+            data-label="Movies & TV Hub"
+          >
+            Movies &amp; TV
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="pb-mode-btn"
+            data-url="https://z.gmsgroup.app/misc/flash/index.html"
+            data-label="Flash Player (Ruffle)"
+          >
+            Flash Player
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="pb-mode-btn"
+            data-url="https://z.gmsgroup.app/misc/sandboxels"
+            data-label="Sandboxels Physics Sandbox"
+          >
+            Sandboxels
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="pb-mode-btn"
+            data-url="https://z.gmsgroup.app/misc/emulator/emulatorjs/index.html"
+            data-label="EmulatorJS Web Console"
+          >
+            EmulatorJS
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="pb-mode-btn"
+            data-url="https://z.gmsgroup.app/embed.html#https://www.myinstants.com/en/index/us/"
+            data-label="Soundboard (Myinstants)"
+          >
+            Soundboard
+          </button>
+        </nav>
+
         <div class="pb-embed-actions">
-          <button id="pb-embed-reload" type="button" class="pb-chip-btn" title="Reload browser">
+          <button id="pb-embed-reload" type="button" class="pb-chip-btn" title="Reload current app">
             Reload
           </button>
           <button id="pb-embed-fullscreen" type="button" class="pb-chip-btn" title="Toggle fullscreen">
             Fullscreen
           </button>
           <a
+            id="pb-embed-open-tab"
             href="https://z.gmsgroup.app/b"
             target="_blank"
             rel="noopener noreferrer"
             class="pb-chip-btn"
-            title="Open browser in a new tab"
+            title="Open current app in a new tab"
           >
             Open in New Tab
           </a>
         </div>
-      </header>
+        </header>
+      </div>
 
       <main id="pb-embed-main" class="pb-embed-main">
         <iframe
@@ -54,7 +150,7 @@
           class="pb-embed-frame"
           src="https://z.gmsgroup.app/b"
           title="Web Browser"
-          allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write"
+          allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write"
           allowfullscreen
           referrerpolicy="no-referrer"
         ></iframe>

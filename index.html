@@ -49,7 +49,7 @@
 
     <!-- Top Bar: Strict 3-zone contract -->
     <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md">
-      <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-2 sm:gap-8 px-3 sm:px-6 py-3 sm:py-4">
+      <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-2 sm:gap-6 px-3 sm:px-6 py-3 sm:py-4">
         <!-- Zone 1: Single text element wordmark -->
         <a
           href="#top"
@@ -59,41 +59,55 @@
           Pancake's Games
         </a>
 
-        <!-- Zone 2: 5 single-line text nav links -->
-        <nav aria-label="Primary categories" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
-          <button type="button" data-nav-filter="All" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
-            All Games
-          </button>
-          <button type="button" data-nav-filter="Sports" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
-            Sports
-          </button>
-          <button type="button" data-nav-filter="Action" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
-            Action
-          </button>
-          <button type="button" data-nav-filter="Horror" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
-            Horror
-          </button>
-          <button type="button" data-nav-filter="Saved" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
-            Saved Games
-          </button>
-        </nav>
+        <!-- Zone 2: Scrollable single-line text nav links with auto-slider -->
+        <div class="pg-slider-wrap flex-1 min-w-0">
+          <nav aria-label="Primary categories" data-auto-slider data-slider-label="Scroll navigation links" class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium text-slate-300 overflow-x-auto py-0.5">
+            <button type="button" data-nav-filter="All" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
+              All Games
+            </button>
+            <button type="button" data-nav-filter="Sports" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
+              Sports
+            </button>
+            <button type="button" data-nav-filter="Action" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
+              Action
+            </button>
+            <button type="button" data-nav-filter="Horror" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
+              Horror
+            </button>
+            <button type="button" data-nav-filter="Saved" class="nav-link whitespace-nowrap shrink-0 hover:text-amber-400 transition-colors cursor-pointer">
+              Saved Games
+            </button>
+          </nav>
+        </div>
 
-        <!-- Zone 3: Random Game + Account Actions -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <a
-            href="./browser.html"
-            id="nav-browser-link"
-            class="btn-tactile hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-          >
-            Web Browser
-          </a>
-          <button
-            type="button"
-            id="random-game-btn"
-            class="btn-tactile hidden md:inline-flex px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
-          >
-            Random Game
-          </button>
+        <!-- Zone 3: Scrollable quick tools + Account Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0 max-w-[58vw] sm:max-w-none">
+          <div class="pg-slider-wrap max-w-[140px] sm:max-w-none">
+            <div data-auto-slider data-slider-label="Scroll quick header tools" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5">
+              <a
+                href="./browser.html"
+                id="nav-browser-link"
+                class="btn-tactile inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              >
+                Browser &amp; Apps
+              </a>
+              <button
+                type="button"
+                id="open-tools-modal-btn"
+                title="Tab Cloak, Quick Hide & Keyboard Shortcuts (?)"
+                class="btn-tactile inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                Cloak &amp; Keys
+              </button>
+              <button
+                type="button"
+                id="random-game-btn"
+                class="btn-tactile inline-flex px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              >
+                Random Game
+              </button>
+            </div>
+          </div>
 
           <div id="header-guest-actions" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
@@ -242,56 +256,91 @@
 
         <div id="player-container" class="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden shadow-2xl">
           <div id="player-controls-bar">
-          <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800 bg-slate-900">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-800 bg-slate-900">
             <div class="min-w-0">
               <h2 id="player-title" class="font-display text-lg sm:text-xl font-bold text-slate-50 truncate"></h2>
               <p id="player-meta" class="mt-0.5 text-xs text-slate-400 truncate"></p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
-              <button
-                type="button"
-                id="player-report-bug-btn"
-                class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Report Bug
-              </button>
-              <button
-                type="button"
-                id="player-delete-save-btn"
-                class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Delete Save
-              </button>
-              <button
-                type="button"
-                id="player-favorite-btn"
-                class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Save Favorite
-              </button>
-              <button
-                type="button"
-                id="player-reload-btn"
-                class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Restart
-              </button>
-              <a
-                id="player-direct-link"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
-              >
-                Open Tab
-              </a>
-              <button
-                type="button"
-                id="player-fullscreen-btn"
-                class="min-h-[38px] px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Fullscreen
-              </button>
+            <div class="pg-slider-wrap lg:max-w-[70%]">
+              <div id="player-actions-strip" data-auto-slider data-slider-label="Scroll player buttons" class="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
+                <button
+                  type="button"
+                  id="player-report-bug-btn"
+                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Report Bug
+                </button>
+                <button
+                  type="button"
+                  id="player-delete-save-btn"
+                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/40 hover:bg-red-500/20 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Delete Save
+                </button>
+                <button
+                  type="button"
+                  id="player-favorite-btn"
+                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Save Favorite
+                </button>
+                <button
+                  type="button"
+                  id="player-reload-btn"
+                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Restart
+                </button>
+                <a
+                  id="player-direct-link"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                >
+                  Open Tab
+                </a>
+                <button
+                  type="button"
+                  id="player-share-btn"
+                  title="Copy a direct link to this game"
+                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Share Link
+                </button>
+                <button
+                  type="button"
+                  id="player-next-random-btn"
+                  title="Jump to another game in this category"
+                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Next Game
+                </button>
+                <button
+                  type="button"
+                  id="player-theater-btn"
+                  aria-pressed="false"
+                  title="Expand player stage (T)"
+                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Theater
+                </button>
+                <button
+                  type="button"
+                  id="player-panic-btn"
+                  title="Mute & Quick Hide (~)"
+                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Quick Hide
+                </button>
+                <button
+                  type="button"
+                  id="player-fullscreen-btn"
+                  class="min-h-[38px] px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Fullscreen
+                </button>
+              </div>
             </div>
           </div>
 
@@ -317,21 +366,39 @@
             </div>
             <span id="player-playtime" class="font-mono text-xs text-slate-400 tabular-nums shrink-0">0m played</span>
           </div>
+          <div id="player-recent-bar" class="hidden flex items-center gap-2 px-3.5 sm:px-5 py-2 border-b border-slate-800/80 bg-slate-950/90">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mr-1 shrink-0">Quick Switch:</span>
+            <div class="pg-slider-wrap flex-1 min-w-0">
+              <div id="player-recent-list" data-auto-slider data-slider-label="Scroll recent quick-switch games" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto py-0.5"></div>
+            </div>
+          </div>
           </div>
 
           <div id="iframe-stage" class="relative w-full bg-slate-950 aspect-[16/9] min-h-[210px] sm:min-h-[340px] max-h-[76dvh]">
             <!-- Active game iframe mounted here -->
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-3 border-t border-slate-800 bg-slate-900/80 text-xs text-slate-400">
-            <span id="player-controls-text"></span>
-            <button
-              type="button"
-              id="player-mute-stop-btn"
-              class="text-xs font-medium text-slate-300 hover:text-amber-400 transition-colors cursor-pointer"
-            >
-              Stop Game &amp; Mute
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-slate-800 bg-slate-900/80 text-xs text-slate-400">
+            <span id="player-controls-text" class="min-w-0"></span>
+            <div class="pg-slider-wrap max-w-full">
+              <div data-auto-slider data-slider-label="Scroll player footer actions" class="flex flex-nowrap items-center gap-4 overflow-x-auto">
+                <span id="player-clock-label" class="font-mono text-[11px] text-slate-400 tabular-nums whitespace-nowrap shrink-0"></span>
+                <button
+                  type="button"
+                  id="player-focus-btn"
+                  class="text-xs font-medium text-slate-300 hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Focus Game
+                </button>
+                <button
+                  type="button"
+                  id="player-mute-stop-btn"
+                  class="text-xs font-medium text-slate-300 hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Stop Game &amp; Mute
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -388,54 +455,63 @@
               <p class="mt-3 sm:mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">
                 Jump into 1v1.lol, Football Bros, Ragdoll Hit, Five Nights at Freddy's, Retro Bowl, Slope, and dozens more hits—saved automatically so you can close the tab and pick right back up later.
               </p>
-              <div class="mt-6 sm:mt-7 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
-                <button
-                  type="button"
-                  id="hero-play-featured-btn"
-                  class="btn-tactile col-span-2 sm:col-span-1 inline-flex items-center justify-center min-h-[44px] px-5 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 hover:shadow-[0_0_24px_-4px_rgba(251,191,36,0.5)] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Play 1v1.lol
-                </button>
-                <button
-                  type="button"
-                  id="hero-fullscreen-featured-btn"
-                  class="btn-tactile inline-flex items-center justify-center min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Play Fullscreen
-                </button>
-                <button
-                  type="button"
-                  id="hero-suggest-game-btn"
-                  class="btn-tactile inline-flex items-center justify-center min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Suggest or Report
-                </button>
-                <a
-                  href="./browser.html"
-                  id="hero-browser-link"
-                  class="btn-tactile inline-flex items-center justify-center min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Open Web Browser
-                </a>
-                <button
-                  type="button"
-                  id="hero-install-app-btn"
-                  class="btn-tactile inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  <span id="hero-install-app-label">Get App &amp; PC Shortcut</span>
-                </button>
+              <div class="mt-6 sm:mt-7 pg-slider-wrap">
+                <div data-auto-slider data-slider-label="Scroll hero quick actions" class="flex flex-nowrap sm:flex-wrap items-center gap-2.5 sm:gap-3 overflow-x-auto pb-1">
+                  <button
+                    type="button"
+                    id="hero-play-featured-btn"
+                    class="btn-tactile inline-flex items-center justify-center min-h-[44px] px-5 sm:px-6 py-2.5 sm:py-3 text-sm font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 hover:shadow-[0_0_24px_-4px_rgba(251,191,36,0.5)] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Play 1v1.lol
+                  </button>
+                  <button
+                    type="button"
+                    id="hero-resume-last-btn"
+                    class="hidden btn-tactile inline-flex items-center justify-center min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/45 hover:bg-emerald-500/25 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Resume Last Game
+                  </button>
+                  <button
+                    type="button"
+                    id="hero-fullscreen-featured-btn"
+                    class="btn-tactile inline-flex items-center justify-center min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Play Fullscreen
+                  </button>
+                  <button
+                    type="button"
+                    id="hero-suggest-game-btn"
+                    class="btn-tactile inline-flex items-center justify-center min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Suggest or Report
+                  </button>
+                  <a
+                    href="./browser.html"
+                    id="hero-browser-link"
+                    class="btn-tactile inline-flex items-center justify-center min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Open Browser &amp; Apps
+                  </a>
+                  <button
+                    type="button"
+                    id="hero-install-app-btn"
+                    class="btn-tactile inline-flex items-center justify-center gap-2 min-h-[44px] px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-slate-100 bg-slate-900/95 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span id="hero-install-app-label">Get App &amp; PC Shortcut</span>
+                  </button>
+                </div>
               </div>
             </div>
 
             <div class="mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-800/80 grid grid-cols-3 gap-3 sm:gap-6">
               <div>
                 <p class="text-[11px] sm:text-xs text-slate-400">Available Titles</p>
-                <p id="stat-total-games" class="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-50 tabular-nums">1345</p>
+                <p id="stat-total-games" class="mt-1 font-mono text-xl sm:text-2xl font-bold text-slate-50 tabular-nums">1469</p>
               </div>
               <div>
                 <p class="text-[11px] sm:text-xs text-slate-400">Saved Progress</p>
@@ -546,64 +622,104 @@
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              id="catalog-suggest-game-btn"
-              class="btn-tactile px-3.5 py-2 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Suggest or Report a Bug
-            </button>
-            <button
-              type="button"
-              id="catalog-delete-all-btn"
-              class="hidden px-3.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 hover:border-red-400 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Delete All Saves
-            </button>
-            <label for="search-input" class="sr-only">Search games</label>
-            <input
-              id="search-input"
-              type="search"
-              placeholder="Search FNAF, Ragdoll Hit, Slope..."
-              class="w-full sm:w-72 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-900/95 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-400 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.16)] transition-colors duration-200"
-            />
+          <div class="pg-slider-wrap w-full lg:w-auto">
+            <div id="catalog-top-actions" data-auto-slider data-slider-label="Scroll catalog quick actions" class="flex flex-nowrap sm:flex-wrap items-center gap-2.5 sm:gap-3 overflow-x-auto pb-0.5">
+              <button
+                type="button"
+                id="catalog-random-btn"
+                class="btn-tactile px-3.5 py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Surprise Me
+              </button>
+              <button
+                type="button"
+                id="catalog-suggest-game-btn"
+                class="btn-tactile px-3.5 py-2 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Suggest or Report a Bug
+              </button>
+              <button
+                type="button"
+                id="catalog-delete-all-btn"
+                class="hidden px-3.5 py-2 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/35 hover:bg-red-500/20 hover:border-red-400 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Delete All Saves
+              </button>
+              <label for="search-input" class="sr-only">Search games and apps</label>
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Search games, apps, or emulators... ( / )"
+                class="min-w-[200px] sm:w-72 px-4 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 bg-slate-900/95 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-400 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.16)] transition-colors duration-200"
+              />
+            </div>
           </div>
         </div>
 
         <!-- Interactive Category Filter Tabs -->
-        <div class="mt-5 sm:mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-          <div id="category-tabs" role="tablist" aria-label="Filter games by category" class="flex sm:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/95 border border-slate-800 overflow-x-auto max-w-full no-scrollbar sm:flex-wrap">
-            <button type="button" role="tab" data-category="All" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              All
-            </button>
-            <button type="button" role="tab" data-category="Action" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              Action
-            </button>
-            <button type="button" role="tab" data-category="Horror" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              Horror
-            </button>
-            <button type="button" role="tab" data-category="Arcade" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              Arcade
-            </button>
-            <button type="button" role="tab" data-category="Racing" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              Racing
-            </button>
-            <button type="button" role="tab" data-category="Sports" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              Sports
-            </button>
-            <button type="button" role="tab" data-category="Idle" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              Idle
-            </button>
-            <button type="button" role="tab" data-category="Saved" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              Saved
-            </button>
-            <button type="button" role="tab" data-category="Favorites" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
-              Favorites
-            </button>
+        <div class="mt-5 sm:mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+          <div class="pg-slider-wrap flex-1 min-w-0">
+            <div id="category-tabs" role="tablist" aria-label="Filter games and apps by category" data-auto-slider data-slider-label="Scroll game categories" class="flex items-center gap-1 p-1 rounded-xl bg-slate-900/95 border border-slate-800 overflow-x-auto max-w-full">
+              <button type="button" role="tab" data-category="All" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                All
+              </button>
+              <button type="button" role="tab" data-category="Apps" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Apps
+              </button>
+              <button type="button" role="tab" data-category="Action" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Action
+              </button>
+              <button type="button" role="tab" data-category="Horror" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Horror
+              </button>
+              <button type="button" role="tab" data-category="Arcade" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Arcade
+              </button>
+              <button type="button" role="tab" data-category="Racing" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Racing
+              </button>
+              <button type="button" role="tab" data-category="Sports" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Sports
+              </button>
+              <button type="button" role="tab" data-category="Idle" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Idle
+              </button>
+              <button type="button" role="tab" data-category="Adventure" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Adventure
+              </button>
+              <button type="button" role="tab" data-category="Saved" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Saved
+              </button>
+              <button type="button" role="tab" data-category="Favorites" class="cat-tab min-h-[36px] px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer">
+                Favorites
+              </button>
+            </div>
           </div>
 
-          <p id="results-count" class="text-xs font-mono text-slate-400 tabular-nums shrink-0"></p>
+          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0">
+            <div class="flex items-center gap-2">
+              <label for="catalog-sort-select" class="text-xs text-slate-400 whitespace-nowrap">Sort:</label>
+              <select
+                id="catalog-sort-select"
+                class="min-h-[36px] px-2.5 py-1.5 text-xs font-semibold text-slate-100 bg-slate-900/95 border border-slate-800 hover:border-slate-600 rounded-lg focus:outline-none focus:border-amber-400 cursor-pointer"
+              >
+                <option value="default">Featured Order</option>
+                <option value="newest">Newest Added</option>
+                <option value="az">Title (A–Z)</option>
+                <option value="recent">Recently Played</option>
+                <option value="most-played">Most Played</option>
+                <option value="favorites">Favorites First</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              id="catalog-clear-filters-btn"
+              class="hidden px-2.5 py-1.5 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap cursor-pointer"
+            >
+              Clear Filters
+            </button>
+            <p id="results-count" class="text-xs font-mono text-slate-400 tabular-nums shrink-0"></p>
+          </div>
         </div>
 
         <!-- Loading / Error / Empty states -->
@@ -637,25 +753,30 @@
     <footer class="relative z-10 border-t border-slate-800/90 bg-slate-950/95">
       <div class="mx-auto max-w-[1320px] px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
         <p>Pancake's Games · Unblocked browser arcade with saved progress &amp; fullscreen play.</p>
-        <div class="flex flex-wrap items-center justify-center sm:justify-end gap-5">
-          <button type="button" id="footer-install-app-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap">
-            Get App &amp; PC Shortcut
-          </button>
-          <a href="./browser.html" class="text-slate-200 hover:text-amber-300 transition-colors whitespace-nowrap">
-            Web Browser
-          </a>
-          <button type="button" id="footer-suggest-game-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap">
-            Suggest or Report a Bug
-          </button>
-          <button type="button" id="footer-whats-new-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap">
-            What's New
-          </button>
-          <button type="button" id="footer-tour-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap">
-            Take Tour
-          </button>
-          <button type="button" id="footer-top-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap">
-            Back to Top
-          </button>
+        <div class="flex flex-wrap items-center justify-center sm:justify-end gap-5 pg-slider-wrap w-full sm:w-auto">
+          <div data-auto-slider data-slider-label="Scroll footer links" class="flex flex-nowrap sm:flex-wrap items-center justify-start sm:justify-end gap-5 overflow-x-auto pb-0.5 max-w-full">
+            <button type="button" id="footer-install-app-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+              Get App &amp; PC Shortcut
+            </button>
+            <a href="./browser.html" class="text-slate-200 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0">
+              Web Browser
+            </a>
+            <button type="button" id="footer-suggest-game-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+              Suggest or Report a Bug
+            </button>
+            <button type="button" id="footer-tools-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+              Tab Cloak &amp; Shortcuts
+            </button>
+            <button type="button" id="footer-whats-new-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+              What's New
+            </button>
+            <button type="button" id="footer-tour-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+              Take Tour
+            </button>
+            <button type="button" id="footer-top-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+              Back to Top
+            </button>
+          </div>
         </div>
       </div>
     </footer>
@@ -1075,57 +1196,59 @@
             </div>
           </div>
 
-          <div class="px-4 sm:px-6 py-3 border-b border-slate-800/80 bg-slate-900/90 flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                id="admin-tab-accounts"
-                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 cursor-pointer"
-              >
-                Accounts
-              </button>
-              <button
-                type="button"
-                id="admin-tab-requests"
-                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
-              >
-                Delete Requests (0)
-              </button>
-              <button
-                type="button"
-                id="admin-tab-suggestions"
-                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
-              >
-                Reports &amp; Ideas (0)
-              </button>
-              <button
-                type="button"
-                id="admin-tab-messages"
-                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
-              >
-                Messages
-              </button>
-              <button
-                type="button"
-                id="admin-tab-tools"
-                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
-              >
-                Site Controls
-              </button>
-              <button
-                type="button"
-                id="admin-tab-pin"
-                class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
-              >
-                Panel PIN
-              </button>
-              <label for="admin-search-input" class="sr-only">Filter accounts by username</label>
-              <input
-                id="admin-search-input"
-                type="search"
-                placeholder="Search accounts by username..."
-                class="w-full sm:w-56 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-400"
-              />
+          <div class="px-4 sm:px-6 py-3 border-b border-slate-800/80 bg-slate-900/90 flex flex-col gap-2.5">
+            <div class="pg-slider-wrap">
+              <div data-auto-slider data-slider-label="Scroll control panel tabs" class="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
+                <button
+                  type="button"
+                  id="admin-tab-accounts"
+                  class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-400 text-slate-950 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Accounts
+                </button>
+                <button
+                  type="button"
+                  id="admin-tab-requests"
+                  class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Delete Requests (0)
+                </button>
+                <button
+                  type="button"
+                  id="admin-tab-suggestions"
+                  class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Reports &amp; Ideas (0)
+                </button>
+                <button
+                  type="button"
+                  id="admin-tab-messages"
+                  class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Messages
+                </button>
+                <button
+                  type="button"
+                  id="admin-tab-tools"
+                  class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Site Controls
+                </button>
+                <button
+                  type="button"
+                  id="admin-tab-pin"
+                  class="btn-tactile px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Panel PIN
+                </button>
+                <label for="admin-search-input" class="sr-only">Filter accounts by username</label>
+                <input
+                  id="admin-search-input"
+                  type="search"
+                  placeholder="Search accounts by username..."
+                  class="min-w-[180px] sm:w-56 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 bg-slate-950/90 border border-slate-800 rounded-lg focus:outline-none focus:border-amber-400"
+                />
+              </div>
             </div>
             <p id="admin-status-box" role="alert" class="hidden text-xs text-red-300"></p>
           </div>
@@ -2520,6 +2643,59 @@
             </div>
           </section>
 
+          <!-- Arcade Stats & Save Backup -->
+          <section class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-sm font-bold text-slate-100">Your Arcade Stats &amp; Save Backup</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Summary of your progress, total playtime, and portable save file backup.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5">
+                <p class="text-[11px] text-slate-400">Total Playtime</p>
+                <p id="settings-stat-playtime" class="mt-0.5 font-mono text-sm font-bold text-amber-300 tabular-nums">0m</p>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5">
+                <p class="text-[11px] text-slate-400">Games Played</p>
+                <p id="settings-stat-played" class="mt-0.5 font-mono text-sm font-bold text-slate-100 tabular-nums">0</p>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5">
+                <p class="text-[11px] text-slate-400">Favorites</p>
+                <p id="settings-stat-favs" class="mt-0.5 font-mono text-sm font-bold text-slate-100 tabular-nums">0</p>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5">
+                <p class="text-[11px] text-slate-400">Top Pick</p>
+                <p id="settings-stat-top-game" class="mt-0.5 font-semibold text-slate-100 truncate">—</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <input id="settings-import-backup-input" type="file" accept="application/json,.json" class="sr-only" />
+              <button
+                type="button"
+                id="settings-export-backup-btn"
+                class="btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap"
+              >
+                Export Save Backup (.json)
+              </button>
+              <button
+                type="button"
+                id="settings-import-backup-btn"
+                class="btn-tactile px-3 py-1.5 text-xs font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer whitespace-nowrap"
+              >
+                Import Save Backup
+              </button>
+            </div>
+            <p id="settings-backup-feedback" class="hidden text-xs"></p>
+            <div class="pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+              <span class="font-semibold text-slate-300">Keyboard Shortcuts:</span>
+              <code class="px-1 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-800">/</code> Search &middot;
+              <code class="px-1 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-800">Shift+R</code> Random Game &middot;
+              <code class="px-1 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-800">T</code> Theater Mode &middot;
+              <code class="px-1 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-800">F</code> Fullscreen
+            </div>
+          </section>
+
           <!-- Shortcuts & Sign Out -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex flex-wrap items-center gap-2">
@@ -2545,6 +2721,158 @@
             >
               Sign out
             </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="cloak-shortcuts-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cloak-shortcuts-title"
+      class="hidden fixed inset-0 z-[58] flex items-center justify-center p-4 bg-slate-950/85 overflow-y-auto"
+    >
+      <div class="w-full max-w-lg max-h-[90dvh] flex flex-col rounded-2xl border border-amber-400/45 bg-slate-900 shadow-2xl overflow-hidden my-auto">
+        <div class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800 bg-slate-950/75">
+          <div>
+            <h2 id="cloak-shortcuts-title" class="font-display text-lg font-bold text-slate-50">
+              Tab Cloak, Quick Hide &amp; Shortcuts
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Customize how your browser tab looks and move faster with one-key controls.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="cloak-shortcuts-close-btn"
+            aria-label="Close Tab Cloak and Shortcuts"
+            class="btn-tactile min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-50 cursor-pointer"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-5 text-xs">
+          <section class="space-y-2.5">
+            <h3 class="font-display text-sm font-bold text-slate-100">Tab Cloak Disguise</h3>
+            <p class="text-slate-400">
+              Updates the browser tab title and icon across Games, Browser &amp; Apps, GBA Library, and Emulator Hub.
+            </p>
+            <div id="cloak-preset-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button type="button" data-cloak-preset="default" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
+                Pancake's Games
+              </button>
+              <button type="button" data-cloak-preset="classroom" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
+                Google Classroom
+              </button>
+              <button type="button" data-cloak-preset="docs" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
+                Google Docs
+              </button>
+              <button type="button" data-cloak-preset="khan" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
+                Khan Academy
+              </button>
+              <button type="button" data-cloak-preset="canvas" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
+                Canvas LMS
+              </button>
+            </div>
+          </section>
+
+          <section class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-100">Quick Hide Study Screen</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">
+                Press <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">~</code> anytime (or click here) to mute games and open a clean study reference page.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="cloak-trigger-hide-btn"
+              class="btn-tactile px-3.5 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap"
+            >
+              Quick Hide Now (~)
+            </button>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="font-display text-sm font-bold text-slate-100">Keyboard Shortcuts</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-300">
+              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
+                <span>Focus Search</span>
+                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">/</code>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
+                <span>Random Game</span>
+                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">Shift + R</code>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
+                <span>Theater Stage</span>
+                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">T</code>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
+                <span>Fullscreen Stage</span>
+                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">F</code>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
+                <span>Quick Hide Screen</span>
+                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">` / ~</code>
+              </div>
+              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
+                <span>Cloak &amp; Shortcuts</span>
+                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">?</code>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="quick-hide-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Study reference sheet"
+      class="hidden fixed inset-0 z-[95] bg-white text-slate-900 overflow-y-auto"
+    >
+      <div class="mx-auto max-w-3xl px-6 py-10 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">Mathematics Reference Notes</p>
+            <h2 class="text-2xl font-bold text-slate-900 mt-1">Algebra &amp; Geometry Formulas</h2>
+          </div>
+          <button
+            type="button"
+            id="quick-hide-return-btn"
+            class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg cursor-pointer"
+          >
+            Return (~ or Esc)
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
+            <h3 class="font-bold text-slate-900">Linear Equations &amp; Slope</h3>
+            <p class="text-slate-700 font-mono text-xs">Slope: m = (y₂ - y₁) / (x₂ - x₁)</p>
+            <p class="text-slate-700 font-mono text-xs">Slope-Intercept: y = mx + b</p>
+            <p class="text-slate-700 font-mono text-xs">Point-Slope: y - y₁ = m(x - x₁)</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
+            <h3 class="font-bold text-slate-900">Quadratic Formula</h3>
+            <p class="text-slate-700 font-mono text-xs">Standard Form: ax² + bx + c = 0</p>
+            <p class="text-slate-700 font-mono text-xs">x = (-b ± √(b² - 4ac)) / 2a</p>
+            <p class="text-slate-700 font-mono text-xs">Vertex x-value: x = -b / 2a</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
+            <h3 class="font-bold text-slate-900">Distance &amp; Midpoint</h3>
+            <p class="text-slate-700 font-mono text-xs">d = √((x₂ - x₁)² + (y₂ - y₁)²)</p>
+            <p class="text-slate-700 font-mono text-xs">M = ((x₁ + x₂) / 2, (y₁ + y₂) / 2)</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
+            <h3 class="font-bold text-slate-900">Right Triangles &amp; Circles</h3>
+            <p class="text-slate-700 font-mono text-xs">Pythagorean Theorem: a² + b² = c²</p>
+            <p class="text-slate-700 font-mono text-xs">Area of Circle: A = πr² · C = 2πr</p>
           </div>
         </div>
       </div>

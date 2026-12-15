@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" class="rh-root">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GBA Game Library — Pancake's Games</title>
+    <meta
+      name="description"
+      content="Play preloaded GBA games, run your own .gba ROMs, and download GBA ROMs or standalone GBA emulators without GitHub."
+    />
+    <meta name="theme-color" content="#020617" />
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="stylesheet" href="./src/browser.css" />
+  </head>
+  <body class="rh-body">
+    <div class="rh-shell">
+      <div class="pg-slider-wrap">
+        <header class="rh-topbar" data-auto-slider data-slider-label="Scroll GBA library header">
+          <div class="rh-title-group" style="flex-wrap: nowrap; flex-shrink: 0;">
+            <a href="./index.html" class="pb-home-arcade-link" title="Back to Pancake's Games">
+              <span>Back to Games</span>
+            </a>
+            <h1 class="rh-title" style="white-space: nowrap;">GBA Game Library</h1>
+            <span class="rh-badge" style="white-space: nowrap;">Preloaded + ROM Loader</span>
+          </div>
+          <div class="rh-controls-row" style="flex-wrap: nowrap; flex-shrink: 0;">
+            <a href="./emulator.html" class="pb-chip-btn">Open All-Consoles Emulator</a>
+            <a href="#download-section" class="pb-chip-btn">Download More GBA &amp; Emulators</a>
+          </div>
+        </header>
+      </div>
+
+      <section id="rh-stage" class="rh-stage" aria-label="GBA Player">
+        <div class="rh-stage-bar">
+          <div class="rh-stage-title">
+            <span id="rh-active-badge" class="rh-badge">GBA</span>
+            <span id="rh-active-title">Pokemon Emerald</span>
+          </div>
+          <div class="pg-slider-wrap">
+            <div class="rh-controls-row" style="flex-wrap: nowrap; overflow-x: auto;" data-auto-slider data-slider-label="Scroll GBA player controls">
+              <button id="rh-random-btn" type="button" class="pb-chip-btn">Random GBA</button>
+              <button id="rh-reload-btn" type="button" class="pb-chip-btn">Reload Game</button>
+              <button id="rh-fullscreen-btn" type="button" class="pb-chip-btn">Fullscreen</button>
+            </div>
+          </div>
+        </div>
+        <div class="rh-stage-frame-wrap">
+          <iframe
+            id="rh-frame"
+            class="rh-stage-frame"
+            title="GBA Game Player"
+            allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </section>
+
+      <section class="rh-section" aria-label="Preloaded GBA Games">
+        <div class="rh-section-head">
+          <div>
+            <h2 class="rh-section-title">Preloaded GBA Games</h2>
+            <p class="rh-section-sub">
+              Click any game to play right away—pin favorites with the star or switch from recents.
+            </p>
+          </div>
+          <div class="rh-controls-row">
+            <button id="rh-fav-filter-btn" type="button" class="pb-chip-btn" aria-pressed="false">★ Favorites</button>
+            <input
+              id="rh-search-input"
+              type="search"
+              class="rh-input"
+              placeholder="Filter preloaded GBA games..."
+              aria-label="Filter preloaded GBA games"
+            />
+          </div>
+        </div>
+
+        <div id="rh-recent-bar" class="rh-recent-bar" hidden>
+          <span class="rh-recent-label">Recent:</span>
+          <div class="pg-slider-wrap" style="flex: 1 1 200px;">
+            <div id="rh-recent-list" class="rh-controls-row" style="flex-wrap: nowrap; overflow-x: auto;" data-auto-slider data-slider-label="Scroll recent GBA games"></div>
+          </div>
+        </div>
+
+        <div class="rh-rom-bar">
+          <div>
+            <div class="rh-dl-name">Have a .gba ROM on your device?</div>
+            <div id="rh-rom-status" class="rh-dl-sub">
+              Load any .gba, .gbc, or .gb file right into the built-in GBA player.
+            </div>
+          </div>
+          <label class="rh-accent-btn">
+            Load .gba ROM File
+            <input id="rh-rom-input" type="file" accept=".gba,.gbc,.gb,.zip" hidden />
+          </label>
+        </div>
+
+        <form id="rh-custom-url-form" class="rh-custom-bar">
+          <input
+            id="rh-custom-title"
+            type="text"
+            class="rh-input"
+            placeholder="Custom GBA game title..."
+            maxlength="50"
+            required
+          />
+          <input
+            id="rh-custom-url"
+            type="url"
+            class="rh-input rh-input-grow"
+            placeholder="Paste an online non-GitHub game URL (https://...)..."
+            required
+          />
+          <button type="submit" class="pb-chip-btn rh-dl-btn">+ Save Custom Game</button>
+          <span id="rh-custom-msg" class="rh-dl-sub"></span>
+        </form>
+
+        <div id="rh-games-grid" class="rh-grid"></div>
+      </section>
+
+      <section id="download-section" class="rh-section" aria-label="Download More GBA ROMs and Emulators">
+        <div class="rh-section-head">
+          <div>
+            <h2 class="rh-section-title">Download More GBA Games &amp; Emulators</h2>
+            <p class="rh-section-sub">
+              Add extra preloaded GBA packs, download .gba ROMs, or grab a standalone offline GBA emulator.
+            </p>
+          </div>
+          <a href="./browser.html" class="pb-chip-btn">Search Web for More ROMs</a>
+        </div>
+
+        <div class="rh-dl-columns">
+          <div class="rh-dl-box">
+            <h3>Install Bonus GBA Packs</h3>
+            <div id="rh-packs-list" class="rh-dl-list"></div>
+          </div>
+
+          <div class="rh-dl-box">
+            <h3>Download .gba ROM Files</h3>
+            <div id="rh-download-roms" class="rh-dl-list"></div>
+          </div>
+
+          <div class="rh-dl-box">
+            <h3>Download Standalone Emulators (.html)</h3>
+            <div id="rh-download-emus" class="rh-dl-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module">
+      import { initRetroHub } from './src/retroHub.js';
+      initRetroHub({ mode: 'gba' });
+    </script>
+  </body>
+</html>

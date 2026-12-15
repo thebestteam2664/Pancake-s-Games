@@ -64,6 +64,8 @@ export default defineConfig(() => {
           navigateFallbackDenylist: [
             /^\/games\//,
             /^\/browser\.html/,
+            /^\/gba\.html/,
+            /^\/emulator\.html/,
             /^\/logos\//,
             /^\/assets\//,
             /^\/firebase-applet-config\.json/,
@@ -161,6 +163,8 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           browser: path.resolve(__dirname, 'browser.html'),
+          gba: path.resolve(__dirname, 'gba.html'),
+          emulator: path.resolve(__dirname, 'emulator.html'),
         },
       },
     },
