@@ -18,7 +18,7 @@
       "description": "Over-the-top arcade football with massive hits, trick plays, franchise cups, and 2-player action.",
       "thumbnail": "./logos/football-bros.jpg",
       "featured": true,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/footballbros\" title=\"Football Bros\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/footballbros\" title=\"Football Bros\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ragdoll-hit",
@@ -106,9 +106,9 @@
       "category": "Apps",
       "controls": "Mouse / Touch to launch any app",
       "description": "Portal to 40+ live web apps including YouTube, ChatGPT, Google Gemini, SoundCloud, Pixlr, VS Code, GitHub, Mathway, and Scratch.",
-      "thumbnail": "https://z.gmsgroup.app/img/favicon.ico",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/favicon.ico",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/a\" title=\"Online Apps Hub\" allow=\"fullscreen; autoplay; gamepad; clipboard-read; clipboard-write\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/a\" title=\"Online Apps Hub\" allow=\"fullscreen; autoplay; gamepad; clipboard-read; clipboard-write\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "web-browser-app",
@@ -118,7 +118,7 @@
       "description": "Built-in unblocked web browser powered by Scramjet so you can search the web and open websites without leaving the arcade.",
       "thumbnail": "./pwa-192x192.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/b\" title=\"Web Browser\" allow=\"fullscreen; autoplay; gamepad; clipboard-read; clipboard-write\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/b\" title=\"Web Browser\" allow=\"fullscreen; autoplay; gamepad; clipboard-read; clipboard-write\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "gba-emulator-library",
@@ -126,7 +126,7 @@
       "category": "Apps",
       "controls": "Arrow Keys / Z / X / A / S / Enter · Click a cartridge to boot",
       "description": "Full Game Boy Advance web emulator pre-loaded with 40+ Nintendo classics including Pokemon Emerald, Mario Kart, Zelda, Kirby, and Advance Wars.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/gba.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/gba.webp",
       "featured": false,
       "iframe": "<iframe src=\"./gba.html\" title=\"GBA Game Library\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
@@ -148,7 +148,7 @@
       "description": "Help Dadish track down his missing radish kids across 50 witty platforming levels packed with bosses and secrets.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/dadish/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/dadish/\" title=\"Dadish\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/dadish/\" title=\"Dadish\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "dadish-2",
@@ -158,7 +158,7 @@
       "description": "Dadish returns for a second retro platforming rescue mission through swamps, rockets, and quirky fast-food bosses.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/dadish2/2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/dadish2/\" title=\"Dadish 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/dadish2/\" title=\"Dadish 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "dadish-3",
@@ -168,7 +168,7 @@
       "description": "Swim with dolphins, dodge ice-cream villains, and rescue the radish kids in the third hilarious Dadish adventure.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/dadish3/img-cover.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/dadish3/\" title=\"Dadish 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/dadish3/\" title=\"Dadish 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "escape-road",
@@ -178,7 +178,7 @@
       "description": "Outrun relentless police cruisers, SWAT trucks, and helicopters through destructible city blocks in high-speed chaos.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/escaperoad/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/escaperoad/\" title=\"Escape Road\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/escaperoad/\" title=\"Escape Road\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "escape-road-2",
@@ -188,7 +188,7 @@
       "description": "Sequel to Escape Road—bail out of wrecked cars, hijack new rides mid-chase, and unlock explosive supercars.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@a7f85bca72abc7c82cfbe40a19b3ed9fba4419dd/misc/escaperoad2/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/escaperoad2/\" title=\"Escape Road 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/escaperoad2/\" title=\"Escape Road 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "speed-stars",
@@ -198,7 +198,7 @@
       "description": "Physics-based track and field sprinting—master your stride rhythm to smash personal records in 100m, hurdles, and relays.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/speed-stars/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/speed-stars/\" title=\"Speed Stars\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/speed-stars/\" title=\"Speed Stars\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "google-baseball",
@@ -208,7 +208,7 @@
       "description": "Swing for the fences as classic backyard snacks in Google Doodles fan-favorite Fourth of July arcade baseball game.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/googlebaseball/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/googlebaseball/\" title=\"Google Baseball\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/googlebaseball/\" title=\"Google Baseball\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "basketbros",
@@ -218,7 +218,7 @@
       "description": "Fast-paced 1v1 and 2-player arcade basketball with unlockable ballers, poster dunks, and custom court matchups.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/basketbros-io/thumb.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/basketbros-io/\" title=\"Basketbros\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/basketbros-io/\" title=\"Basketbros\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bloons-td-4",
@@ -228,7 +228,7 @@
       "description": "Classic tower defense hit introducing dartling guns, banana farms, and super monkey storms against endless bloon waves.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/btd4.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/gfiles/btd4/\" title=\"Bloons TD 4\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/gfiles/btd4/\" title=\"Bloons TD 4\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "soccer-random",
@@ -628,7 +628,7 @@
       "description": "Play Helix Jump online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/helixjump/gameIcon.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/helixjump/\" title=\"Helix Jump\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/helixjump/\" title=\"Helix Jump\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "madalin-stunt-cars-2",
@@ -648,7 +648,7 @@
       "description": "Play Papa's Pizzaria online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@613e64206592aeed6abb31dac727edbc99fd263e/misc/papas/papas-pizzaria/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/papas/papas-pizzaria/\" title=\"Papa's Pizzaria\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/papas/papas-pizzaria/\" title=\"Papa's Pizzaria\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "smash-carts",
@@ -658,7 +658,7 @@
       "description": "Play Smash Carts online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@0af9b9e9b95b780314478a575b91d5ee5a33c434/misc/smashkarts/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/smashkarts/\" title=\"Smash Carts\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/smashkarts/\" title=\"Smash Carts\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "superhot",
@@ -668,7 +668,7 @@
       "description": "Play Superhot online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/superhot/hot.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/superhot/\" title=\"Superhot\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/superhot/\" title=\"Superhot\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "drive-mad",
@@ -1218,7 +1218,7 @@
       "description": "Sh3llSh0ck is an exhilarating online multiplayer game that immerses players in intense tank battles.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/shell-shockers.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://mathlete.pages.dev\" title=\"Sh3llsh0ck\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://mathlete.pages.dev\" title=\"Sh3llsh0ck\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "thorns-and-ballons",
@@ -2028,7 +2028,7 @@
       "description": "Plants vs. Zombies is a captivating tower defense game where players strategically deploy a variety of plants to thwart waves of invading zombies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/pvz.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/pvz/\" title=\"Plants vs. Zombies\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/pvz/\" title=\"Plants vs. Zombies\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "davo",
@@ -2888,7 +2888,7 @@
       "description": "CS Surf is an exhilarating game mode within the Counter-Strike series that transforms traditional first-person shooter mechanics into a dynamic surfing experience.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/cssurf.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://turbowarp.org/159243389/embed\" title=\"CS Surf\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://turbowarp.org/159243389/embed\" title=\"CS Surf\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bffs-black-friday-collection",
@@ -3998,7 +3998,7 @@
       "description": "Fortnite Z is an innovative extension of the popular Fortnite universe, introducing a unique zombie survival mode that challenges players to fend off waves of the...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/fort-2d.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://turbowarp.org/404950182/embed\" title=\"Fortnite Z\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://turbowarp.org/404950182/embed\" title=\"Fortnite Z\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "egg-car-racing",
@@ -4288,7 +4288,7 @@
       "description": "Cat Miner 2 is an engaging adventure game that combines exploration, mining, and resource management within a charming pixel-art world.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/cat-miner.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://turbowarp.org/351793769/embed\" title=\"Cat Miner 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://turbowarp.org/351793769/embed\" title=\"Cat Miner 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "storm-the-house",
@@ -4618,7 +4618,7 @@
       "description": "Digital Museum is an innovative virtual platform that offers users an immersive experience of navigating through a museum of digital and multimedia art.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/digital.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://noclip.website\" title=\"Digital Museum\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://noclip.website\" title=\"Digital Museum\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "xmas-cookie-clicker",
@@ -7828,7 +7828,7 @@
       "description": "Play Buckshot Roulette unblocked in your browser with automatic progress saving.",
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/buckshot%20roulette.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/buckshot\" title=\"Buckshot Roulette\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/buckshot\" title=\"Buckshot Roulette\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "abandoned",
@@ -8008,7 +8008,7 @@
       "description": "Play Endless Tunnel unblocked in your browser with automatic progress saving.",
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/strongdog3/img/endless%20tunnel.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/tunnel-rush/\" title=\"Endless Tunnel\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/tunnel-rush/\" title=\"Endless Tunnel\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bottle-flip",
@@ -13238,7 +13238,7 @@
       "description": "Endless subway runner on fast unblocked servers with zero blocked external assets.",
       "thumbnail": "https://malick-dog.global.ssl.fastly.net/img/subwaysurfershouston.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/subway-surfers/\" title=\"Subway Surfers World Tour\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/subway-surfers/\" title=\"Subway Surfers World Tour\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "subway-surfers-monaco",
@@ -13526,9 +13526,9 @@
       "category": "Arcade",
       "controls": "WASD, Arrow Keys, Space, or Mouse — click inside the game to play",
       "description": "Play Flash Tetris online in your browser with fullscreen support and automatic save tracking.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/tetris.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/tetris.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=tetris.swf\" title=\"Flash Tetris\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=tetris.swf\" title=\"Flash Tetris\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "madalin-stunt-cars-3",
@@ -13538,7 +13538,7 @@
       "description": "Play Madalin Stunt Cars 3 online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/madstunt-cars/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/madstunt-cars/\" title=\"Madalin Stunt Cars 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/madstunt-cars/\" title=\"Madalin Stunt Cars 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "deal-or-no-deal",
@@ -13548,7 +13548,7 @@
       "description": "Play Deal or No Deal online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/deal-or-no-deal/index.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/deal-or-no-deal/\" title=\"Deal or No Deal\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/deal-or-no-deal/\" title=\"Deal or No Deal\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "gimme-the-airpod",
@@ -13556,9 +13556,9 @@
       "category": "Action",
       "controls": "WASD or Arrow Keys to move · Mouse to aim & shoot · Space to jump",
       "description": "Play Gimme the Airpod online in your browser with fullscreen support and automatic save tracking.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/gimmetheairpod.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/gimmetheairpod.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/gimme-the-airpod/\" title=\"Gimme the Airpod\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/gimme-the-airpod/\" title=\"Gimme the Airpod\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "portal-flash",
@@ -13568,7 +13568,7 @@
       "description": "Play Portal (Flash) online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/portal.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=portal.swf\" title=\"Portal (Flash)\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=portal.swf\" title=\"Portal (Flash)\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "paper-io-2-2",
@@ -13578,7 +13578,7 @@
       "description": "Play Paper.io 2 online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/paperio2/images/icon512.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/paperio2/\" title=\"Paper.io 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/paperio2/\" title=\"Paper.io 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hexgl",
@@ -13588,7 +13588,7 @@
       "description": "Play HexGL online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@9d2607b431b763a96672236bf9321a83abc7e181/misc/hexgl/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/hexgl/\" title=\"HexGL\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/hexgl/\" title=\"HexGL\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "eaglercraft",
@@ -13598,7 +13598,7 @@
       "description": "Play Eaglercraft online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/eaglercraftx/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/misc/eloader/\" title=\"Eaglercraft\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/misc/eloader/\" title=\"Eaglercraft\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "2048-cupcakes",
@@ -13608,7 +13608,7 @@
       "description": "Play 2048 Cupcakes online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "./logos/doge-2048.svg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://doge2048.com/2048-cupcakes\" title=\"2048 Cupcakes\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://doge2048.com/2048-cupcakes\" title=\"2048 Cupcakes\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "doge-2048",
@@ -13618,7 +13618,7 @@
       "description": "Play Doge 2048 online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "./logos/doge-2048.svg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://doge2048.com/\" title=\"Doge 2048\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://doge2048.com/\" title=\"Doge 2048\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "doge-miner-mini",
@@ -13628,7 +13628,7 @@
       "description": "Play Doge Miner Mini online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "./logos/doge-2048.svg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://doge2048.com/dogeminer-mini\" title=\"Doge Miner Mini\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://doge2048.com/dogeminer-mini\" title=\"Doge Miner Mini\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "toss-the-turtle",
@@ -13636,9 +13636,9 @@
       "category": "Arcade",
       "controls": "WASD, Arrow Keys, Space, or Mouse — click inside the game to play",
       "description": "Play Toss The Turtle online in your browser with fullscreen support and automatic save tracking.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/turtle.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/turtle.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/tosstheturtle/\" title=\"Toss The Turtle\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/tosstheturtle/\" title=\"Toss The Turtle\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "meme-2048",
@@ -13648,101 +13648,77 @@
       "description": "Play Meme 2048 online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "./logos/doge-2048.svg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://doge2048.com/meme2048\" title=\"Meme 2048\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "flash-player-app",
-      "title": "Flash Player (Ruffle)",
-      "category": "Apps",
-      "thumbnail": "https://z.gmsgroup.app/img/games/tetris.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html\" title=\"Flash Player (Ruffle)\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "movies-tv-hub",
-      "title": "Movies & TV Hub",
-      "category": "Apps",
-      "thumbnail": "https://z.gmsgroup.app/img/favicon.ico",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/-\" title=\"Movies & TV Hub\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://doge2048.com/meme2048\" title=\"Meme 2048\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "online-chat-room",
       "title": "55GMS Live Chat",
       "category": "Apps",
-      "thumbnail": "https://z.gmsgroup.app/img/favicon.ico",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/chat\" title=\"55GMS Live Chat\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "thumbnail": "https://red.global.ssl.fastly.net/img/favicon.ico",
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/chat\" title=\"55GMS Live Chat\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pokemon-showdown-app",
       "title": "Pokemon Showdown",
       "category": "Apps",
-      "thumbnail": "https://z.gmsgroup.app/img/games/pshow.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://play.pokemonshowdown.com/\" title=\"Pokemon Showdown\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/pshow.webp",
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://play.pokemonshowdown.com/\" title=\"Pokemon Showdown\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pokemon-ruby",
       "title": "Pokemon Ruby Red",
       "category": "Adventure",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/ruby/pruby.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/pokemon/ruby/\" title=\"Pokemon Ruby Red\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/pokemon/ruby/\" title=\"Pokemon Ruby Red\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pokemon-sapphire",
       "title": "Pokemon Sapphire",
       "category": "Adventure",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/sapphire/psapphire.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/pokemon/sapphire/\" title=\"Pokemon Sapphire\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/pokemon/sapphire/\" title=\"Pokemon Sapphire\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pokemon-crystal",
       "title": "Pokemon Crystal",
       "category": "Adventure",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/crystal/crystal.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/pokemon/crystal/\" title=\"Pokemon Crystal\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/pokemon/crystal/\" title=\"Pokemon Crystal\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pokemon-chaos-black",
       "title": "Pokemon Chaos Black",
       "category": "Adventure",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/black/chaosblack.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/pokemon/black/\" title=\"Pokemon Chaos Black\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/pokemon/black/\" title=\"Pokemon Chaos Black\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pokemon-ultra-violet",
       "title": "Pokemon Ultra Violet",
       "category": "Adventure",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/ultraviolent/ultraviolent.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/pokemon/ultraviolent/\" title=\"Pokemon Ultra Violet\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/pokemon/ultraviolent/\" title=\"Pokemon Ultra Violet\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "super-street-fighter-2",
       "title": "Super Street Fighter II Turbo",
       "category": "Action",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/games/street/sf2.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/games/street/\" title=\"Super Street Fighter II Turbo\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/games/street/\" title=\"Super Street Fighter II Turbo\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "street-fighter-alpha-3",
       "title": "Street Fighter Alpha 3",
       "category": "Action",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/games/street/3/sf3.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/games/street/3/\" title=\"Street Fighter Alpha 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/games/street/3/\" title=\"Street Fighter Alpha 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "mortal-kombat-advance",
       "title": "Mortal Kombat Advance",
       "category": "Action",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/games/mortal/mka.webp",
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/games/mortal/\" title=\"Mortal Kombat Advance\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "soundboard-app",
-      "title": "Soundboard (Myinstants)",
-      "category": "Apps",
-      "controls": "Click any sound button to play sound effects and memes instantly",
-      "description": "Live unblocked Myinstants soundboard with thousands of searchable meme sounds, SFX buttons, and instant playback.",
-      "thumbnail": "./logos/soundboard.svg",
-      "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://www.myinstants.com/en/index/us/\" title=\"Soundboard (Myinstants)\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/games/mortal/\" title=\"Mortal Kombat Advance\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "coolmath-games-portal",
@@ -13750,9 +13726,9 @@
       "category": "Apps",
       "controls": "Mouse & Keyboard — browse and play Cool Math Games online",
       "description": "Direct live Cool Math Games portal right inside Pancake's Games.",
-      "thumbnail": "https://z.gmsgroup.app/assets/apps/coolmath.png",
+      "thumbnail": "https://red.global.ssl.fastly.net/assets/apps/coolmath.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://www.coolmathgames.com/\" title=\"Cool Math Games\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://www.coolmathgames.com/\" title=\"Cool Math Games\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hacker-typer-app",
@@ -13762,17 +13738,17 @@
       "description": "Classic interactive Hacker Typer simulator—mash keys to look like a movie programmer.",
       "thumbnail": "./logos/hacker-typer.svg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://hackertyper.net/\" title=\"Hacker Typer\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://hackertyper.net/\" title=\"Hacker Typer\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "sandboxels-sandbox-app",
       "title": "Sandboxels Physics Sandbox",
-      "category": "Apps",
+      "category": "Arcade",
       "controls": "Mouse / Touch to draw falling sand, water, fire, acid, plants, and reactions",
       "description": "Simulate hundreds of interactive falling-sand elements, chemical reactions, heat, electricity, and custom physics right inside an unblocked HTML canvas.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@284f8e96e592a97bac95a26e3676be7f8dd277f2/misc/sandboxels/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/sandboxels\" title=\"Sandboxels Physics Sandbox\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/sandboxels\" title=\"Sandboxels Physics Sandbox\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "desmos-calculator-app",
@@ -13782,7 +13758,7 @@
       "description": "Full Desmos online graphing calculator right in your browser.",
       "thumbnail": "./logos/desmos-calculator.svg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://www.desmos.com/calculator\" title=\"Desmos Graphing Calculator\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://www.desmos.com/calculator\" title=\"Desmos Graphing Calculator\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fake-update-app",
@@ -13792,7 +13768,7 @@
       "description": "Interactive harmless fake update screens for Windows and macOS.",
       "thumbnail": "./logos/fake-update.svg",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://fakeupdate.net/\" title=\"Fake OS Update Prank\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://fakeupdate.net/\" title=\"Fake OS Update Prank\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fnf-vs-garcello",
@@ -13812,7 +13788,7 @@
       "description": "Play 60 Second Burger Run online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/60-sec-burger-run/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/60-sec-burger-run\" title=\"60 Second Burger Run\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/60-sec-burger-run\" title=\"60 Second Burger Run\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "1-on-1-soccer",
@@ -13822,7 +13798,7 @@
       "description": "Play 1 on 1 Soccer online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/1o1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=1on1soccer.swf\" title=\"1 on 1 Soccer\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=1on1soccer.swf\" title=\"1 on 1 Soccer\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bank-robbery-2",
@@ -13832,7 +13808,7 @@
       "description": "Play Bank Robbery 2 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@4bcefd9ea69f3b41c0225747f3ef5394ef5439b4/misc/bankrob2/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/bankrob2\" title=\"Bank Robbery 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/bankrob2\" title=\"Bank Robbery 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "2doom",
@@ -13840,9 +13816,9 @@
       "category": "Action",
       "controls": "WASD or Arrow Keys to move · Mouse to aim & attack · Space to jump",
       "description": "Play 2Doom online in your browser with automatic progress saving.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/2doom.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/2doom.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/2doom\" title=\"2Doom\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/2doom\" title=\"2Doom\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "astro-survivors",
@@ -13852,7 +13828,7 @@
       "description": "Play Astro Survivors online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/astrosurvivor/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/astrosurvivor\" title=\"Astro Survivors\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/astrosurvivor\" title=\"Astro Survivors\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "archery-world-tour",
@@ -13862,7 +13838,7 @@
       "description": "Play Archery World Tour online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@00698fd3d67cef4cd2f19b8435b0a7d7e213ea57/misc/archeryWorldTour/img.webp?v=1",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/archeryWorldTour\" title=\"Archery World Tour\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/archeryWorldTour\" title=\"Archery World Tour\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "adventure-capitalist",
@@ -13872,7 +13848,7 @@
       "description": "Play Adventure Capitalist online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@4bcefd9ea69f3b41c0225747f3ef5394ef5439b4/misc/adventure-capitalist/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/adventure-capitalist\" title=\"Adventure Capitalist\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/adventure-capitalist\" title=\"Adventure Capitalist\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "amazing-rope-police",
@@ -13882,7 +13858,7 @@
       "description": "Play Amazing Rope Police online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/amazing-rope-police/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/amazing-rope-police\" title=\"Amazing Rope Police\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/amazing-rope-police\" title=\"Amazing Rope Police\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "buildnow-gg",
@@ -13890,9 +13866,9 @@
       "category": "Action",
       "controls": "WASD or Arrow Keys to move · Mouse to aim & attack · Space to jump",
       "description": "Play buildnow.gg online in your browser with automatic progress saving.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/buildnow.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/buildnow.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://games.crazygames.com/en_US/buildnow-gg/index.html?v=1.279\" title=\"buildnow.gg\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://games.crazygames.com/en_US/buildnow-gg/index.html?v=1.279\" title=\"buildnow.gg\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "blumgi-racers",
@@ -13902,7 +13878,7 @@
       "description": "Play Blumgi Racers online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/blumgiracers/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/blumgiracers\" title=\"Blumgi Racers\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/blumgiracers\" title=\"Blumgi Racers\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bike-obby",
@@ -13912,7 +13888,7 @@
       "description": "Play Bike Obby online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/bikeobby/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/bikeobby\" title=\"Bike Obby\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/bikeobby\" title=\"Bike Obby\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "blumgi-slime",
@@ -13922,7 +13898,7 @@
       "description": "Play Blumgi Slime online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/blumgislime/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/blumgislime\" title=\"Blumgi Slime\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/blumgislime\" title=\"Blumgi Slime\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "daily-dadish",
@@ -13932,7 +13908,7 @@
       "description": "Play Daily Dadish online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/dadish3/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/dailydadish\" title=\"Daily Dadish\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/dailydadish\" title=\"Daily Dadish\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bottle-flip-3d",
@@ -13942,7 +13918,7 @@
       "description": "Play Bottle Flip 3D online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/BottleFlip3D/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/BottleFlip3D\" title=\"Bottle Flip 3D\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/BottleFlip3D\" title=\"Bottle Flip 3D\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cat-pizza",
@@ -13952,7 +13928,7 @@
       "description": "Play Cat Pizza online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/catpizza/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/catpizza\" title=\"Cat Pizza\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/catpizza\" title=\"Cat Pizza\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "deadshot-io",
@@ -13960,9 +13936,9 @@
       "category": "Action",
       "controls": "WASD or Arrow Keys to move · Mouse to aim & attack · Space to jump",
       "description": "Play deadshot.io online in your browser with automatic progress saving.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/deadshot.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/deadshot.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://deadshot.io/\" title=\"deadshot.io\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://deadshot.io/\" title=\"deadshot.io\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fancypants-adventure-2",
@@ -13972,7 +13948,7 @@
       "description": "Play FancyPants Adventure 2 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/fpa2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=fancy-pants-adventure2.swf\" title=\"FancyPants Adventure 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=fancy-pants-adventure2.swf\" title=\"FancyPants Adventure 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fruit-merge",
@@ -13982,7 +13958,7 @@
       "description": "Play Fruit Merge online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/fruit-merge/icons/icon-256.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/fruit-merge\" title=\"Fruit Merge\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/fruit-merge\" title=\"Fruit Merge\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "geometry-dash-lite",
@@ -13992,7 +13968,7 @@
       "description": "Play Geometry Dash Lite online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/geometry-dash/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/geometry-dash\" title=\"Geometry Dash Lite\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/geometry-dash\" title=\"Geometry Dash Lite\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "flippy-fish",
@@ -14002,7 +13978,7 @@
       "description": "Play Flippy Fish online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/flippyfish/icon.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flippyfish\" title=\"Flippy Fish\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flippyfish\" title=\"Flippy Fish\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fancypants-adventure",
@@ -14012,7 +13988,7 @@
       "description": "Play FancyPants Adventure online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/fpa.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=fancypantsadventure.swf\" title=\"FancyPants Adventure\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=fancypantsadventure.swf\" title=\"FancyPants Adventure\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "frying-nemo",
@@ -14022,7 +13998,7 @@
       "description": "Play Frying Nemo online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/fryingnemo/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/fryingnemo\" title=\"Frying Nemo\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/fryingnemo\" title=\"Frying Nemo\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hobo-6",
@@ -14032,7 +14008,7 @@
       "description": "Play Hobo 6 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/hobo6.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=hobo-6.swf\" title=\"Hobo 6\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=hobo-6.swf\" title=\"Hobo 6\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hobo",
@@ -14042,7 +14018,7 @@
       "description": "Play Hobo online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/hobo.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=hobo.swf\" title=\"Hobo\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=hobo.swf\" title=\"Hobo\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "idle-dice",
@@ -14052,7 +14028,7 @@
       "description": "Play Idle Dice online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/idle_dice/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/idle_dice\" title=\"Idle Dice\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/idle_dice\" title=\"Idle Dice\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "grand-prix-hero",
@@ -14060,9 +14036,9 @@
       "category": "Racing",
       "controls": "WASD or Arrow Keys to steer · Space to brake or boost",
       "description": "Play Grand Prix Hero online in your browser with automatic progress saving.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/grandprixhero.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/grandprixhero.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/grandprixhero\" title=\"Grand Prix Hero\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/grandprixhero\" title=\"Grand Prix Hero\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hobo-5",
@@ -14072,7 +14048,7 @@
       "description": "Play Hobo 5 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/hobo5.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=hobo-5.swf\" title=\"Hobo 5\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=hobo-5.swf\" title=\"Hobo 5\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "harvest-simulator",
@@ -14082,7 +14058,7 @@
       "description": "Play Harvest Simulator online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/harvestsimulator/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/harvestsimulator\" title=\"Harvest Simulator\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/harvestsimulator\" title=\"Harvest Simulator\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hobo-7",
@@ -14092,7 +14068,7 @@
       "description": "Play Hobo 7 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/hobo7.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=hobo-7.swf\" title=\"Hobo 7\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=hobo-7.swf\" title=\"Hobo 7\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hobo-2",
@@ -14102,7 +14078,7 @@
       "description": "Play Hobo 2 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/hobo2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=hobo-2.swf\" title=\"Hobo 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=hobo-2.swf\" title=\"Hobo 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hobo-4",
@@ -14112,7 +14088,7 @@
       "description": "Play Hobo 4 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/hobo4.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=hobo-4.swf\" title=\"Hobo 4\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=hobo-4.swf\" title=\"Hobo 4\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hobo-3",
@@ -14122,7 +14098,7 @@
       "description": "Play Hobo 3 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/hobo3.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=hobo-3.swf\" title=\"Hobo 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=hobo-3.swf\" title=\"Hobo 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "kour-io",
@@ -14130,9 +14106,9 @@
       "category": "Action",
       "controls": "WASD or Arrow Keys to move · Mouse to aim & attack · Space to jump",
       "description": "Play kour.io online in your browser with automatic progress saving.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/kour.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/kour.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://kour.io\" title=\"kour.io\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://kour.io\" title=\"kour.io\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "kiwi-clicker",
@@ -14142,7 +14118,7 @@
       "description": "Play Kiwi Clicker online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/kiwiclicker/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/kiwiclicker\" title=\"Kiwi Clicker\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/kiwiclicker\" title=\"Kiwi Clicker\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "light-the-lamp",
@@ -14152,7 +14128,7 @@
       "description": "Play Light The Lamp online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/lightthelamp/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/lightthelamp\" title=\"Light The Lamp\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/lightthelamp\" title=\"Light The Lamp\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "impossible-quiz-2",
@@ -14162,7 +14138,7 @@
       "description": "Play Impossible Quiz 2 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/impossible-quiz/2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/impossible-quiz2\" title=\"Impossible Quiz 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/impossible-quiz2\" title=\"Impossible Quiz 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "karlson-t",
@@ -14172,7 +14148,7 @@
       "description": "Play KARLSON'T online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/karlsont/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/karlsont\" title=\"KARLSON'T\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/karlsont\" title=\"KARLSON'T\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "knife-hit",
@@ -14182,7 +14158,7 @@
       "description": "Play Knife Hit online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/knifehit/icon.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/knifehit\" title=\"Knife Hit\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/knifehit\" title=\"Knife Hit\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "jump-only",
@@ -14192,7 +14168,7 @@
       "description": "Play Jump Only online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e899179b25ba3966a87383c0e4092168d9513472/misc/jumponly/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/jumponly\" title=\"Jump Only\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/jumponly\" title=\"Jump Only\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "marbles-sorting",
@@ -14202,7 +14178,7 @@
       "description": "Play Marbles Sorting online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@7e412f6101ae566968f32d97a48f44c09adae3e1/misc/MarblesSorting/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/MarblesSorting\" title=\"Marbles Sorting\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/MarblesSorting\" title=\"Marbles Sorting\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "infinite-craft",
@@ -14210,9 +14186,9 @@
       "category": "Arcade",
       "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
       "description": "Play Infinite Craft online in your browser with automatic progress saving.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/infinitecraft.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/infinitecraft.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://infinite-craft.com/infinite-craft/\" title=\"Infinite Craft\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://infinite-craft.com/infinite-craft/\" title=\"Infinite Craft\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "monster-tracks",
@@ -14222,7 +14198,7 @@
       "description": "Play Monster Tracks online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/monster-track/thumb.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/monster-track\" title=\"Monster Tracks\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/monster-track\" title=\"Monster Tracks\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "police-chase",
@@ -14232,7 +14208,7 @@
       "description": "Play Police Chase online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/policechase/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/policechase\" title=\"Police Chase\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/policechase\" title=\"Police Chase\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ovo-dimensions",
@@ -14242,7 +14218,7 @@
       "description": "Play OvO Dimensions online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/ovo3/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/ovo3\" title=\"OvO Dimensions\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/ovo3\" title=\"OvO Dimensions\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ovo-2",
@@ -14252,7 +14228,7 @@
       "description": "Play OvO 2 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/ovo2/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/ovo2\" title=\"OvO 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/ovo2\" title=\"OvO 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "penalty-kick-online",
@@ -14262,7 +14238,7 @@
       "description": "Play Penalty Kick Online online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@7e412f6101ae566968f32d97a48f44c09adae3e1/misc/penalty-kick-online/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/penalty-kick-online\" title=\"Penalty Kick Online\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/penalty-kick-online\" title=\"Penalty Kick Online\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "riddle-school-4",
@@ -14272,7 +14248,7 @@
       "description": "Play Riddle School 4 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/riddleschool4/riddleschool4.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/riddleschool4\" title=\"Riddle School 4\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/riddleschool4\" title=\"Riddle School 4\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "riddle-transfer-2",
@@ -14282,7 +14258,7 @@
       "description": "Play Riddle Transfer 2 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/riddletransfer2/riddletransfer2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/riddletransfer2\" title=\"Riddle Transfer 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/riddletransfer2\" title=\"Riddle Transfer 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "riddle-school-3",
@@ -14292,7 +14268,7 @@
       "description": "Play Riddle School 3 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/riddleschool3/riddleschool3.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/riddleschool3\" title=\"Riddle School 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/riddleschool3\" title=\"Riddle School 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "riddle-school-5",
@@ -14302,7 +14278,7 @@
       "description": "Play Riddle School 5 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/riddleschool5/riddleschool5.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/riddleschool5\" title=\"Riddle School 5\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/riddleschool5\" title=\"Riddle School 5\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "riddle-school-transfer",
@@ -14312,7 +14288,7 @@
       "description": "Play Riddle School Transfer online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/riddletransfer/riddletransfer.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/riddletransfer\" title=\"Riddle School Transfer\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/riddletransfer\" title=\"Riddle School Transfer\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "riddle-school-2",
@@ -14322,7 +14298,7 @@
       "description": "Play Riddle School 2 online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/riddleschool2/riddleschool2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/riddleschool2\" title=\"Riddle School 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/riddleschool2\" title=\"Riddle School 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "snowball-io",
@@ -14330,9 +14306,9 @@
       "category": "Arcade",
       "controls": "Keyboard (WASD / Arrows / Space) or Mouse — click inside the game to play",
       "description": "Play Snowball.io online in your browser with automatic progress saving.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/snowball.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/snowball.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/embed.html#https://games.crazygames.com/en_US/snowball-io/index.html\" title=\"Snowball.io\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/embed.html#https://games.crazygames.com/en_US/snowball-io/index.html\" title=\"Snowball.io\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "sandtrix",
@@ -14342,7 +14318,7 @@
       "description": "Play SandTrix online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/sandtrix/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/sandtrix\" title=\"SandTrix\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/sandtrix\" title=\"SandTrix\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "skyriders",
@@ -14352,7 +14328,7 @@
       "description": "Play Skyriders online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/skyriders/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/skyriders\" title=\"Skyriders\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/skyriders\" title=\"Skyriders\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "super-foulist",
@@ -14362,7 +14338,7 @@
       "description": "Play Super Foulist online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/super-foulist/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/super-foulist\" title=\"Super Foulist\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/super-foulist\" title=\"Super Foulist\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "table-tennis-wt",
@@ -14372,7 +14348,7 @@
       "description": "Play Table Tennis: WT online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/tabletennisworldtour/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/tabletennisworldtour\" title=\"Table Tennis: WT\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/tabletennisworldtour\" title=\"Table Tennis: WT\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "unfair-mario",
@@ -14382,7 +14358,7 @@
       "description": "Play Unfair Mario online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/unfair-mario/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/unfair-mario\" title=\"Unfair Mario\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/unfair-mario\" title=\"Unfair Mario\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "steel-hills",
@@ -14392,7 +14368,7 @@
       "description": "Play Steel Hills online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/steelhills/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/steelhills\" title=\"Steel Hills\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/steelhills\" title=\"Steel Hills\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "the-binding-of-issac",
@@ -14402,7 +14378,7 @@
       "description": "Play The Binding Of Issac online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/thebindingofissac/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=thebindingofisaac.swf\" title=\"The Binding Of Issac\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=thebindingofisaac.swf\" title=\"The Binding Of Issac\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "whack-your-computer",
@@ -14412,7 +14388,7 @@
       "description": "Play Whack Your Computer online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/wyc.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=whack_your_computer_12_ways.swf\" title=\"Whack Your Computer\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=whack_your_computer_12_ways.swf\" title=\"Whack Your Computer\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "zombie-derby",
@@ -14422,7 +14398,7 @@
       "description": "Play Zombie Derby online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/zombiederby/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/zombiederby\" title=\"Zombie Derby\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/zombiederby\" title=\"Zombie Derby\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "whack-your-boss",
@@ -14432,7 +14408,7 @@
       "description": "Play Whack Your Boss online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@28f2cc395f1ef1e4b81711e0e99ceab58ce29bb1/misc/flash/img/1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/flash/index.html?swf=whack-your-boss-24.swf\" title=\"Whack Your Boss\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/flash/index.html?swf=whack-your-boss-24.swf\" title=\"Whack Your Boss\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "wbwwb",
@@ -14442,7 +14418,7 @@
       "description": "Play WBWWB online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/webecomewhatwebehold/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/webecomewhatwebehold\" title=\"WBWWB\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/webecomewhatwebehold\" title=\"WBWWB\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "universal-paperclips",
@@ -14452,17 +14428,7 @@
       "description": "Play Universal Paperclips online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/universal-paperclips/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/universal-paperclips\" title=\"Universal Paperclips\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
-    },
-    {
-      "id": "emulatorjs-web-app",
-      "title": "EmulatorJS Web Console",
-      "category": "Apps",
-      "controls": "Keyboard, Controller, or Touch",
-      "description": "All-in-one browser emulator supporting NES, SNES, GBA, N64, PS1, Sega Genesis, and Arcade ROMs right in your browser.",
-      "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/emulatorjs/logo.webp",
-      "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/emulatorjs/index.html\" title=\"EmulatorJS Web Console\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/universal-paperclips\" title=\"Universal Paperclips\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "roblox-proxy-app",
@@ -14472,7 +14438,7 @@
       "description": "Launch Roblox cloud sessions right inside Pancake's Games via unblocked HTML.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/roblos/rbx.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/roblos/\" title=\"Roblox (55GMS Cloud)\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/roblos/\" title=\"Roblox (55GMS Cloud)\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "skribbl-io-z",
@@ -14482,7 +14448,7 @@
       "description": "Multiplayer drawing and word-guessing party game — draw fast and guess others' sketches.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@a6189fcbc3f79635cd33b76383ed51f634c800f8/misc/skribbl-io/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/skribbl-io\" title=\"Skribbl.io\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/skribbl-io\" title=\"Skribbl.io\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "polytrack-041",
@@ -14490,9 +14456,9 @@
       "category": "Racing",
       "controls": "WASD / Arrow Keys, R to Restart",
       "description": "High-speed low-poly time-trial stunt racer with loops, jumps, wallrides, and track sharing.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/polytrack.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/polytrack.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/polytrack-0.4.1/index.html\" title=\"Polytrack 0.4.1\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/polytrack-0.4.1/index.html\" title=\"Polytrack 0.4.1\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "slowroads",
@@ -14502,7 +14468,7 @@
       "description": "Endless scenic procedural driving simulation — cruise relaxing highways across mountains and valleys.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/slowrds/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/slowrds\" title=\"Slowroads\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/slowrds\" title=\"Slowroads\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "soccer-bros",
@@ -14512,7 +14478,7 @@
       "description": "Fast-paced 1v1 and 2-player arcade soccer from the makers of Basket Bros and Football Bros.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/soccerbros/icon.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/soccerbros\" title=\"Soccer Bros\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/soccerbros\" title=\"Soccer Bros\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bowmasters-55",
@@ -14520,9 +14486,9 @@
       "category": "Action",
       "controls": "Mouse Drag & Aim",
       "description": "Ragdoll physics archery duels with outrageous weapons, trajectories, and unlockable characters.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/bowmasters.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/bowmasters.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/bowmasters/index.html\" title=\"Bowmasters\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/bowmasters/index.html\" title=\"Bowmasters\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "american-football-real",
@@ -14532,7 +14498,7 @@
       "description": "3D gridiron football action — run plays, throw deep passes, and score game-winning touchdowns.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@82c086bd017fffe6f25feed81af64954a45db8b4/misc/american-football-real/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/american-football-real\" title=\"American Football REAL\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/american-football-real\" title=\"American Football REAL\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "state-io-z",
@@ -14542,7 +14508,7 @@
       "description": "Real-time tactical territory conquest — send troops across borders to capture rival states.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/stateio/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/stateio/index.html\" title=\"State IO\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/stateio/index.html\" title=\"State IO\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "race-survival-z",
@@ -14550,9 +14516,9 @@
       "category": "Racing",
       "controls": "WASD / Arrows, Space to Jump",
       "description": "Stunt arena survival racing on crumbling hexagonal tiles — outlast every rival car.",
-      "thumbnail": "https://z.gmsgroup.app/img/games/racesurvival.webp",
+      "thumbnail": "https://red.global.ssl.fastly.net/img/games/racesurvival.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/survival-race\" title=\"Race Survival\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/survival-race\" title=\"Race Survival\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ping-pong-go",
@@ -14562,7 +14528,7 @@
       "description": "Fast arcade table tennis with trick shots, multi-ball frenzy challenges, and tournament ladders.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/pingponggo/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/pingponggo\" title=\"Ping Pong Go\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/pingponggo\" title=\"Ping Pong Go\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "run-3-unblocked",
@@ -14572,7 +14538,7 @@
       "description": "Run, leap, and flip gravity across floating space tunnels in the legendary endless runner.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@4bcefd9ea69f3b41c0225747f3ef5394ef5439b4/misc/run3/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/run3\" title=\"Run 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/run3\" title=\"Run 3\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "time-shooter-1",
@@ -14582,7 +14548,7 @@
       "description": "Time moves only when you move — dodge bullets in slow motion and clear waves of enemies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/time-shooter1/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/time-shooter1\" title=\"Time Shooter 1\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/time-shooter1\" title=\"Time Shooter 1\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "twitch-tetris",
@@ -14592,7 +14558,7 @@
       "description": "Crisp high-speed competitive Tetris with ghost pieces, hold slots, and instant hard drops.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/twitchtetris/logo.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/twitchtetris\" title=\"Twitch Tetris\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/twitchtetris\" title=\"Twitch Tetris\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "red-vs-bluez",
@@ -14602,7 +14568,7 @@
       "description": "Top-down arena firefight between Red and Blue squads with rapid weapon pickups.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@86dba3822eb145dd1780438a918249e111dc9cae/misc/redvsbluez/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/redvsbluez\" title=\"Red Vs. Bluez\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/redvsbluez\" title=\"Red Vs. Bluez\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "idle-restaurants-z",
@@ -14612,7 +14578,7 @@
       "description": "Manage chefs, upgrade kitchens, and build a thriving culinary empire while earning idle profits.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@7e412f6101ae566968f32d97a48f44c09adae3e1/misc/IdleRestaurants/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/IdleRestaurants\" title=\"Idle Restaurants\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/IdleRestaurants\" title=\"Idle Restaurants\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pokemon-flora-sky",
@@ -14622,7 +14588,7 @@
       "description": "Classic fan-favorite GBA Pokemon adventure featuring custom regions, quests, and legendaries.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/florasky/florasky.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/emulator/pokemon/florasky\" title=\"Pokemon Flora Sky\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/emulator/pokemon/florasky\" title=\"Pokemon Flora Sky\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bloxrz-z",
@@ -14632,7 +14598,7 @@
       "description": "Tumble a 3D block across floating puzzle platforms to drop cleanly through the goal tile.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@4bcefd9ea69f3b41c0225747f3ef5394ef5439b4/misc/bloxrz/img.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://z.gmsgroup.app/misc/bloxrz\" title=\"Bloxrz\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/bloxrz\" title=\"Bloxrz\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "steel-and-claw",

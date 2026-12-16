@@ -1,5 +1,5 @@
 
-const DEFAULT_BROWSER_URL = 'https://z.gmsgroup.app/b';
+const DEFAULT_BROWSER_URL = 'https://red.global.ssl.fastly.net/b';
 
 const frameEl = document.getElementById('pb-embed-frame');
 const reloadBtn = document.getElementById('pb-embed-reload');

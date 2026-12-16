@@ -76,9 +76,21 @@ const WHATS_NEW_MIN_KEEP = 3;
 // prepend a dated entry to WHATS_NEW_ITEMS (never wait for a reminder).
 const WHATS_NEW_ITEMS = [
   {
-    title: 'Clean, Classic Interface With Full Browser & Apps Switcher',
+    title: 'Sandboxels Moved to Games & Streamlined Browser & Apps',
     description:
-      'Removed extra toolbar buttons, sliders, sort dropdowns, and clutter to restore a fast, clean experience while keeping the top Browser & Apps button and all its built-in apps (Web Browser, Apps Hub, GBA Library, Emulator Hub, Movies & TV, Flash Player, Sandboxels, EmulatorJS, and Soundboard).',
+      'Moved Sandboxels into the Arcade games section, removed EmulatorJS and Soundboard, and kept Browser & Apps focused on Web Browser, Apps Hub, GBA Library, and Emulator Hub.',
+    date: 'December 16, 2026',
+  },
+  {
+    title: 'Unblocked Fastly Mirror & Cleaner Browser & Apps',
+    description:
+      'Switched the Web Browser, Apps Hub, Emulators, and online titles to the red.global.ssl.fastly.net mirror and removed Movies & TV and Flash Player.',
+    date: 'December 16, 2026',
+  },
+  {
+    title: 'Clean Classic Interface With Browser, Apps & Emulators',
+    description:
+      'Fixed catalog loading and restored a clean, fast experience with only the core arcade plus Browser & Apps and the standalone Emulators.',
     date: 'December 16, 2026',
   },
   {
@@ -1204,7 +1216,7 @@ function buildThumbnailContainer(game) {
 function getFilteredGames() {
   const query = state.searchQuery.trim().toLowerCase();
 
-  const list = state.games.filter((game) => {
+  return state.games.filter((game) => {
     if (state.activeCategory === 'Favorites' && !state.favorites.has(game.id)) {
       return false;
     }
@@ -3004,13 +3016,6 @@ function wireEvents() {
     });
   }
   document.addEventListener('keydown', (e) => {
-    const activeTag = document.activeElement ? document.activeElement.tagName : '';
-    const isTyping =
-      activeTag === 'INPUT' ||
-      activeTag === 'TEXTAREA' ||
-      activeTag === 'SELECT' ||
-      Boolean(document.activeElement && document.activeElement.isContentEditable);
-
     if (e.key === 'Escape') {
       if (isRequiredFirstNameModalOpen()) {
         return;
@@ -3047,40 +3052,6 @@ function wireEvents() {
       } else if (els.adminPanelModal && !els.adminPanelModal.classList.contains('hidden')) {
         closeAdminPanel();
       }
-      return;
-    }
-
-    if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
-
-    const anyModalOpen = [
-      els.deleteConfirmModal,
-      els.accountModal,
-      els.requiredFirstnameModal,
-      els.adminPanelModal,
-      els.panelPinModal,
-      els.userSettingsModal,
-      els.suggestGameModal,
-      els.welcomeAccountModal,
-      els.walkthroughPromptModal,
-      els.installAppModal,
-      els.whatsNewModal,
-      els.siteAnnouncementModal,
-    ].some((m) => m && !m.classList.contains('hidden'));
-    if (anyModalOpen || state.walkthrough.active) return;
-
-    if (e.key === '/') {
-      e.preventDefault();
-      if (state.activeGameId) {
-        closePlayerAndReturnHome();
-      }
-      els.catalogSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      els.searchInput?.focus();
-    } else if (e.key === 'R' && e.shiftKey) {
-      e.preventDefault();
-      launchRandomGame();
-    } else if (state.activeGameId && (e.key === 'f' || e.key === 'F')) {
-      e.preventDefault();
-      toggleFullscreen();
     }
   });
 
@@ -8505,7 +8476,7 @@ const WALKTHROUGH_STEPS = [
     target: '#nav-browser-link',
     arrowTarget: '#nav-browser-link',
     title: 'Browser & Apps Hub',
-    body: 'Open Web Browser, Apps Hub, GBA Library, Emulator Hub, Movies & TV, Flash Player, Sandboxels, EmulatorJS, and Soundboard from Browser & Apps in the top bar anytime.',
+    body: 'Open Web Browser, Apps Hub, GBA Library, and Emulator Hub from Browser & Apps in the top bar anytime.',
     nextLabel: 'Next',
     pad: 8,
   },
@@ -9600,8 +9571,21 @@ function initPWAAndMobileInstall() {
   } else if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
     navigator.serviceWorker
       .getRegistrations()
-      .then((regs) => {
-        regs.forEach((reg) => reg.unregister().catch(() => {}));
+      .then(async (regs) => {
+        if (!regs.length) return;
+        await Promise.all(regs.map((reg) => reg.unregister().catch(() => false)));
+        if (typeof caches !== 'undefined' && typeof caches.keys === 'function') {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+        }
+        try {
+          if (!sessionStorage.getItem('pg_dev_sw_reset')) {
+            sessionStorage.setItem('pg_dev_sw_reset', '1');
+            window.location.reload();
+          }
+        } catch {
+          // Ignore sessionStorage restrictions
+        }
       })
       .catch(() => {});
   }

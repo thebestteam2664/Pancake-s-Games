@@ -1,4 +1,4 @@
-const EJS_DATA_BASE = 'https://z.gmsgroup.app/misc/emulator/emulatorjs/data/';
+const EJS_DATA_BASE = 'https://red.global.ssl.fastly.net/misc/emulator/emulatorjs/data/';
 
 const GBA_GAMES = [
   {
@@ -6,7 +6,7 @@ const GBA_GAMES = [
     title: 'Pokemon Emerald',
     system: 'GBA',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/emerald/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/emerald/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/emerald/img.webp',
     romUrl:
@@ -19,7 +19,7 @@ const GBA_GAMES = [
     title: 'Pokemon Fire Red',
     system: 'GBA',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/red/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/red/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/red/pred.webp',
     romUrl:
@@ -32,7 +32,7 @@ const GBA_GAMES = [
     title: 'Pokemon Ruby',
     system: 'GBA',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/ruby/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/ruby/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/ruby/pruby.webp',
     romUrl:
@@ -45,7 +45,7 @@ const GBA_GAMES = [
     title: 'Pokemon Sapphire',
     system: 'GBA',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/sapphire/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/sapphire/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/sapphire/psapphire.webp',
     romUrl:
@@ -67,7 +67,7 @@ const GBA_GAMES = [
     title: 'Pokemon Flora Sky',
     system: 'GBA',
     genre: 'ROM Hack',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/florasky',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/florasky',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/florasky/florasky.webp',
     pack: 'core',
@@ -77,7 +77,7 @@ const GBA_GAMES = [
     title: 'Super Street Fighter II Turbo',
     system: 'GBA',
     genre: 'Fighting',
-    url: 'https://z.gmsgroup.app/misc/emulator/games/street/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/games/street/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/games/street/sf2.webp',
     romUrl:
@@ -90,7 +90,7 @@ const GBA_GAMES = [
     title: 'Mortal Kombat Advance',
     system: 'GBA',
     genre: 'Fighting',
-    url: 'https://z.gmsgroup.app/misc/emulator/games/mortal/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/games/mortal/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/games/mortal/mka.webp',
     romUrl:
@@ -104,7 +104,7 @@ const GBA_GAMES = [
     system: 'GBA',
     genre: 'Puzzle',
     url: 'https://malick-dog.global.ssl.fastly.net/html/tetris%20advanced/game/index.html',
-    thumbnail: 'https://z.gmsgroup.app/img/games/tetris.webp',
+    thumbnail: 'https://red.global.ssl.fastly.net/img/games/tetris.webp',
     pack: 'core',
   },
   {
@@ -112,7 +112,7 @@ const GBA_GAMES = [
     title: 'Street Fighter Alpha 3',
     system: 'GBA',
     genre: 'Fighting',
-    url: 'https://z.gmsgroup.app/misc/emulator/games/street/3/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/games/street/3/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/games/street/3/sf3.webp',
     romUrl:
@@ -125,7 +125,7 @@ const GBA_GAMES = [
     title: 'Pokemon Chaos Black',
     system: 'GBA',
     genre: 'ROM Hack',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/black/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/black/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/black/chaosblack.webp',
     romUrl:
@@ -138,7 +138,7 @@ const GBA_GAMES = [
     title: 'Pokemon Ultra Violet',
     system: 'GBA',
     genre: 'ROM Hack',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/ultraviolent/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/ultraviolent/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/ultraviolent/ultraviolent.webp',
     romUrl:
@@ -154,7 +154,7 @@ const EMULATOR_GAMES = [
     title: 'Universal ROM Loader (All Consoles)',
     system: 'Multi',
     genre: 'ROM Runner',
-    url: 'https://z.gmsgroup.app/misc/emulator/emulatorjs/index.html',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/emulatorjs/index.html',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/emulatorjs/logo.webp',
     pack: 'core',
@@ -164,7 +164,7 @@ const EMULATOR_GAMES = [
     title: 'Super Mario 64',
     system: 'N64',
     genre: '3D Platformer',
-    url: 'https://z.gmsgroup.app/misc/sm64/',
+    url: 'https://red.global.ssl.fastly.net/misc/sm64/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/sm64/img.webp',
     pack: 'core',
@@ -211,7 +211,7 @@ const EMULATOR_GAMES = [
     title: 'Pokemon Crystal',
     system: 'GBC',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/crystal/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/crystal/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/crystal/crystal.webp',
     romUrl:
@@ -233,7 +233,7 @@ const EMULATOR_GAMES = [
     title: 'Pokemon Emerald',
     system: 'GBA',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/emerald/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/emerald/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/emerald/img.webp',
     romUrl:
@@ -242,20 +242,11 @@ const EMULATOR_GAMES = [
     pack: 'core',
   },
   {
-    id: 'emu-flash-player',
-    title: 'Flash (.swf) Player (Ruffle)',
-    system: 'Flash',
-    genre: 'SWF Runner',
-    url: 'https://z.gmsgroup.app/misc/flash/index.html',
-    thumbnail: 'https://z.gmsgroup.app/img/games/tetris.webp',
-    pack: 'core',
-  },
-  {
     id: 'emu-street-fighter-2',
     title: 'Super Street Fighter II Turbo',
     system: 'GBA',
     genre: 'Fighting',
-    url: 'https://z.gmsgroup.app/misc/emulator/games/street/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/games/street/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/games/street/sf2.webp',
     romUrl:
@@ -268,7 +259,7 @@ const EMULATOR_GAMES = [
     title: 'Mortal Kombat Advance',
     system: 'GBA',
     genre: 'Fighting',
-    url: 'https://z.gmsgroup.app/misc/emulator/games/mortal/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/games/mortal/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/games/mortal/mka.webp',
     romUrl:
@@ -281,7 +272,7 @@ const EMULATOR_GAMES = [
     title: 'Pokemon Fire Red',
     system: 'GBA',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/red/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/red/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/red/pred.webp',
     romUrl:
@@ -294,7 +285,7 @@ const EMULATOR_GAMES = [
     title: 'Pokemon Ruby',
     system: 'GBA',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/ruby/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/ruby/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/ruby/pruby.webp',
     romUrl:
@@ -307,7 +298,7 @@ const EMULATOR_GAMES = [
     title: 'Pokemon Sapphire',
     system: 'GBA',
     genre: 'RPG',
-    url: 'https://z.gmsgroup.app/misc/emulator/pokemon/sapphire/',
+    url: 'https://red.global.ssl.fastly.net/misc/emulator/pokemon/sapphire/',
     thumbnail:
       'https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/emulator/pokemon/sapphire/psapphire.webp',
     romUrl:
@@ -1010,7 +1001,7 @@ export function initRetroHub({ mode }) {
         system: sys,
         genre: 'Custom Link',
         url: parsedUrl.toString(),
-        thumbnail: 'https://z.gmsgroup.app/img/games/tetris.webp',
+        thumbnail: 'https://red.global.ssl.fastly.net/img/games/tetris.webp',
         pack: 'core',
       };
       customGames.unshift(entry);
