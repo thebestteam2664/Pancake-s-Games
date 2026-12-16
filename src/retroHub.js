@@ -1,7 +1,4 @@
-import { applyTabCloak } from './tabCloak.js';
 import { initOverflowSliders, refreshOverflowSliders } from './overflowSliders.js';
-
-applyTabCloak();
 
 const EJS_DATA_BASE = 'https://z.gmsgroup.app/misc/emulator/emulatorjs/data/';
 

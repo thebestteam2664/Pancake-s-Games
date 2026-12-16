@@ -2,20 +2,55 @@ const ATTACHED_ATTR = 'data-pg-slider-init';
 const instances = new Set();
 
 let globalEventsBound = false;
+let pendingRafId = 0;
 
-function scheduleRefreshAll() {
-  window.requestAnimationFrame(() => {
-    refreshOverflowSliders();
-  });
+function syncAllInstances() {
+  pendingRafId = 0;
+  instances.forEach((inst) => inst.sync());
+}
+
+function scheduleSyncAll() {
+  if (pendingRafId || typeof window === 'undefined') return;
+  pendingRafId = window.requestAnimationFrame(syncAllInstances);
 }
 
 function bindGlobalSliderObservers() {
   if (globalEventsBound || typeof window === 'undefined') return;
   globalEventsBound = true;
-  window.addEventListener('resize', scheduleRefreshAll, { passive: true });
+  window.addEventListener('resize', scheduleSyncAll, { passive: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(scheduleRefreshAll).catch(() => {});
+    document.fonts.ready.then(scheduleSyncAll).catch(() => {});
   }
+}
+
+function hasButtonsOutOfView(el) {
+  const clientW = el.clientWidth;
+  if (clientW <= 0) return false;
+
+  const scrollW = el.scrollWidth;
+  const maxScroll = Math.max(0, Math.round(scrollW - clientW));
+  if (maxScroll <= 4) return false;
+
+  const elRect = el.getBoundingClientRect();
+  if (elRect.width <= 0 || elRect.height <= 0) return false;
+
+  const viewportW = window.innerWidth || elRect.right;
+  const viewLeft = Math.max(0, elRect.left);
+  const viewRight = Math.min(viewportW, elRect.right);
+
+  const children = el.children;
+  for (let i = 0; i < children.length; i += 1) {
+    const child = children[i];
+    if (!(child instanceof HTMLElement)) continue;
+    if (child.hidden || child.classList.contains('hidden')) continue;
+    const rect = child.getBoundingClientRect();
+    if (rect.width <= 0 && rect.height <= 0) continue;
+    if (rect.right > viewRight + 3 || rect.left < viewLeft - 3) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 export function attachOverflowSlider(el) {
@@ -32,6 +67,7 @@ export function attachOverflowSlider(el) {
   const bar = document.createElement('div');
   bar.className = 'pg-slider-bar';
   bar.hidden = true;
+  bar.style.display = 'none';
   bar.setAttribute('aria-label', el.dataset.sliderLabel || 'Scroll slider');
 
   const prevBtn = document.createElement('button');
@@ -72,6 +108,7 @@ export function attachOverflowSlider(el) {
   }
 
   let isDraggingSlider = false;
+  let lastWidth = -1;
 
   const sync = () => {
     if (!el.isConnected) {
@@ -80,21 +117,23 @@ export function attachOverflowSlider(el) {
       return;
     }
 
-    const clientW = el.clientWidth;
-    const scrollW = el.scrollWidth;
-    const maxScroll = Math.max(0, Math.round(scrollW - clientW));
-
-    if (clientW === 0 || maxScroll <= 3) {
-      bar.hidden = true;
-      el.classList.remove('pg-has-overflow');
+    const showBar = hasButtonsOutOfView(el);
+    if (!showBar) {
+      if (!bar.hidden) {
+        bar.hidden = true;
+        bar.style.display = 'none';
+      }
       if (customHost) {
         customHost.hidden = true;
       }
       return;
     }
 
-    bar.hidden = false;
-    el.classList.add('pg-has-overflow');
+    const maxScroll = Math.max(1, Math.round(el.scrollWidth - el.clientWidth));
+    if (bar.hidden) {
+      bar.hidden = false;
+      bar.style.display = 'flex';
+    }
     if (customHost) {
       customHost.hidden = false;
     }
@@ -105,7 +144,7 @@ export function attachOverflowSlider(el) {
       range.value = String(clamped);
     }
 
-    const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (clamped / maxScroll) * 100)) : 0;
+    const pct = Math.min(100, Math.max(0, (clamped / maxScroll) * 100));
     range.style.setProperty('--pg-slider-pct', `${pct.toFixed(1)}%`);
 
     prevBtn.disabled = clamped <= 1;
@@ -115,16 +154,15 @@ export function attachOverflowSlider(el) {
   range.addEventListener('pointerdown', () => {
     isDraggingSlider = true;
   });
-  window.addEventListener(
-    'pointerup',
-    () => {
-      if (isDraggingSlider) {
-        isDraggingSlider = false;
-        sync();
-      }
-    },
-    { passive: true },
-  );
+
+  const endDrag = () => {
+    if (isDraggingSlider) {
+      isDraggingSlider = false;
+      sync();
+    }
+  };
+  window.addEventListener('pointerup', endDrag, { passive: true });
+  window.addEventListener('pointercancel', endDrag, { passive: true });
 
   range.addEventListener('input', () => {
     const val = Number(range.value) || 0;
@@ -140,22 +178,38 @@ export function attachOverflowSlider(el) {
   });
 
   prevBtn.addEventListener('click', () => {
-    const step = Math.max(140, Math.round(el.clientWidth * 0.65));
+    const step = Math.max(160, Math.round(el.clientWidth * 0.7));
     el.scrollBy({ left: -step, behavior: 'smooth' });
   });
 
   nextBtn.addEventListener('click', () => {
-    const step = Math.max(140, Math.round(el.clientWidth * 0.65));
+    const step = Math.max(160, Math.round(el.clientWidth * 0.7));
     el.scrollBy({ left: step, behavior: 'smooth' });
   });
 
-  el.addEventListener('scroll', sync, { passive: true });
+  el.addEventListener(
+    'scroll',
+    () => {
+      if (bar.hidden) return;
+      const maxScroll = Math.max(1, Math.round(el.scrollWidth - el.clientWidth));
+      const clamped = Math.min(maxScroll, Math.max(0, Math.round(el.scrollLeft)));
+      if (!isDraggingSlider) {
+        range.value = String(clamped);
+      }
+      const pct = Math.min(100, Math.max(0, (clamped / maxScroll) * 100));
+      range.style.setProperty('--pg-slider-pct', `${pct.toFixed(1)}%`);
+      prevBtn.disabled = clamped <= 1;
+      nextBtn.disabled = clamped >= maxScroll - 1;
+    },
+    { passive: true },
+  );
 
   el.addEventListener(
     'wheel',
     (e) => {
+      if (bar.hidden) return;
       const maxScroll = Math.max(0, Math.round(el.scrollWidth - el.clientWidth));
-      if (maxScroll <= 3) return;
+      if (maxScroll <= 4) return;
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.dataset.wheelX !== 'off') {
         const atStart = el.scrollLeft <= 0;
         const atEnd = el.scrollLeft >= maxScroll - 1;
@@ -169,21 +223,23 @@ export function attachOverflowSlider(el) {
   );
 
   if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(sync);
+    const ro = new ResizeObserver((entries) => {
+      for (let i = 0; i < entries.length; i += 1) {
+        const w = Math.round(entries[i].contentRect.width);
+        if (w !== lastWidth) {
+          lastWidth = w;
+          scheduleSyncAll();
+          break;
+        }
+      }
+    });
     ro.observe(el);
-    if (el.parentElement) ro.observe(el.parentElement);
-  }
-
-  if (typeof MutationObserver === 'function') {
-    const mo = new MutationObserver(scheduleRefreshAll);
-    mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
   }
 
   const api = { el, bar, sync };
   instances.add(api);
   bindGlobalSliderObservers();
-  sync();
-  window.requestAnimationFrame(sync);
+  scheduleSyncAll();
   return api;
 }
 
@@ -193,9 +249,16 @@ export function initOverflowSliders(root = document) {
     attachOverflowSlider(el);
   });
   bindGlobalSliderObservers();
+  scheduleSyncAll();
 }
 
 export function refreshOverflowSliders(root = document) {
-  initOverflowSliders(root);
-  instances.forEach((inst) => inst.sync());
+  if (root && typeof root.querySelectorAll === 'function') {
+    root.querySelectorAll('[data-auto-slider]').forEach((el) => {
+      if (el.getAttribute(ATTACHED_ATTR) !== '1') {
+        attachOverflowSlider(el);
+      }
+    });
+  }
+  scheduleSyncAll();
 }

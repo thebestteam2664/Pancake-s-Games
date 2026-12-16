@@ -132,10 +132,6 @@ export default defineConfig(() => {
             },
           ],
         },
-        devOptions: {
-          enabled: true,
-          type: 'module',
-        },
       }),
       {
         name: 'copy-unbundled-src-assets',

@@ -58,10 +58,7 @@ import {
   clearAllStaffMessages,
   subscribeToStaffRealtimeFeed,
 } from './firebaseAccount.js';
-import { applyTabCloak, getSavedCloakPresetId } from './tabCloak.js';
 import { initOverflowSliders, refreshOverflowSliders } from './overflowSliders.js';
-
-applyTabCloak();
 
 const STORAGE_FAVORITES_KEY = 'pancakes_games_favorites_v1';
 const STORAGE_SAVES_KEY = 'pancakes_games_saves_v1';
@@ -80,9 +77,15 @@ const WHATS_NEW_MIN_KEEP = 3;
 // prepend a dated entry to WHATS_NEW_ITEMS (never wait for a reminder).
 const WHATS_NEW_ITEMS = [
   {
+    title: 'Freeze Fix, Smart Screen-Edge Sliders & Faster Cleaner Interface',
+    description:
+      'Fixed the layout/service-worker issue that could freeze or stall page loads, upgraded overflow sliders so they only appear when buttons extend off-screen and automatically vanish whenever all buttons fit, and trimmed redundant header and player clutter for snappy loading.',
+    date: 'December 16, 2026',
+  },
+  {
     title: 'Responsive Auto-Sliders Everywhere, Unblocked Game Fixes & Streamlined Player',
     description:
-      'Added automatic horizontal sliders across the header, hero actions, category tabs, player toolbar, quick-switch bar, saved pages, control panel tabs, Browser & Apps, GBA Library, and Emulator Hub whenever your screen width puts controls off-screen. Fixed broken/framebusting games and thumbnails (Retro Bowl, Endless Tunnel, Subway Surfers World Tour, Plants vs. Zombies, Super Mario Bros, Hacker Typer, Soundboard, Desmos, and 2048 variants), added Pokemon Flora Sky to GBA Library and an Adventure category tab, and removed Lights Off & Fill Window in favor of native Fullscreen.',
+      'Added automatic horizontal sliders across the header, hero actions, category tabs, player toolbar, saved pages, control panel tabs, Browser & Apps, GBA Library, and Emulator Hub whenever your screen width puts controls off-screen. Fixed broken/framebusting games and thumbnails (Retro Bowl, Endless Tunnel, Subway Surfers World Tour, Plants vs. Zombies, Super Mario Bros, Hacker Typer, Soundboard, Desmos, and 2048 variants), added Pokemon Flora Sky to GBA Library and an Adventure category tab, and removed Lights Off & Fill Window in favor of native Fullscreen.',
     date: 'December 15, 2026',
   },
   {
@@ -402,7 +405,6 @@ const state = {
 const els = {
   brandHomeLink: document.getElementById('brand-home-link'),
   navFilterBtns: document.querySelectorAll('[data-nav-filter]'),
-  openToolsModalBtn: document.getElementById('open-tools-modal-btn'),
   randomGameBtn: document.getElementById('random-game-btn'),
   heroSection: document.getElementById('hero-section'),
   playerSection: document.getElementById('player-section'),
@@ -416,14 +418,8 @@ const els = {
   playerFavoriteBtn: document.getElementById('player-favorite-btn'),
   playerReloadBtn: document.getElementById('player-reload-btn'),
   playerDirectLink: document.getElementById('player-direct-link'),
-  playerShareBtn: document.getElementById('player-share-btn'),
-  playerNextRandomBtn: document.getElementById('player-next-random-btn'),
   playerTheaterBtn: document.getElementById('player-theater-btn'),
-  playerPanicBtn: document.getElementById('player-panic-btn'),
   playerFullscreenBtn: document.getElementById('player-fullscreen-btn'),
-  playerRecentBar: document.getElementById('player-recent-bar'),
-  playerRecentList: document.getElementById('player-recent-list'),
-  playerClockLabel: document.getElementById('player-clock-label'),
   playerFocusBtn: document.getElementById('player-focus-btn'),
   playerMuteStopBtn: document.getElementById('player-mute-stop-btn'),
   playerSaveNote: document.getElementById('player-save-note'),
@@ -452,7 +448,6 @@ const els = {
   savedPagination: document.getElementById('saved-pagination'),
   clearSavedBtn: document.getElementById('clear-saved-btn'),
   catalogSection: document.getElementById('catalog-section'),
-  catalogRandomBtn: document.getElementById('catalog-random-btn'),
   catalogDeleteAllBtn: document.getElementById('catalog-delete-all-btn'),
   catalogHeading: document.getElementById('catalog-heading'),
   searchInput: document.getElementById('search-input'),
@@ -467,7 +462,6 @@ const els = {
   catalogLoadMoreBtn: document.getElementById('catalog-load-more-btn'),
   catalogShowingCount: document.getElementById('catalog-showing-count'),
   catalogScrollSentinel: document.getElementById('catalog-scroll-sentinel'),
-  footerToolsBtn: document.getElementById('footer-tools-btn'),
   footerTopBtn: document.getElementById('footer-top-btn'),
   deleteConfirmModal: document.getElementById('delete-confirm-modal'),
   deleteConfirmTitle: document.getElementById('delete-confirm-title'),
@@ -734,12 +728,6 @@ const els = {
   whatsNewCloseBtn: document.getElementById('whats-new-close-btn'),
   whatsNewGotItBtn: document.getElementById('whats-new-got-it-btn'),
   footerWhatsNewBtn: document.getElementById('footer-whats-new-btn'),
-  cloakShortcutsModal: document.getElementById('cloak-shortcuts-modal'),
-  cloakShortcutsCloseBtn: document.getElementById('cloak-shortcuts-close-btn'),
-  cloakPresetBtns: document.querySelectorAll('.cloak-preset-btn'),
-  cloakTriggerHideBtn: document.getElementById('cloak-trigger-hide-btn'),
-  quickHideOverlay: document.getElementById('quick-hide-overlay'),
-  quickHideReturnBtn: document.getElementById('quick-hide-return-btn'),
   offlineBanner: document.getElementById('offline-banner'),
 };
 
@@ -856,93 +844,6 @@ function toggleTheaterMode() {
   els.playerTheaterBtn?.blur();
 }
 
-function syncCloakPresetButtonsUI() {
-  const activePreset = getSavedCloakPresetId();
-  if (!els.cloakPresetBtns) return;
-  els.cloakPresetBtns.forEach((btn) => {
-    const isCurrent = btn.dataset.cloakPreset === activePreset;
-    btn.className = isCurrent
-      ? 'cloak-preset-btn px-3 py-2 text-xs font-bold rounded-lg border border-amber-400 bg-amber-400/15 text-amber-200 cursor-pointer text-left'
-      : 'cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left';
-  });
-}
-
-function openCloakShortcutsModal() {
-  if (!els.cloakShortcutsModal) return;
-  syncCloakPresetButtonsUI();
-  els.cloakShortcutsModal.classList.remove('hidden');
-}
-
-function closeCloakShortcutsModal() {
-  if (els.cloakShortcutsModal) {
-    els.cloakShortcutsModal.classList.add('hidden');
-  }
-}
-
-function isQuickHideOpen() {
-  return Boolean(els.quickHideOverlay && !els.quickHideOverlay.classList.contains('hidden'));
-}
-
-function setQuickHideOverlay(enabled) {
-  if (!els.quickHideOverlay) return;
-  const show = Boolean(enabled);
-  if (show) {
-    closeCloakShortcutsModal();
-    if (state.activeGameId) {
-      closePlayerAndReturnHome();
-    }
-    els.quickHideOverlay.classList.remove('hidden');
-  } else {
-    els.quickHideOverlay.classList.add('hidden');
-  }
-}
-
-function updatePlayerClockLabel() {
-  if (!els.playerClockLabel) return;
-  try {
-    const nowText = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    els.playerClockLabel.textContent = nowText;
-  } catch {
-    els.playerClockLabel.textContent = '';
-  }
-}
-
-function renderPlayerRecentBar() {
-  if (!els.playerRecentBar || !els.playerRecentList) return;
-  const recentIds = Object.entries(state.saves)
-    .sort(([, a], [, b]) => (b?.savedAt || 0) - (a?.savedAt || 0))
-    .map(([id]) => id)
-    .filter((id) => {
-      const g = getGameById(id);
-      return Boolean(g && !isGameDisabled(id));
-    })
-    .slice(0, 6);
-
-  els.playerRecentList.replaceChildren();
-  if (recentIds.length < 2) {
-    els.playerRecentBar.classList.add('hidden');
-    return;
-  }
-
-  recentIds.forEach((id) => {
-    const game = getGameById(id);
-    if (!game) return;
-    const isCurrent = id === state.activeGameId;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.textContent = game.title;
-    btn.className = isCurrent
-      ? 'px-2.5 py-1 text-[11px] font-semibold text-slate-950 bg-amber-400 rounded-md whitespace-nowrap cursor-default'
-      : 'px-2.5 py-1 text-[11px] font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 hover:text-amber-300 border border-slate-700 rounded-md whitespace-nowrap cursor-pointer transition-colors';
-    if (!isCurrent) {
-      btn.addEventListener('click', () => launchGame(game.id));
-    }
-    els.playerRecentList.appendChild(btn);
-  });
-  els.playerRecentBar.classList.remove('hidden');
-  refreshOverflowSliders(els.playerRecentBar);
-}
-
 function updateUrlGameParam(gameId) {
   try {
     const url = new URL(window.location.href);
@@ -966,28 +867,6 @@ function focusActiveGameIframe() {
   } catch {
     // Ignore cross-origin focus errors
   }
-}
-
-function launchNextCategoryGame() {
-  if (state.games.length === 0) return;
-  const current = state.activeGameId ? getGameById(state.activeGameId) : null;
-  const sameCatPool = current
-    ? state.games.filter((g) => g.id !== current.id && g.category === current.category && !isGameDisabled(g.id))
-    : [];
-  const fallbackPool = state.games.filter((g) => g.id !== state.activeGameId && !isGameDisabled(g.id));
-  const pool = sameCatPool.length > 0 ? sameCatPool : fallbackPool;
-  if (pool.length === 0) return;
-  const picked = pool[Math.floor(Math.random() * pool.length)];
-  launchGame(picked.id);
-}
-
-function launchRandomInActiveCategory() {
-  if (state.games.length === 0) return;
-  const filtered = getFilteredGames().filter((g) => !isGameDisabled(g.id) && g.id !== state.activeGameId);
-  const pool = filtered.length > 0 ? filtered : state.games.filter((g) => !isGameDisabled(g.id));
-  if (pool.length === 0) return;
-  const picked = pool[Math.floor(Math.random() * pool.length)];
-  launchGame(picked.id);
 }
 
 function saveFavorites() {
@@ -2882,7 +2761,6 @@ function launchGame(gameId, options = {}) {
   els.playerSaveStatus.textContent =
     'Progress auto-saves for this browser session. Use Fullscreen to keep your mouse locked inside the game.';
   updatePlayerFavoriteButton();
-  renderPlayerRecentBar();
   updateUrlGameParam(game.id);
 
   const iframeEl = document.createElement('iframe');
@@ -3108,9 +2986,6 @@ function wireEvents() {
   }
 
   els.randomGameBtn.addEventListener('click', launchRandomGame);
-  if (els.catalogRandomBtn) {
-    els.catalogRandomBtn.addEventListener('click', launchRandomInActiveCategory);
-  }
 
   const launchFeatured = (fullscreen = false) => {
     const featured = getActiveFeaturedGame();
@@ -3124,36 +2999,6 @@ function wireEvents() {
     });
   }
   els.heroFullscreenFeaturedBtn.addEventListener('click', () => launchFeatured(true));
-
-  if (els.openToolsModalBtn) {
-    els.openToolsModalBtn.addEventListener('click', openCloakShortcutsModal);
-  }
-  if (els.footerToolsBtn) {
-    els.footerToolsBtn.addEventListener('click', openCloakShortcutsModal);
-  }
-  if (els.cloakShortcutsCloseBtn) {
-    els.cloakShortcutsCloseBtn.addEventListener('click', closeCloakShortcutsModal);
-  }
-  if (els.cloakShortcutsModal) {
-    els.cloakShortcutsModal.addEventListener('click', (e) => {
-      if (e.target === els.cloakShortcutsModal) closeCloakShortcutsModal();
-    });
-  }
-  if (els.cloakPresetBtns) {
-    els.cloakPresetBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const presetId = btn.dataset.cloakPreset || 'default';
-        applyTabCloak(presetId, { persist: true });
-        syncCloakPresetButtonsUI();
-      });
-    });
-  }
-  if (els.cloakTriggerHideBtn) {
-    els.cloakTriggerHideBtn.addEventListener('click', () => setQuickHideOverlay(true));
-  }
-  if (els.quickHideReturnBtn) {
-    els.quickHideReturnBtn.addEventListener('click', () => setQuickHideOverlay(false));
-  }
 
   if (els.featuredCarousel) {
     els.featuredCarousel.addEventListener('mouseenter', () => {
@@ -3229,30 +3074,8 @@ function wireEvents() {
     if (state.activeGameId) toggleFavorite(state.activeGameId);
   });
   els.playerReloadBtn.addEventListener('click', reloadActiveGame);
-  if (els.playerShareBtn) {
-    els.playerShareBtn.addEventListener('click', async () => {
-      if (!state.activeGameId) return;
-      try {
-        const shareUrl = new URL(window.location.href);
-        shareUrl.searchParams.set('game', state.activeGameId);
-        await navigator.clipboard.writeText(shareUrl.toString());
-        els.playerShareBtn.textContent = 'Copied Link!';
-        setTimeout(() => {
-          if (els.playerShareBtn) els.playerShareBtn.textContent = 'Share Link';
-        }, 1600);
-      } catch {
-        els.playerShareBtn.textContent = 'Copy Failed';
-      }
-    });
-  }
-  if (els.playerNextRandomBtn) {
-    els.playerNextRandomBtn.addEventListener('click', launchNextCategoryGame);
-  }
   if (els.playerTheaterBtn) {
     els.playerTheaterBtn.addEventListener('click', toggleTheaterMode);
-  }
-  if (els.playerPanicBtn) {
-    els.playerPanicBtn.addEventListener('click', () => setQuickHideOverlay(true));
   }
   if (els.playerFocusBtn) {
     els.playerFocusBtn.addEventListener('click', focusActiveGameIframe);
@@ -3279,9 +3102,6 @@ function wireEvents() {
       renderCatalog();
     });
   }
-
-  updatePlayerClockLabel();
-  setInterval(updatePlayerClockLabel, 30000);
 
   const onFsStateChange = () => {
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
@@ -3333,24 +3153,12 @@ function wireEvents() {
       activeTag === 'SELECT' ||
       Boolean(document.activeElement && document.activeElement.isContentEditable);
 
-    if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '`' || e.key === '~')) {
-      e.preventDefault();
-      setQuickHideOverlay(!isQuickHideOpen());
-      return;
-    }
-
     if (e.key === 'Escape') {
-      if (isQuickHideOpen()) {
-        setQuickHideOverlay(false);
-        return;
-      }
       if (isRequiredFirstNameModalOpen()) {
         return;
       }
       if (state.walkthrough.active) {
         stopWalkthrough({ skipped: true });
-      } else if (els.cloakShortcutsModal && !els.cloakShortcutsModal.classList.contains('hidden')) {
-        closeCloakShortcutsModal();
       } else if (isWhatsNewModalOpen()) {
         closeWhatsNewModal();
       } else if (isSiteAnnouncementModalOpen()) {
@@ -3384,7 +3192,7 @@ function wireEvents() {
       return;
     }
 
-    if (isTyping || e.ctrlKey || e.metaKey || e.altKey || isQuickHideOpen()) return;
+    if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
 
     const anyModalOpen = [
       els.deleteConfirmModal,
@@ -3399,7 +3207,6 @@ function wireEvents() {
       els.installAppModal,
       els.whatsNewModal,
       els.siteAnnouncementModal,
-      els.cloakShortcutsModal,
     ].some((m) => m && !m.classList.contains('hidden'));
     if (anyModalOpen || state.walkthrough.active) return;
 
@@ -3410,9 +3217,6 @@ function wireEvents() {
       }
       els.catalogSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       els.searchInput?.focus();
-    } else if (e.key === '?') {
-      e.preventDefault();
-      openCloakShortcutsModal();
     } else if (e.key === 'R' && e.shiftKey) {
       e.preventDefault();
       launchRandomGame();
@@ -10062,21 +9866,30 @@ function updateOfflineBanner() {
 
 function initPWAAndMobileInstall() {
   clearStaleLocalAssetCaches();
-  try {
-    const updateSW = registerSW({
-      immediate: true,
-      onNeedRefresh() {
-        updateSW?.(true);
-      },
-      onRegisteredSW(_swUrl, registration) {
-        registration?.update?.().catch(() => {});
-      },
-      onRegisterError(error) {
-        console.warn('Service worker registration skipped:', error);
-      },
-    });
-  } catch (err) {
-    console.warn('PWA service worker setup skipped:', err);
+  if (import.meta.env.PROD) {
+    try {
+      const updateSW = registerSW({
+        immediate: true,
+        onNeedRefresh() {
+          updateSW?.(true);
+        },
+        onRegisteredSW(_swUrl, registration) {
+          registration?.update?.().catch(() => {});
+        },
+        onRegisterError(error) {
+          console.warn('Service worker registration skipped:', error);
+        },
+      });
+    } catch (err) {
+      console.warn('PWA service worker setup skipped:', err);
+    }
+  } else if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => {
+        regs.forEach((reg) => reg.unregister().catch(() => {}));
+      })
+      .catch(() => {});
   }
 
   const ua = (typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : '').toLowerCase();

@@ -1,7 +1,5 @@
-import { applyTabCloak } from './tabCloak.js';
 import { initOverflowSliders, refreshOverflowSliders } from './overflowSliders.js';
 
-applyTabCloak();
 initOverflowSliders();
 
 const DEFAULT_BROWSER_URL = 'https://z.gmsgroup.app/b';

@@ -81,8 +81,8 @@
         </div>
 
         <!-- Zone 3: Scrollable quick tools + Account Actions -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0 max-w-[58vw] sm:max-w-none">
-          <div class="pg-slider-wrap max-w-[140px] sm:max-w-none">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
+          <div class="pg-slider-wrap">
             <div data-auto-slider data-slider-label="Scroll quick header tools" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5">
               <a
                 href="./browser.html"
@@ -91,14 +91,6 @@
               >
                 Browser &amp; Apps
               </a>
-              <button
-                type="button"
-                id="open-tools-modal-btn"
-                title="Tab Cloak, Quick Hide & Keyboard Shortcuts (?)"
-                class="btn-tactile inline-flex items-center px-3 py-2 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 hover:border-amber-400 hover:text-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              >
-                Cloak &amp; Keys
-              </button>
               <button
                 type="button"
                 id="random-game-btn"
@@ -302,36 +294,12 @@
                 </a>
                 <button
                   type="button"
-                  id="player-share-btn"
-                  title="Copy a direct link to this game"
-                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Share Link
-                </button>
-                <button
-                  type="button"
-                  id="player-next-random-btn"
-                  title="Jump to another game in this category"
-                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Next Game
-                </button>
-                <button
-                  type="button"
                   id="player-theater-btn"
                   aria-pressed="false"
                   title="Expand player stage (T)"
                   class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Theater
-                </button>
-                <button
-                  type="button"
-                  id="player-panic-btn"
-                  title="Mute & Quick Hide (~)"
-                  class="min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Quick Hide
                 </button>
                 <button
                   type="button"
@@ -366,12 +334,6 @@
             </div>
             <span id="player-playtime" class="font-mono text-xs text-slate-400 tabular-nums shrink-0">0m played</span>
           </div>
-          <div id="player-recent-bar" class="hidden flex items-center gap-2 px-3.5 sm:px-5 py-2 border-b border-slate-800/80 bg-slate-950/90">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 mr-1 shrink-0">Quick Switch:</span>
-            <div class="pg-slider-wrap flex-1 min-w-0">
-              <div id="player-recent-list" data-auto-slider data-slider-label="Scroll recent quick-switch games" class="flex flex-nowrap items-center gap-1.5 overflow-x-auto py-0.5"></div>
-            </div>
-          </div>
           </div>
 
           <div id="iframe-stage" class="relative w-full bg-slate-950 aspect-[16/9] min-h-[210px] sm:min-h-[340px] max-h-[76dvh]">
@@ -380,24 +342,21 @@
 
           <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-slate-800 bg-slate-900/80 text-xs text-slate-400">
             <span id="player-controls-text" class="min-w-0"></span>
-            <div class="pg-slider-wrap max-w-full">
-              <div data-auto-slider data-slider-label="Scroll player footer actions" class="flex flex-nowrap items-center gap-4 overflow-x-auto">
-                <span id="player-clock-label" class="font-mono text-[11px] text-slate-400 tabular-nums whitespace-nowrap shrink-0"></span>
-                <button
-                  type="button"
-                  id="player-focus-btn"
-                  class="text-xs font-medium text-slate-300 hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  Focus Game
-                </button>
-                <button
-                  type="button"
-                  id="player-mute-stop-btn"
-                  class="text-xs font-medium text-slate-300 hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  Stop Game &amp; Mute
-                </button>
-              </div>
+            <div class="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                id="player-focus-btn"
+                class="text-xs font-medium text-slate-300 hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Focus Game
+              </button>
+              <button
+                type="button"
+                id="player-mute-stop-btn"
+                class="text-xs font-medium text-slate-300 hover:text-amber-400 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Stop Game &amp; Mute
+              </button>
             </div>
           </div>
         </div>
@@ -626,13 +585,6 @@
             <div id="catalog-top-actions" data-auto-slider data-slider-label="Scroll catalog quick actions" class="flex flex-nowrap sm:flex-wrap items-center gap-2.5 sm:gap-3 overflow-x-auto pb-0.5">
               <button
                 type="button"
-                id="catalog-random-btn"
-                class="btn-tactile px-3.5 py-2 text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Surprise Me
-              </button>
-              <button
-                type="button"
                 id="catalog-suggest-game-btn"
                 class="btn-tactile px-3.5 py-2 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/40 hover:bg-amber-400/20 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
               >
@@ -763,9 +715,6 @@
             </a>
             <button type="button" id="footer-suggest-game-btn" class="text-amber-300 hover:text-amber-200 transition-colors cursor-pointer whitespace-nowrap shrink-0">
               Suggest or Report a Bug
-            </button>
-            <button type="button" id="footer-tools-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap shrink-0">
-              Tab Cloak &amp; Shortcuts
             </button>
             <button type="button" id="footer-whats-new-btn" class="hover:text-amber-300 transition-colors cursor-pointer whitespace-nowrap shrink-0">
               What's New
@@ -2721,158 +2670,6 @@
             >
               Sign out
             </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div
-      id="cloak-shortcuts-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cloak-shortcuts-title"
-      class="hidden fixed inset-0 z-[58] flex items-center justify-center p-4 bg-slate-950/85 overflow-y-auto"
-    >
-      <div class="w-full max-w-lg max-h-[90dvh] flex flex-col rounded-2xl border border-amber-400/45 bg-slate-900 shadow-2xl overflow-hidden my-auto">
-        <div class="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800 bg-slate-950/75">
-          <div>
-            <h2 id="cloak-shortcuts-title" class="font-display text-lg font-bold text-slate-50">
-              Tab Cloak, Quick Hide &amp; Shortcuts
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Customize how your browser tab looks and move faster with one-key controls.
-            </p>
-          </div>
-          <button
-            type="button"
-            id="cloak-shortcuts-close-btn"
-            aria-label="Close Tab Cloak and Shortcuts"
-            class="btn-tactile min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-50 cursor-pointer"
-          >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-
-        <div class="flex-1 min-h-0 overflow-y-auto p-5 space-y-5 text-xs">
-          <section class="space-y-2.5">
-            <h3 class="font-display text-sm font-bold text-slate-100">Tab Cloak Disguise</h3>
-            <p class="text-slate-400">
-              Updates the browser tab title and icon across Games, Browser &amp; Apps, GBA Library, and Emulator Hub.
-            </p>
-            <div id="cloak-preset-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <button type="button" data-cloak-preset="default" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
-                Pancake's Games
-              </button>
-              <button type="button" data-cloak-preset="classroom" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
-                Google Classroom
-              </button>
-              <button type="button" data-cloak-preset="docs" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
-                Google Docs
-              </button>
-              <button type="button" data-cloak-preset="khan" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
-                Khan Academy
-              </button>
-              <button type="button" data-cloak-preset="canvas" class="cloak-preset-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:border-amber-400 cursor-pointer text-left">
-                Canvas LMS
-              </button>
-            </div>
-          </section>
-
-          <section class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="font-display text-sm font-bold text-slate-100">Quick Hide Study Screen</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">
-                Press <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">~</code> anytime (or click here) to mute games and open a clean study reference page.
-              </p>
-            </div>
-            <button
-              type="button"
-              id="cloak-trigger-hide-btn"
-              class="btn-tactile px-3.5 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-lg cursor-pointer whitespace-nowrap"
-            >
-              Quick Hide Now (~)
-            </button>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="font-display text-sm font-bold text-slate-100">Keyboard Shortcuts</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-300">
-              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-                <span>Focus Search</span>
-                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">/</code>
-              </div>
-              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-                <span>Random Game</span>
-                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">Shift + R</code>
-              </div>
-              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-                <span>Theater Stage</span>
-                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">T</code>
-              </div>
-              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-                <span>Fullscreen Stage</span>
-                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">F</code>
-              </div>
-              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-                <span>Quick Hide Screen</span>
-                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">` / ~</code>
-              </div>
-              <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
-                <span>Cloak &amp; Shortcuts</span>
-                <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">?</code>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
-    </div>
-
-    <div
-      id="quick-hide-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Study reference sheet"
-      class="hidden fixed inset-0 z-[95] bg-white text-slate-900 overflow-y-auto"
-    >
-      <div class="mx-auto max-w-3xl px-6 py-10 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">Mathematics Reference Notes</p>
-            <h2 class="text-2xl font-bold text-slate-900 mt-1">Algebra &amp; Geometry Formulas</h2>
-          </div>
-          <button
-            type="button"
-            id="quick-hide-return-btn"
-            class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg cursor-pointer"
-          >
-            Return (~ or Esc)
-          </button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
-            <h3 class="font-bold text-slate-900">Linear Equations &amp; Slope</h3>
-            <p class="text-slate-700 font-mono text-xs">Slope: m = (y₂ - y₁) / (x₂ - x₁)</p>
-            <p class="text-slate-700 font-mono text-xs">Slope-Intercept: y = mx + b</p>
-            <p class="text-slate-700 font-mono text-xs">Point-Slope: y - y₁ = m(x - x₁)</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
-            <h3 class="font-bold text-slate-900">Quadratic Formula</h3>
-            <p class="text-slate-700 font-mono text-xs">Standard Form: ax² + bx + c = 0</p>
-            <p class="text-slate-700 font-mono text-xs">x = (-b ± √(b² - 4ac)) / 2a</p>
-            <p class="text-slate-700 font-mono text-xs">Vertex x-value: x = -b / 2a</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
-            <h3 class="font-bold text-slate-900">Distance &amp; Midpoint</h3>
-            <p class="text-slate-700 font-mono text-xs">d = √((x₂ - x₁)² + (y₂ - y₁)²)</p>
-            <p class="text-slate-700 font-mono text-xs">M = ((x₁ + x₂) / 2, (y₁ + y₂) / 2)</p>
-          </div>
-          <div class="rounded-xl border border-slate-200 p-4 space-y-1.5">
-            <h3 class="font-bold text-slate-900">Right Triangles &amp; Circles</h3>
-            <p class="text-slate-700 font-mono text-xs">Pythagorean Theorem: a² + b² = c²</p>
-            <p class="text-slate-700 font-mono text-xs">Area of Circle: A = πr² · C = 2πr</p>
           </div>
         </div>
       </div>
