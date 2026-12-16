@@ -1,5 +1,3 @@
-import { initOverflowSliders, refreshOverflowSliders } from './overflowSliders.js';
-
 const EJS_DATA_BASE = 'https://z.gmsgroup.app/misc/emulator/emulatorjs/data/';
 
 const GBA_GAMES = [
@@ -696,7 +694,6 @@ export function initRetroHub({ mode }) {
       btn.addEventListener('click', () => launchUrlItem(item, false));
       recentListEl.appendChild(btn);
     });
-    refreshOverflowSliders();
   }
 
   function recordRecentItem(item) {
@@ -1102,9 +1099,7 @@ export function initRetroHub({ mode }) {
     document.addEventListener('webkitfullscreenchange', onFsChange);
   }
 
-  initOverflowSliders();
   renderDownloads();
   launchUrlItem(baseCatalog[0], false, false);
-  refreshOverflowSliders();
 }
 

@@ -1,6 +1,3 @@
-import { initOverflowSliders, refreshOverflowSliders } from './overflowSliders.js';
-
-initOverflowSliders();
 
 const DEFAULT_BROWSER_URL = 'https://z.gmsgroup.app/b';
 
@@ -72,7 +69,6 @@ if (fullscreenBtn) {
   const syncFs = () => {
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     fullscreenBtn.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
-    refreshOverflowSliders();
     if (isFs && frameEl) {
       setTimeout(() => frameEl.focus(), 50);
     }

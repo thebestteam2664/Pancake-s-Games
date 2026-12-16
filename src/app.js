@@ -58,7 +58,6 @@ import {
   clearAllStaffMessages,
   subscribeToStaffRealtimeFeed,
 } from './firebaseAccount.js';
-import { initOverflowSliders, refreshOverflowSliders } from './overflowSliders.js';
 
 const STORAGE_FAVORITES_KEY = 'pancakes_games_favorites_v1';
 const STORAGE_SAVES_KEY = 'pancakes_games_saves_v1';
@@ -76,6 +75,12 @@ const WHATS_NEW_MIN_KEEP = 3;
 // MANDATORY UPDATE RULE: Every prompt that adds a feature, game, or fix must automatically
 // prepend a dated entry to WHATS_NEW_ITEMS (never wait for a reminder).
 const WHATS_NEW_ITEMS = [
+  {
+    title: 'Clean, Classic Interface With Full Browser & Apps Switcher',
+    description:
+      'Removed extra toolbar buttons, sliders, sort dropdowns, and clutter to restore a fast, clean experience while keeping the top Browser & Apps button and all its built-in apps (Web Browser, Apps Hub, GBA Library, Emulator Hub, Movies & TV, Flash Player, Sandboxels, EmulatorJS, and Soundboard).',
+    date: 'December 16, 2026',
+  },
   {
     title: 'Freeze Fix, Smart Screen-Edge Sliders & Faster Cleaner Interface',
     description:
@@ -285,8 +290,6 @@ const state = {
     compactGrid: false,
     pauseCarousel: false,
     showSavedStrip: true,
-    catalogSort: 'default',
-    theaterMode: false,
   },
   avatarEditor: {
     activeStep: 'crop',
@@ -418,9 +421,7 @@ const els = {
   playerFavoriteBtn: document.getElementById('player-favorite-btn'),
   playerReloadBtn: document.getElementById('player-reload-btn'),
   playerDirectLink: document.getElementById('player-direct-link'),
-  playerTheaterBtn: document.getElementById('player-theater-btn'),
   playerFullscreenBtn: document.getElementById('player-fullscreen-btn'),
-  playerFocusBtn: document.getElementById('player-focus-btn'),
   playerMuteStopBtn: document.getElementById('player-mute-stop-btn'),
   playerSaveNote: document.getElementById('player-save-note'),
   playerCopyNoteBtn: document.getElementById('player-copy-note-btn'),
@@ -431,7 +432,6 @@ const els = {
   inGameSuggestedGrid: document.getElementById('in-game-suggested-grid'),
   inGameBrowseAllBtn: document.getElementById('in-game-browse-all-btn'),
   heroPlayFeaturedBtn: document.getElementById('hero-play-featured-btn'),
-  heroResumeLastBtn: document.getElementById('hero-resume-last-btn'),
   heroFullscreenFeaturedBtn: document.getElementById('hero-fullscreen-featured-btn'),
   featuredCarousel: document.getElementById('featured-carousel'),
   featuredTrack: document.getElementById('featured-track'),
@@ -452,8 +452,6 @@ const els = {
   catalogHeading: document.getElementById('catalog-heading'),
   searchInput: document.getElementById('search-input'),
   categoryTabs: document.querySelectorAll('.cat-tab'),
-  catalogSortSelect: document.getElementById('catalog-sort-select'),
-  catalogClearFiltersBtn: document.getElementById('catalog-clear-filters-btn'),
   resultsCount: document.getElementById('results-count'),
   catalogStatus: document.getElementById('catalog-status'),
   gamesGrid: document.getElementById('games-grid'),
@@ -641,14 +639,6 @@ const els = {
   settingCompactGridToggle: document.getElementById('setting-compact-grid-toggle'),
   settingPauseCarouselToggle: document.getElementById('setting-pause-carousel-toggle'),
   settingShowSavedStripToggle: document.getElementById('setting-show-saved-strip-toggle'),
-  settingsStatPlaytime: document.getElementById('settings-stat-playtime'),
-  settingsStatPlayed: document.getElementById('settings-stat-played'),
-  settingsStatFavs: document.getElementById('settings-stat-favs'),
-  settingsStatTopGame: document.getElementById('settings-stat-top-game'),
-  settingsExportBackupBtn: document.getElementById('settings-export-backup-btn'),
-  settingsImportBackupBtn: document.getElementById('settings-import-backup-btn'),
-  settingsImportBackupInput: document.getElementById('settings-import-backup-input'),
-  settingsBackupFeedback: document.getElementById('settings-backup-feedback'),
   settingsWhatsnewBtn: document.getElementById('settings-whatsnew-btn'),
   settingsTourBtn: document.getElementById('settings-tour-btn'),
   settingsSignoutBtn: document.getElementById('settings-signout-btn'),
@@ -761,14 +751,11 @@ function loadLocalStorageState() {
     if (prefsRaw) {
       const parsedPrefs = JSON.parse(prefsRaw);
       if (parsedPrefs && typeof parsedPrefs === 'object') {
-        const validSorts = new Set(['default', 'newest', 'az', 'recent', 'most-played', 'favorites']);
         state.prefs = {
           animatedWallpaper: parsedPrefs.animatedWallpaper !== false,
           compactGrid: Boolean(parsedPrefs.compactGrid),
           pauseCarousel: Boolean(parsedPrefs.pauseCarousel),
           showSavedStrip: parsedPrefs.showSavedStrip !== false,
-          catalogSort: validSorts.has(parsedPrefs.catalogSort) ? parsedPrefs.catalogSort : 'default',
-          theaterMode: Boolean(parsedPrefs.theaterMode),
         };
       }
     }
@@ -815,33 +802,10 @@ function applyUserPrefsToUI({ rerenderCatalog = false } = {}) {
   if (els.settingCompactGridToggle) els.settingCompactGridToggle.checked = compactGrid;
   if (els.settingPauseCarouselToggle) els.settingPauseCarouselToggle.checked = pauseCarousel;
   if (els.settingShowSavedStripToggle) els.settingShowSavedStripToggle.checked = state.prefs.showSavedStrip;
-  if (els.catalogSortSelect) els.catalogSortSelect.value = state.prefs.catalogSort || 'default';
-  applyTheaterModeUI();
 
   if (rerenderCatalog) {
     renderCatalog();
   }
-}
-
-function applyTheaterModeUI() {
-  const active = Boolean(state.prefs.theaterMode);
-  if (els.playerSection) {
-    els.playerSection.classList.toggle('is-theater-mode', active);
-  }
-  if (els.playerTheaterBtn) {
-    els.playerTheaterBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    els.playerTheaterBtn.textContent = active ? 'Standard View' : 'Theater';
-    els.playerTheaterBtn.className = active
-      ? 'min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer'
-      : 'min-h-[38px] px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer';
-  }
-}
-
-function toggleTheaterMode() {
-  state.prefs.theaterMode = !state.prefs.theaterMode;
-  saveUserPrefs();
-  applyTheaterModeUI();
-  els.playerTheaterBtn?.blur();
 }
 
 function updateUrlGameParam(gameId) {
@@ -1259,36 +1223,6 @@ function getFilteredGames() {
     if (!query) return true;
     return game._searchText.includes(query);
   });
-
-  const sortMode = (state.prefs && state.prefs.catalogSort) || 'default';
-  if (sortMode === 'newest') {
-    return [...list].reverse();
-  }
-  if (sortMode === 'az') {
-    return [...list].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
-  }
-  if (sortMode === 'recent') {
-    return [...list].sort((a, b) => {
-      const ta = (state.saves[a.id] && state.saves[a.id].savedAt) || 0;
-      const tb = (state.saves[b.id] && state.saves[b.id].savedAt) || 0;
-      return tb - ta;
-    });
-  }
-  if (sortMode === 'most-played') {
-    return [...list].sort((a, b) => {
-      const pa = (state.saves[a.id] && state.saves[a.id].playSeconds) || 0;
-      const pb = (state.saves[b.id] && state.saves[b.id].playSeconds) || 0;
-      return pb - pa;
-    });
-  }
-  if (sortMode === 'favorites') {
-    return [...list].sort((a, b) => {
-      const fa = state.favorites.has(a.id) ? 1 : 0;
-      const fb = state.favorites.has(b.id) ? 1 : 0;
-      return fb - fa;
-    });
-  }
-  return list;
 }
 
 function getActiveFeaturedGame() {
@@ -1617,34 +1551,10 @@ function pulseStatEl(el, nextValue) {
   }
 }
 
-function syncHeroResumeLastButton() {
-  if (!els.heroResumeLastBtn) return;
-  const latestEntry = Object.entries(state.saves)
-    .sort(([, a], [, b]) => (b?.savedAt || 0) - (a?.savedAt || 0))
-    .find(([id]) => {
-      const g = getGameById(id);
-      return Boolean(g && !isGameDisabled(id));
-    });
-  if (!latestEntry) {
-    els.heroResumeLastBtn.classList.add('hidden');
-    delete els.heroResumeLastBtn.dataset.gameId;
-    return;
-  }
-  const latestGame = getGameById(latestEntry[0]);
-  if (!latestGame) {
-    els.heroResumeLastBtn.classList.add('hidden');
-    return;
-  }
-  els.heroResumeLastBtn.dataset.gameId = latestGame.id;
-  els.heroResumeLastBtn.textContent = `Resume ${latestGame.title}`;
-  els.heroResumeLastBtn.classList.remove('hidden');
-}
-
 function updateStats() {
   pulseStatEl(els.statTotalGames, state.games.length);
   pulseStatEl(els.statFavoritesCount, state.favorites.size);
   pulseStatEl(els.statSavedCount, Object.keys(state.saves).length);
-  syncHeroResumeLastButton();
   syncHeroFeaturedCta(false);
 }
 
@@ -1975,13 +1885,8 @@ function renderPaginationControls(
   summary.className = 'text-xs font-mono text-slate-400 tabular-nums';
   summary.textContent = `Page ${currentPage} of ${totalPages} · ${totalItems} ${itemLabel}`;
 
-  const controlsWrap = document.createElement('div');
-  controlsWrap.className = 'pg-slider-wrap max-w-full';
-
   const controls = document.createElement('div');
-  controls.className = 'flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5';
-  controls.setAttribute('data-auto-slider', '');
-  controls.setAttribute('data-slider-label', 'Scroll saved pages');
+  controls.className = 'flex flex-wrap items-center gap-1.5';
 
   const makeNavButton = (label, targetPage, disabled, ariaLabel) => {
     const btn = document.createElement('button');
@@ -2039,10 +1944,8 @@ function renderPaginationControls(
     )
   );
 
-  controlsWrap.appendChild(controls);
   containerEl.appendChild(summary);
-  containerEl.appendChild(controlsWrap);
-  refreshOverflowSliders(containerEl);
+  containerEl.appendChild(controls);
 }
 
 function renderSavedGames() {
@@ -2512,19 +2415,9 @@ function initHeroVisibilityObserver() {
   observer.observe(els.heroSection);
 }
 
-function syncClearFiltersButton() {
-  if (!els.catalogClearFiltersBtn) return;
-  const hasFilters =
-    state.searchQuery.trim().length > 0 ||
-    state.activeCategory !== 'All' ||
-    Boolean(state.prefs && state.prefs.catalogSort && state.prefs.catalogSort !== 'default');
-  els.catalogClearFiltersBtn.classList.toggle('hidden', !hasFilters);
-}
-
 function renderCatalog() {
   updateTabsUI();
   updateStats();
-  syncClearFiltersButton();
   renderSavedGames();
   renderInGameSuggestedGames();
 
@@ -2785,7 +2678,6 @@ function launchGame(gameId, options = {}) {
   }
 
   renderCatalog();
-  refreshOverflowSliders();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   iframeEl.addEventListener('load', async () => {
@@ -2992,12 +2884,6 @@ function wireEvents() {
     if (featured) launchGame(featured.id, { fullscreen });
   };
   els.heroPlayFeaturedBtn.addEventListener('click', () => launchFeatured(false));
-  if (els.heroResumeLastBtn) {
-    els.heroResumeLastBtn.addEventListener('click', () => {
-      const targetId = els.heroResumeLastBtn.dataset.gameId;
-      if (targetId) launchGame(targetId);
-    });
-  }
   els.heroFullscreenFeaturedBtn.addEventListener('click', () => launchFeatured(true));
 
   if (els.featuredCarousel) {
@@ -3074,39 +2960,11 @@ function wireEvents() {
     if (state.activeGameId) toggleFavorite(state.activeGameId);
   });
   els.playerReloadBtn.addEventListener('click', reloadActiveGame);
-  if (els.playerTheaterBtn) {
-    els.playerTheaterBtn.addEventListener('click', toggleTheaterMode);
-  }
-  if (els.playerFocusBtn) {
-    els.playerFocusBtn.addEventListener('click', focusActiveGameIframe);
-  }
   els.playerFullscreenBtn.addEventListener('click', toggleFullscreen);
-
-  if (els.catalogSortSelect) {
-    els.catalogSortSelect.addEventListener('change', (e) => {
-      state.prefs.catalogSort = e.target.value || 'default';
-      state.savedCatalogPage = 1;
-      saveUserPrefs();
-      renderCatalog();
-    });
-  }
-  if (els.catalogClearFiltersBtn) {
-    els.catalogClearFiltersBtn.addEventListener('click', () => {
-      state.activeCategory = 'All';
-      state.searchQuery = '';
-      state.savedCatalogPage = 1;
-      state.prefs.catalogSort = 'default';
-      if (els.searchInput) els.searchInput.value = '';
-      if (els.catalogSortSelect) els.catalogSortSelect.value = 'default';
-      saveUserPrefs();
-      renderCatalog();
-    });
-  }
 
   const onFsStateChange = () => {
     const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     els.playerFullscreenBtn.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
-    refreshOverflowSliders();
     if (isFs) {
       const iframeEl = els.iframeStage.querySelector('iframe');
       if (iframeEl) {
@@ -3223,9 +3081,6 @@ function wireEvents() {
     } else if (state.activeGameId && (e.key === 'f' || e.key === 'F')) {
       e.preventDefault();
       toggleFullscreen();
-    } else if (state.activeGameId && (e.key === 't' || e.key === 'T')) {
-      e.preventDefault();
-      toggleTheaterMode();
     }
   });
 
@@ -3393,15 +3248,6 @@ function wireEvents() {
       closeUserSettingsModal();
       handleSignOut();
     });
-  }
-  if (els.settingsExportBackupBtn) {
-    els.settingsExportBackupBtn.addEventListener('click', handleExportSaveBackup);
-  }
-  if (els.settingsImportBackupBtn && els.settingsImportBackupInput) {
-    els.settingsImportBackupBtn.addEventListener('click', () => {
-      els.settingsImportBackupInput.click();
-    });
-    els.settingsImportBackupInput.addEventListener('change', handleImportSaveBackupFile);
   }
 
   if (els.openSigninBtn) {
@@ -4198,135 +4044,6 @@ async function handleSettingsFirstNameSubmit(event) {
   }
 }
 
-function setSettingsBackupFeedback(message, isError = false) {
-  if (!els.settingsBackupFeedback) return;
-  if (!message) {
-    els.settingsBackupFeedback.textContent = '';
-    els.settingsBackupFeedback.className = 'hidden text-xs';
-    return;
-  }
-  els.settingsBackupFeedback.textContent = message;
-  els.settingsBackupFeedback.className = isError ? 'text-xs text-red-300' : 'text-xs text-emerald-300';
-}
-
-function refreshUserSettingsStats() {
-  const saveEntries = Object.entries(state.saves || {});
-  let totalSec = 0;
-  let topId = '';
-  let topSec = -1;
-  saveEntries.forEach(([id, info]) => {
-    const sec = Number(info && info.playSeconds) || 0;
-    totalSec += sec;
-    if (sec > topSec) {
-      topSec = sec;
-      topId = id;
-    }
-  });
-  const totalMins = Math.floor(totalSec / 60);
-  const playtimeText =
-    totalMins < 60
-      ? `${totalMins}m`
-      : `${Math.floor(totalMins / 60)}h ${totalMins % 60}m`;
-
-  if (els.settingsStatPlaytime) els.settingsStatPlaytime.textContent = playtimeText;
-  if (els.settingsStatPlayed) els.settingsStatPlayed.textContent = String(saveEntries.length);
-  if (els.settingsStatFavs) els.settingsStatFavs.textContent = String(state.favorites.size);
-  if (els.settingsStatTopGame) {
-    const topGame = topId ? getGameById(topId) : null;
-    els.settingsStatTopGame.textContent = topGame ? topGame.title : '—';
-  }
-}
-
-function handleExportSaveBackup() {
-  try {
-    const payload = {
-      version: 1,
-      app: "Pancake's Games",
-      exportedAt: new Date().toISOString(),
-      favorites: [...state.favorites],
-      saves: state.saves,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    const dateStamp = new Date().toISOString().slice(0, 10);
-    link.href = url;
-    link.download = `pancakes-games-backup-${dateStamp}.json`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2500);
-    setSettingsBackupFeedback('Save backup exported! Keep this file to restore saves anywhere.', false);
-  } catch {
-    setSettingsBackupFeedback('Could not export save backup.', true);
-  }
-}
-
-function handleImportSaveBackupFile(event) {
-  const input = event.target;
-  const file = input && input.files && input.files[0];
-  if (input) input.value = '';
-  if (!file) return;
-  if (file.size > 2 * 1024 * 1024) {
-    setSettingsBackupFeedback('Backup file is too large (max 2 MB).', true);
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(String(reader.result || '{}'));
-      if (!parsed || typeof parsed !== 'object') {
-        throw new Error('Invalid backup format.');
-      }
-      let importedSaves = 0;
-      let importedFavs = 0;
-
-      if (Array.isArray(parsed.favorites)) {
-        parsed.favorites.forEach((id) => {
-          if (typeof id === 'string' && id.trim() && !state.favorites.has(id)) {
-            state.favorites.add(id);
-            importedFavs += 1;
-          }
-        });
-        saveFavorites();
-        if (state.account.user) {
-          syncFavoritesToCloud(state.account.user.uid, state.favorites).catch(() => {});
-        }
-      }
-
-      if (parsed.saves && typeof parsed.saves === 'object' && !Array.isArray(parsed.saves)) {
-        Object.entries(parsed.saves).forEach(([id, info]) => {
-          if (typeof id !== 'string' || !info || typeof info !== 'object') return;
-          const prev = state.saves[id];
-          const nextPlay = Math.max(Number(prev?.playSeconds) || 0, Number(info.playSeconds) || 0);
-          const nextSavedAt = Math.max(Number(prev?.savedAt) || 0, Number(info.savedAt) || Date.now());
-          const nextNote = typeof info.note === 'string' && info.note.trim() ? info.note.trim() : (prev?.note || '');
-          state.saves[id] = { savedAt: nextSavedAt, playSeconds: nextPlay, note: nextNote };
-          importedSaves += 1;
-          if (state.account.user) {
-            syncGameToAccountCloud(id, state.saves[id]);
-          }
-        });
-        persistSavesToStorage();
-      }
-
-      refreshUserSettingsStats();
-      renderCatalog();
-      setSettingsBackupFeedback(
-        `Restored ${importedSaves} saved title${importedSaves === 1 ? '' : 's'} and added ${importedFavs} new favorite${importedFavs === 1 ? '' : 's'}.`,
-        false
-      );
-    } catch {
-      setSettingsBackupFeedback('Could not read that backup file. Please choose a valid .json backup.', true);
-    }
-  };
-  reader.onerror = () => {
-    setSettingsBackupFeedback('Unable to read the selected file.', true);
-  };
-  reader.readAsText(file);
-}
-
 function refreshUserSettingsUI() {
   if (!state.account.user) return;
   const label = state.account.firstName || state.account.username || 'Player';
@@ -4352,7 +4069,6 @@ function refreshUserSettingsUI() {
   if (els.avatarRemoveBtn) {
     els.avatarRemoveBtn.classList.toggle('hidden', !state.account.photoDataUrl);
   }
-  refreshUserSettingsStats();
   applyUserPrefsToUI();
 }
 
@@ -4365,7 +4081,6 @@ function openUserSettingsModal() {
   toggleProfileDropdown(false);
   closeAvatarEditor();
   setSettingsFirstnameFeedback('');
-  setSettingsBackupFeedback('');
   refreshUserSettingsUI();
   els.userSettingsModal.classList.remove('hidden');
   if (els.userSettingsCloseBtn) {
@@ -8462,7 +8177,6 @@ function revealAdminPanel() {
   els.adminPanelModal.classList.remove('hidden');
   setAdminPanelTab(state.admin.activeTab || 'accounts');
   refreshAdminAll();
-  refreshOverflowSliders(els.adminPanelModal);
   if (state.admin.activeTab === 'accounts' && els.adminSearchInput) {
     els.adminSearchInput.focus();
   }
@@ -8788,10 +8502,10 @@ const WALKTHROUGH_STEPS = [
   },
   {
     id: 'browser',
-    target: '#hero-browser-link',
-    arrowTarget: '#hero-browser-link',
-    title: 'Built-in Web Browser',
-    body: 'Need to open websites without leaving Pancake\'s Games? Click Open Web Browser here or in the top bar anytime.',
+    target: '#nav-browser-link',
+    arrowTarget: '#nav-browser-link',
+    title: 'Browser & Apps Hub',
+    body: 'Open Web Browser, Apps Hub, GBA Library, Emulator Hub, Movies & TV, Flash Player, Sandboxels, EmulatorJS, and Soundboard from Browser & Apps in the top bar anytime.',
     nextLabel: 'Next',
     pad: 8,
   },
@@ -9980,7 +9694,6 @@ function initPWAAndMobileInstall() {
 
 loadLocalStorageState();
 applyUserPrefsToUI();
-initOverflowSliders();
 initWallpaperLooper();
 initCatalogScrollObserver();
 initHeroVisibilityObserver();

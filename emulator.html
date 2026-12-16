@@ -14,21 +14,19 @@
   </head>
   <body class="rh-body">
     <div class="rh-shell">
-      <div class="pg-slider-wrap">
-        <header class="rh-topbar" data-auto-slider data-slider-label="Scroll emulator hub header">
-          <div class="rh-title-group" style="flex-wrap: nowrap; flex-shrink: 0;">
-            <a href="./index.html" class="pb-home-arcade-link" title="Back to Pancake's Games">
-              <span>Back to Games</span>
-            </a>
-            <h1 class="rh-title" style="white-space: nowrap;">Emulator &amp; ROM Hub</h1>
-            <span class="rh-badge" style="white-space: nowrap;">NES · SNES · N64 · GBA · NDS</span>
-          </div>
-          <div class="rh-controls-row" style="flex-wrap: nowrap; flex-shrink: 0;">
-            <a href="./gba.html" class="pb-chip-btn">Open GBA Library</a>
-            <a href="#download-section" class="pb-chip-btn">Download More Emulators</a>
-          </div>
-        </header>
-      </div>
+      <header class="rh-topbar">
+        <div class="rh-title-group" style="flex-wrap: nowrap; flex-shrink: 0;">
+          <a href="./index.html" class="pb-home-arcade-link" title="Back to Pancake's Games">
+            <span>Back to Games</span>
+          </a>
+          <h1 class="rh-title" style="white-space: nowrap;">Emulator &amp; ROM Hub</h1>
+          <span class="rh-badge" style="white-space: nowrap;">NES · SNES · N64 · GBA · NDS</span>
+        </div>
+        <div class="rh-controls-row" style="flex-wrap: nowrap; flex-shrink: 0;">
+          <a href="./gba.html" class="pb-chip-btn">Open GBA Library</a>
+          <a href="#download-section" class="pb-chip-btn">Download More Emulators</a>
+        </div>
+      </header>
 
       <section id="rh-stage" class="rh-stage" aria-label="Emulator Player">
         <div class="rh-stage-bar">
@@ -36,12 +34,10 @@
             <span id="rh-active-badge" class="rh-badge">Multi</span>
             <span id="rh-active-title">Universal ROM Loader</span>
           </div>
-          <div class="pg-slider-wrap">
-            <div class="rh-controls-row" style="flex-wrap: nowrap; overflow-x: auto;" data-auto-slider data-slider-label="Scroll emulator player controls">
-              <button id="rh-random-btn" type="button" class="pb-chip-btn">Random Game</button>
-              <button id="rh-reload-btn" type="button" class="pb-chip-btn">Reload</button>
-              <button id="rh-fullscreen-btn" type="button" class="pb-chip-btn">Fullscreen</button>
-            </div>
+          <div class="rh-controls-row" style="flex-wrap: nowrap; overflow-x: auto;">
+            <button id="rh-random-btn" type="button" class="pb-chip-btn">Random Game</button>
+            <button id="rh-reload-btn" type="button" class="pb-chip-btn">Reload</button>
+            <button id="rh-fullscreen-btn" type="button" class="pb-chip-btn">Fullscreen</button>
           </div>
         </div>
         <div class="rh-stage-frame-wrap">
@@ -77,23 +73,19 @@
 
         <div id="rh-recent-bar" class="rh-recent-bar" hidden>
           <span class="rh-recent-label">Recent:</span>
-          <div class="pg-slider-wrap" style="flex: 1 1 200px;">
-            <div id="rh-recent-list" class="rh-controls-row" style="flex-wrap: nowrap; overflow-x: auto;" data-auto-slider data-slider-label="Scroll recent emulator games"></div>
-          </div>
+          <div id="rh-recent-list" class="rh-controls-row" style="flex-wrap: nowrap; overflow-x: auto;"></div>
         </div>
 
-        <div class="pg-slider-wrap">
-          <nav id="rh-system-tabs" class="pb-mode-switcher" role="tablist" aria-label="Filter by system" data-auto-slider data-slider-label="Scroll console filters">
-            <button type="button" role="tab" aria-selected="true" class="pb-mode-btn is-active" data-system="All">All</button>
-            <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="N64">N64</button>
-            <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="SNES">SNES</button>
-            <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="NES">NES</button>
-            <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="GBA">GBA</button>
-            <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="GBC">GBC</button>
-            <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="NDS">NDS</button>
-            <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="Flash">Flash</button>
-          </nav>
-        </div>
+        <nav id="rh-system-tabs" class="pb-mode-switcher" role="tablist" aria-label="Filter by system">
+          <button type="button" role="tab" aria-selected="true" class="pb-mode-btn is-active" data-system="All">All</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="N64">N64</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="SNES">SNES</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="NES">NES</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="GBA">GBA</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="GBC">GBC</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="NDS">NDS</button>
+          <button type="button" role="tab" aria-selected="false" class="pb-mode-btn" data-system="Flash">Flash</button>
+        </nav>
 
         <div class="rh-rom-bar">
           <div>
