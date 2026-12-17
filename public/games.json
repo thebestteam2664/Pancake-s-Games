@@ -681,6 +681,56 @@
       "iframe": "<iframe src=\"https://malick-dog.global.ssl.fastly.net/html/drive-mad/game/index.html\" title=\"Drive Mad\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
+      "id": "drive-mad-200-levels",
+      "title": "Drive Mad 200 Levels",
+      "category": "Racing",
+      "controls": "W/S or Up/Down Arrows or A/D to drive and balance",
+      "description": "Official Fancade Drive Mad build by Martin Magni expanded to 200 obstacle courses with wild stunts and trucks.",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/pinpoint-edu/STRONGDOG@main/img/Drive%20Mad%20200%20Levels.jpeg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/drive-mad-200-levels/index.html\" title=\"Drive Mad 200 Levels\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "drive-mad-poki",
+      "title": "Drive Mad Poki Edition",
+      "category": "Racing",
+      "controls": "W/S or Up/Down Arrows or A/D to drive and balance",
+      "description": "Official Poki Fancade release of Drive Mad by Martin Magni featuring extra levels, ramps, and monster vehicles.",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/finalities/dmad-poki@main/webapp/cover.jpg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/drive-mad-poki/index.html\" title=\"Drive Mad Poki Edition\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "drive-mad-classic-100",
+      "title": "Drive Mad Classic (100 Levels)",
+      "category": "Racing",
+      "controls": "W/S or Up/Down Arrows or A/D to drive and balance",
+      "description": "Original 100-level Fancade edition of Drive Mad created by Martin Magni.",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/AnonymousBirb5100/drive-mad@main/drive-mad-classic/webapp/cover.jpg",
+      "featured": false,
+      "iframe": "<iframe src=\"./games/drive-mad-classic-100/index.html\" title=\"Drive Mad Classic (100 Levels)\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "drive-mad-55gms",
+      "title": "Drive Mad (55GMS Edition)",
+      "category": "Racing",
+      "controls": "W/S or Up/Down Arrows or A/D to drive and balance",
+      "description": "Official Drive Mad by Martin Magni hosted on the working Fastly server with full Fancade physics.",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/55gms/assets@e6dafba78d77deea9bf03d88e4d94efec394ef58/misc/drive-mad/img.webp",
+      "featured": false,
+      "iframe": "<iframe src=\"https://red.global.ssl.fastly.net/misc/drive-mad/\" title=\"Drive Mad (55GMS Edition)\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
+      "id": "drive-mad-classic",
+      "title": "Drive Mad Classic",
+      "category": "Racing",
+      "controls": "W/S or Up/Down Arrows or A/D to drive and balance",
+      "description": "Authentic Drive Mad by Martin Magni hosted on the working Bunny CDN mirror.",
+      "thumbnail": "./logos/drive-mad.png",
+      "featured": false,
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/drive_mad/index.html\" title=\"Drive Mad Classic\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+    },
+    {
       "id": "drift-boss",
       "title": "Drift Boss",
       "category": "Racing",
