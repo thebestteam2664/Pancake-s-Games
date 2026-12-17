@@ -58,7 +58,7 @@
       "description": "Manage your pro football franchise, draft stars, call plays, and throw game-winning drives in 8-bit style.",
       "thumbnail": "./logos/retro-bowl.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/retro_bowl/index.html\" title=\"Retro Bowl\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/retro_bowl/index.html\" title=\"Retro Bowl\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "retro-bowl-college",
@@ -298,7 +298,7 @@
       "description": "Survive five midnight shifts at Freddy Fazbear's Pizza by conserving power and monitoring security feeds.",
       "thumbnail": "./logos/fnaf-1.ico",
       "featured": true,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fnaf/index.html\" title=\"Five Nights at Freddy's 1\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fnaf/index.html\" title=\"Five Nights at Freddy's 1\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fnaf-2",
@@ -308,7 +308,7 @@
       "description": "No doors to hide behind—use the Freddy mask, flashlight, and Prize Corner music box to survive the night.",
       "thumbnail": "./logos/fnaf-2.ico",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fnaf2/index.html\" title=\"Five Nights at Freddy's 2\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fnaf2/index.html\" title=\"Five Nights at Freddy's 2\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fnaf-3",
@@ -338,7 +338,7 @@
       "description": "Play Baldi's Basics online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "./logos/baldis-basics.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://db2.duckmath.org/2026/more/baldis-basics/index.html\" title=\"Baldi's Basics\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://math-a2.b-cdn.net/2026/more/baldis-basics/index.html\" title=\"Baldi's Basics\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "burrito-bison",
@@ -458,7 +458,7 @@
       "description": "Launch off bounce pads and swing through grapples across hundreds of fast momentum levels.",
       "thumbnail": "./logos/stickman-hook.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/stickman_hook/index.html\" title=\"Stickman Hook\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/stickman_hook/index.html\" title=\"Stickman Hook\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cluster-rush",
@@ -468,7 +468,7 @@
       "description": "Leap across speeding semi-trucks in mid-air while dodging falling containers and exploding rigs.",
       "thumbnail": "./logos/cluster-rush.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/cluster_rush/index.html\" title=\"Cluster Rush\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/cluster_rush/index.html\" title=\"Cluster Rush\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ovo",
@@ -618,7 +618,7 @@
       "description": "Play Drift Hunters online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Drift-Hunters-Game.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://db2.duckmath.org/2023/unity3/drift-hunters/index.html\" title=\"Drift Hunters\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://math-a2.b-cdn.net/2023/unity3/drift-hunters/index.html\" title=\"Drift Hunters\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "helix-jump",
@@ -638,7 +638,7 @@
       "description": "Play Madalin Stunt Cars 2 online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/madalin.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/madalin_stunt_cars_2/index.html\" title=\"Madalin Stunt Cars 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/madalin_stunt_cars_2/index.html\" title=\"Madalin Stunt Cars 2\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "papa-s-pizzaria",
@@ -1068,7 +1068,7 @@
       "description": "Race Survival Arena King is an exhilarating blend of high-speed racing and strategic survival, set within dynamic arenas that challenge players to outmaneuver...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/race-survival-arena-king.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/race_survival_arena_king/index.html\" title=\"Race Survival Arena King\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/race_survival_arena_king/index.html\" title=\"Race Survival Arena King\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "eagle-craft",
@@ -1078,7 +1078,7 @@
       "description": "Play Eagle Craft directly in your browser with fullscreen support.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/eagle-craft.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/minecraft/index.html\" title=\"Eagle Craft\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/minecraft/index.html\" title=\"Eagle Craft\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "gun-spin",
@@ -1088,7 +1088,7 @@
       "description": "Gun Spin is an innovative physics-based shooting game that challenges players to use gun recoil to propel their weapon through the air, aiming to achieve maximum distance.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/gun-spin.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/gun_spin/index.html\" title=\"Gun Spin\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/gun_spin/index.html\" title=\"Gun Spin\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "golf-orbit",
@@ -1098,7 +1098,7 @@
       "description": "Golf Orbit is an innovative golf simulation game that redefines traditional golfing experiences by propelling your golf ball into the cosmos, even reaching planets like Mars.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Golf-Orbit-Play-Online.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/golf_orbit/index.html\" title=\"Golf Orbit\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/golf_orbit/index.html\" title=\"Golf Orbit\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "eagle-duckcraft",
@@ -1108,7 +1108,7 @@
       "description": "Play Eagle DuckCraft directly in your browser with fullscreen support.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img2/eagle-duckcraft-new.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/minecraft/duckcraft/duckcraft-v1.html\" title=\"Eagle DuckCraft\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/minecraft/duckcraft/duckcraft-v1.html\" title=\"Eagle DuckCraft\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "granny",
@@ -1118,7 +1118,7 @@
       "description": "Granny is a spine-chilling horror game that challenges players to escape from a sinister house while evading the relentless pursuit of Granny.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/granny.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/granny/index.html\" title=\"Granny\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/granny/index.html\" title=\"Granny\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "deadly-descent",
@@ -1128,7 +1128,7 @@
       "description": "Deadly Descent is an upcoming cooperative horror looting game developed by Neuro Solutions.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/deadly-descent.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/deadly_descent/index.html\" title=\"Deadly Descent\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/deadly_descent/index.html\" title=\"Deadly Descent\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "moto-x3m",
@@ -1148,7 +1148,7 @@
       "description": "Twerk Race 3D is an engaging and humorous running game that combines obstacle courses with dance battles.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/twerk-race-3d.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/twerk_race_3d/index.html\" title=\"Twerk Race 3D\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/twerk_race_3d/index.html\" title=\"Twerk Race 3D\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "highway-traffic",
@@ -1178,7 +1178,7 @@
       "description": "Steal A Brainrot is a dynamic multiplayer simulation game on Roblox, developed by SpyderSammy and released on May 16, 2025.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/steal-a-brainrot.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/steal_a_brainrot_2/index.html\" title=\"Steal a Brainrot\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/steal_a_brainrot_2/index.html\" title=\"Steal a Brainrot\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "velocity-rush",
@@ -1208,7 +1208,7 @@
       "description": "Ultrakill is a high-octane first-person shooter that masterfully blends the frenetic action of classic '90s shooters with modern movement mechanics and a stylish...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/ultrakill.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/ultrakill/index.html\" title=\"Ultrakill\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/ultrakill/index.html\" title=\"Ultrakill\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "sh3llsh0ck",
@@ -1228,7 +1228,7 @@
       "description": "Thorn and Balloons is an engaging physics-based puzzle game that challenges players to pop all balloons in each level by launching a spiked ball with precise force and angle.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/thorns-and-ballons.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/thorns_and_ballons/index.html\" title=\"Thorns and Ballons\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/thorns_and_ballons/index.html\" title=\"Thorns and Ballons\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "backflip-challenge",
@@ -1248,7 +1248,7 @@
       "description": "Escape Car is an exhilarating driving game that challenges players to navigate through intense police chases in a bustling city environment.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Escape-Car.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/escape_car/index.html\" title=\"Escape Car\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/escape_car/index.html\" title=\"Escape Car\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bridge-race",
@@ -1258,7 +1258,7 @@
       "description": "Bridge Race is an engaging and competitive mobile game developed by Supersonic Studios LTD, where players collect colored blocks to construct bridges and outpace...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/bridge-race.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/bridge_race/index.html\" title=\"Bridge Race\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/bridge_race/index.html\" title=\"Bridge Race\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "super-liquid-soccer",
@@ -1268,7 +1268,7 @@
       "description": "Super Liquid Soccer is an engaging arcade-style 7-a-side football game developed by Punyrobot, released on November 29, 2022.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/super-liquid-soccer.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/super_liquid_soccer/index.html\" title=\"Super Liquid Soccer\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/super_liquid_soccer/index.html\" title=\"Super Liquid Soccer\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "2d-fortnite",
@@ -1288,7 +1288,7 @@
       "description": "\"Obby But You're on a Bike\" is an innovative twist on traditional obstacle course games, blending the agility of parkour with the dynamics of cycling.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/obby-but-youre-on-a-bike.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/obby_but_youre_on_a_bike/index.html\" title=\"Obby But Youre on a Bike\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/obby_but_youre_on_a_bike/index.html\" title=\"Obby But Youre on a Bike\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "baseball-bros",
@@ -1298,7 +1298,7 @@
       "description": "Baseball Bros is an engaging, arcade-style baseball game that brings the excitement of the sport directly to your browser.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/baseball-bros.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/baseball_bros/index.html\" title=\"Baseball Bros\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/baseball_bros/index.html\" title=\"Baseball Bros\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "stack-fire-ball",
@@ -1318,7 +1318,7 @@
       "description": "The Binding of Isaac is a critically acclaimed roguelike dungeon crawler that immerses players in a dark and challenging world.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/isaac.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/thebindingofisaac/index.html\" title=\"The Binding of Isaac\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/thebindingofisaac/index.html\" title=\"The Binding of Isaac\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "solar-smash",
@@ -1328,7 +1328,7 @@
       "description": "Solar Smash is an immersive planet destruction simulator that empowers players to unleash cosmic chaos using a diverse arsenal of weapons and celestial events.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/solar-smash.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/solar_smash/index.html\" title=\"Solar Smash\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/solar_smash/index.html\" title=\"Solar Smash\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "geometry-vector",
@@ -1348,7 +1348,7 @@
       "description": "Pizza Tower is a fast-paced 2D platformer developed by indie studio Tour De Pizza, released on January 26, 2023, for Windows and later for Nintendo Switch on August 27, 2024.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/pizza-tower.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/pizza_tower/index.html\" title=\"Pizza Tower\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/pizza_tower/index.html\" title=\"Pizza Tower\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "wheelie-bike",
@@ -1358,7 +1358,7 @@
       "description": "Wheelie Bike is an engaging 2D motorbike game that challenges players to master the art of performing wheelies across various terrains.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/wheelie-bike.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/wheelie_bike/index.html\" title=\"Wheelie Bike\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/wheelie_bike/index.html\" title=\"Wheelie Bike\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "doki-doki-literature-club",
@@ -1368,7 +1368,7 @@
       "description": "Doki Doki Literature Club (DDLC) is a visual novel that initially presents itself as a lighthearted dating simulator but soon reveals its true nature as a...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/doki-doki-literature-club.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/ddlc/index.html\" title=\"Doki Doki Literature Club\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/ddlc/index.html\" title=\"Doki Doki Literature Club\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "stickman-gta-city",
@@ -1438,7 +1438,7 @@
       "description": "Brookhaven is a popular role-playing game on the Roblox platform, offering players an expansive open-world experience in a modern suburban town.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/brookhaven.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/brookhaven/index.html\" title=\"Brookhaven\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/brookhaven/index.html\" title=\"Brookhaven\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "steal-brainrot-duel",
@@ -1468,7 +1468,7 @@
       "description": "Masked Special Forces is an immersive first-person shooter (FPS) that plunges players into the high-stakes world of elite military operations.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/masked-special-forces.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/masked_special_forces/index.html\" title=\"Masked Special Forces\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/masked_special_forces/index.html\" title=\"Masked Special Forces\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "blocky-puzzle",
@@ -1478,7 +1478,7 @@
       "description": "Blocky Puzzle is an engaging and challenging block puzzle game that tests your strategic thinking and spatial planning skills.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/blocky-puzzle.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/blocky_puzzle/index.html\" title=\"Blocky Puzzle\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/blocky_puzzle/index.html\" title=\"Blocky Puzzle\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "drift-hunters-2024",
@@ -1498,7 +1498,7 @@
       "description": "Spider Dude Parkour is an exhilarating browser-based game that immerses players in the role of a masked parkour expert navigating a sprawling urban skyline.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/spider-dude-parkour.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/spider_dude_parkour/index.html\" title=\"Spider Dude Parkour\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/spider_dude_parkour/index.html\" title=\"Spider Dude Parkour\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "undertale-yellow",
@@ -1508,7 +1508,7 @@
       "description": "Undertale Yellow is a fan-made prequel to the acclaimed game Undertale, released on December 9, 2023, for Microsoft Windows.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Undertale-Yellow.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/undertale_yellow/index.html\" title=\"Undertale Yellow\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/undertale_yellow/index.html\" title=\"Undertale Yellow\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "smash-karts",
@@ -1518,7 +1518,7 @@
       "description": "Smash Karts is an exhilarating 3D multiplayer kart battle game that combines high-speed racing with intense combat.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/smashkarts.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/smash_karts/index.html\" title=\"Smash Karts\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/smash_karts/index.html\" title=\"Smash Karts\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "crazy-roll",
@@ -1558,7 +1558,7 @@
       "description": "99 Nights in the Forest is a survival-horror game developed by Grandma’s Favourite Games, released on March 4, 2025, on the Roblox platform.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/99-nights-in-the-forest.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/99_nights_in_the_forest/index.html\" title=\"99 Nights in the Forest\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/99_nights_in_the_forest/index.html\" title=\"99 Nights in the Forest\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cod-zombies-portable",
@@ -1568,7 +1568,7 @@
       "description": "CoD Zombies: Portable (NZ:P) is a fan-made adaptation of the renowned Call of Duty Zombies mode, offering a retro horror experience reminiscent of Call of Duty: World at War.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/cod-zombies-portable.jpeg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/cod_zombies_portable/index.html\" title=\"Cod Zombies Portable\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/cod_zombies_portable/index.html\" title=\"Cod Zombies Portable\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "clash-royale",
@@ -1578,7 +1578,7 @@
       "description": "Clash Royale is a real-time strategy game developed by Supercell, blending elements of collectible card games, tower defense, and multiplayer online battle arenas.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/clash-royale.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/clash_royale/index.html\" title=\"Clash Royale\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/clash_royale/index.html\" title=\"Clash Royale\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "drift-hunters-pro",
@@ -1618,7 +1618,7 @@
       "description": "Bloons TD 5 is a captivating tower defense game where players strategically deploy monkey towers to prevent waves of balloons, known as \"bloons,\" from reaching the end of a set path.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/bloonstd-5.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/btd5/index.html\" title=\"Bloons TD 5\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/btd5/index.html\" title=\"Bloons TD 5\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "e-life-simulator",
@@ -1638,7 +1638,7 @@
       "description": "Hollow Knight is a critically acclaimed 2D Metroidvania action-adventure game developed and published by Team Cherry.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/hollow-knight.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/hollow_knight/index.html\" title=\"Hollow Knight\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/hollow_knight/index.html\" title=\"Hollow Knight\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ants-clicker",
@@ -1658,7 +1658,7 @@
       "description": "Stickman Parkour is an exhilarating 2D platformer that challenges players to navigate a series of intricate levels filled with obstacles, requiring precise timing and agility.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/stickman-parkour.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/stickman_parkour/index.html\" title=\"Stickman Parkour\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/stickman_parkour/index.html\" title=\"Stickman Parkour\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "happy-wheels",
@@ -1668,7 +1668,7 @@
       "description": "Happy Wheels is a side-scrolling, physics-based obstacle course game renowned for its dark humor and challenging gameplay.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/happpywheels.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/happy_wheels/index.html\" title=\"Happy Wheels\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/happy_wheels/index.html\" title=\"Happy Wheels\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ducky-clicker",
@@ -1688,7 +1688,7 @@
       "description": "Soviet Sniper is an engaging first-person shooter that immerses players in the role of a skilled marksman during intense wartime scenarios.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/cod.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/soviet_sniper/index.html\" title=\"Soviet Sniper\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/soviet_sniper/index.html\" title=\"Soviet Sniper\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "penalty-king",
@@ -1708,7 +1708,7 @@
       "description": "Grow A Garden is an engaging farming simulation game that invites players to cultivate their own virtual gardens.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/grow-a-garden.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/grow_a_garden/index.html\" title=\"Grow a Garden\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/grow_a_garden/index.html\" title=\"Grow a Garden\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "funny-shooter-2",
@@ -1718,7 +1718,7 @@
       "description": "Funny Shooter 2 is an engaging first-person shooter (FPS) game that combines fast-paced action with a touch of humor.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/funntshooes.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/funny_shooter_2/index.html\" title=\"Funny Shooter 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/funny_shooter_2/index.html\" title=\"Funny Shooter 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fighter-aircraft-pilot",
@@ -1728,7 +1728,7 @@
       "description": "Fighter Aircraft Pilot is an immersive flight simulation game that places players in the cockpit of some of the most iconic fighter jets in aviation history.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/fighter-aircraft-pilotb.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fighter_aircraft_pilot/index.html\" title=\"Fighter Aircraft Pilot\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fighter_aircraft_pilot/index.html\" title=\"Fighter Aircraft Pilot\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "rainbow-friends-return",
@@ -1738,7 +1738,7 @@
       "description": "Rainbow Friends Return is an immersive horror-survival game that plunges players into a suspenseful adventure within an abandoned amusement park.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/rainbow-friends-return.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/rainbow_friends_return/index.html\" title=\"Rainbow Friends Return\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/rainbow_friends_return/index.html\" title=\"Rainbow Friends Return\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fast-food-manager",
@@ -1758,7 +1758,7 @@
       "description": "Freddy Fazbear's Pizzeria Simulator, also known as Five Nights at Freddy's 6, is a unique blend of business simulation and survival horror developed by Scott Cawthon.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/five-nights-at-freddys-pizzeria-simulator.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fnaf_pizzeria_simulator/index.html\" title=\"Five Nights at Freddy's Pizzeria Simulator\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fnaf_pizzeria_simulator/index.html\" title=\"Five Nights at Freddy's Pizzeria Simulator\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "incredibox",
@@ -1768,7 +1768,7 @@
       "description": "Incredibox is an innovative music creation app that empowers users to craft unique compositions by assembling a virtual band of beatboxers.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/incredibox.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/incredibox/index.html\" title=\"Incredibox\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/incredibox/index.html\" title=\"Incredibox\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hole-io",
@@ -1778,7 +1778,7 @@
       "description": "Hole. io is an engaging arcade physics puzzle game developed by Voodoo, first released in 2018.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/hole.io.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/holeio/index.html\" title=\"Hole.io\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/holeio/index.html\" title=\"Hole.io\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "galatrix",
@@ -1798,7 +1798,7 @@
       "description": "Spiral Roll is an engaging arcade game that challenges players to carve spirals from wood using a chisel, aiming to destroy obstacles and progress through increasingly complex levels.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/spiralroll.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/spiral_roll/index.html\" title=\"Spiral Roll\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/spiral_roll/index.html\" title=\"Spiral Roll\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pokemon-red",
@@ -1818,7 +1818,7 @@
       "description": "Embark on a thrilling adventure with Escaping the Prison, the second installment in the acclaimed Henry Stickmin series.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/escapeprison.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/escapetheprison/index.html\" title=\"Escaping the Prison\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/escapetheprison/index.html\" title=\"Escaping the Prison\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "steal-brainrot-heist",
@@ -1838,7 +1838,7 @@
       "description": "Ink Game is an immersive platformer that challenges players to navigate invisible terrains by splattering vibrant paint to reveal their surroundings.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/ink-game.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/squid_game_2_mini_games/index.html\" title=\"Ink Game\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/squid_game_2_mini_games/index.html\" title=\"Ink Game\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "edys-car-simulator",
@@ -1858,7 +1858,7 @@
       "description": "Arrow Master is an engaging archery game that challenges players to hone their precision and timing skills.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/arrowmaster.oi.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/arrow_master/index.html\" title=\"Arrow Master\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/arrow_master/index.html\" title=\"Arrow Master\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "pixel-path",
@@ -1868,7 +1868,7 @@
       "description": "Pixel Path is an engaging platformer that challenges players with intricate levels filled with unexpected obstacles and surprises.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/pixel-path.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/pixel_path/index.html\" title=\"Pixel Path\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/pixel_path/index.html\" title=\"Pixel Path\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "su-battle-royale",
@@ -1898,7 +1898,7 @@
       "description": "Moto X3M Winter is an exhilarating motorcycle racing game that challenges players to navigate through 25 festive, snow-covered levels filled with icy obstacles,...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/motox3mwinter.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/moto_x3m_winter/index.html\" title=\"Moto X3m Winter\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/moto_x3m_winter/index.html\" title=\"Moto X3m Winter\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "stickman-destruction",
@@ -1978,7 +1978,7 @@
       "description": "\"Backrooms\" is an immersive horror game that plunges players into an abandoned liminal space, where reality blurs and the past lingers ominously.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/backrooms1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/backroomsv1.5/index.html\" title=\"Backrooms\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/backroomsv1.5/index.html\" title=\"Backrooms\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "escape-car-2",
@@ -2048,7 +2048,7 @@
       "description": "Eggy Car is a captivating physics-based driving game that challenges players to transport a fragile egg atop a vehicle across undulating terrains without letting it fall.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/eggy-car.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/eggy_car/index.html\" title=\"Eggy Car\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/eggy_car/index.html\" title=\"Eggy Car\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "crazycattle3d",
@@ -2058,7 +2058,7 @@
       "description": "Crazy Cattle 3D is an innovative physics-based battle royale game where players control explosive sheep in a quest to be the last one standing.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Crazy-Cattle-3D.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/crazycattle3d/index.html\" title=\"Crazy Cattle 3D\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/crazycattle3d/index.html\" title=\"Crazy Cattle 3D\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "traffic-jam",
@@ -2078,7 +2078,7 @@
       "description": "Papa's Freezeria is a captivating time-management game developed by Flipline Studios, where players step into the role of an ice cream shop employee on the picturesque Calypso Island.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/icecream.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/papasfreezeria/index.html\" title=\"Papa's Freezeria\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/papasfreezeria/index.html\" title=\"Papa's Freezeria\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "five-nights-at-freddys-5",
@@ -2088,7 +2088,7 @@
       "description": "Five Nights at Freddy's 5 is the fifth installment in the acclaimed indie survival horror series developed by Scott Cawthon.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/fnaf5.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fnaf5/index.html\" title=\"Five Nights at Freddy's 5\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fnaf5/index.html\" title=\"Five Nights at Freddy's 5\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "plants-vs-zombie-hybrid-story-mod",
@@ -2098,7 +2098,7 @@
       "description": "Plants Vs Zombie Hybrid Story Mod revitalizes the classic tower defense genre by introducing an innovative hybrid plant system.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/plants-vs-zombie-hybrid-story-mod.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/pvz_hybrid_story_mod/index.html\" title=\"Plants vs Zombie Hybrid Story Mod\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/pvz_hybrid_story_mod/index.html\" title=\"Plants vs Zombie Hybrid Story Mod\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "golf-bit",
@@ -2128,7 +2128,7 @@
       "description": "Escape Tsunami for Brainrots",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/escape-tsunami-for-brainrots.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/escape-tsunami-for-brainrots/index.html\" title=\"Escape Tsunami for Brainrots\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/escape-tsunami-for-brainrots/index.html\" title=\"Escape Tsunami for Brainrots\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bit-planes",
@@ -2138,7 +2138,7 @@
       "description": "Bit Planes is a fast-paced 2D aerial combat game that pays homage to classic side-scrolling shooters.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/bit-planes.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/bit_planes/index.html\" title=\"Bit Planes\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/bit_planes/index.html\" title=\"Bit Planes\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "animal-crossing",
@@ -2148,7 +2148,7 @@
       "description": "Animal Crossing is a beloved social simulation game series developed by Nintendo, where players immerse themselves in a charming village inhabited by anthropomorphic animals.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/animal_crossing.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/animal_crossing/index.html\" title=\"Animal Crossing\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/animal_crossing/index.html\" title=\"Animal Crossing\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "spartahoppers",
@@ -2188,7 +2188,7 @@
       "description": "The Impossible Quiz is a challenging and humorous point-and-click trivia game developed by Splapp-me-do and released in 2007.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/impossible.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/theimpossiblequiz/index.html\" title=\"The Impossible Quiz\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/theimpossiblequiz/index.html\" title=\"The Impossible Quiz\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "dune",
@@ -2198,7 +2198,7 @@
       "description": "Dune: Awakening is an immersive survival MMO developed by Funcom, set in the expansive universe of Frank Herbert's \"Dune.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/dune.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/dune/index.html\" title=\"Dune\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/dune/index.html\" title=\"Dune\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "moto-x3m-3",
@@ -2208,7 +2208,7 @@
       "description": "Moto X3M 3 is the third installment in the acclaimed Moto X3M series, offering players an adrenaline-fueled motorcycle racing experience.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/moto-x3m-3.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/moto_x3m_3/index.html\" title=\"Moto X3m 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/moto_x3m_3/index.html\" title=\"Moto X3m 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "armed-forces-io",
@@ -2228,7 +2228,7 @@
       "description": "Pocket Champs is an engaging multiplayer idle racing game where players train their unique Champs to compete in dynamic races.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/pocket-champions.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/pocket_champions/index.html\" title=\"Pocket Champions\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/pocket_champions/index.html\" title=\"Pocket Champions\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "uno",
@@ -2238,7 +2238,7 @@
       "description": "UNO is a classic card game that has captivated players worldwide with its simple yet strategic gameplay.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/uno.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/uno/index.html\" title=\"UNO\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/uno/index.html\" title=\"UNO\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "basketball-legends",
@@ -2258,7 +2258,7 @@
       "description": "Moto X3M Pool Party is the fifth installment in the acclaimed Moto X3M series, offering players an exhilarating motocross experience set against vibrant beach and water park backdrops.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img2/Moto-X3M-Pool-Party-512x512.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/moto_x3m_pool_party/index.html\" title=\"Moto X3m Pool Party\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/moto_x3m_pool_party/index.html\" title=\"Moto X3m Pool Party\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "sprunki",
@@ -2308,7 +2308,7 @@
       "description": "Moto X3M Spooky Land is the sixth installment in the acclaimed Moto X3M series, offering a thrilling Halloween-themed motorcycle racing experience.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img2/Moto-X3M-Pool-Party-512x512.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/moto_x3m_spooky_land/index.html\" title=\"Moto X3m Spooky Land\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/moto_x3m_spooky_land/index.html\" title=\"Moto X3m Spooky Land\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "police-chase-drifter",
@@ -2338,7 +2338,7 @@
       "description": "Zombie Derby: Pixel Survival is an exhilarating arcade racing game that plunges players into a vibrant, pixelated world overrun by zombies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/zombie-derby-pixel-survival.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/zombie_derby_pixel_survival/index.html\" title=\"Zombie Derby Pixel Survival\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/zombie_derby_pixel_survival/index.html\" title=\"Zombie Derby Pixel Survival\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fish-it",
@@ -2348,7 +2348,7 @@
       "description": "Fish It is an immersive fishing simulation game on Roblox, developed by Fish Atelier.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/fish-it.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fish_it/index.html\" title=\"Fish It\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fish_it/index.html\" title=\"Fish It\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "plants-vs-brainrots",
@@ -2358,7 +2358,7 @@
       "description": "Plants vs Brainrots is an engaging tower defense game that combines strategic gameplay with internet culture-inspired enemies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/plants-vs-brainrots.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/plants_vs_brainrots/index.html\" title=\"Plants vs Brainrots\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/plants_vs_brainrots/index.html\" title=\"Plants vs Brainrots\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "stealing-the-diamond",
@@ -2368,7 +2368,7 @@
       "description": "Stealing the Diamond is the third installment in the acclaimed Henry Stickmin series, offering players an engaging point-and-click adventure filled with humor and...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/stealdiamond.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/stealing_the_diamond/index.html\" title=\"Stealing the Diamond\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/stealing_the_diamond/index.html\" title=\"Stealing the Diamond\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fall-brainrots",
@@ -2388,7 +2388,7 @@
       "description": "CS Online is a dynamic multiplayer first-person shooter that brings the classic Counter-Strike experience directly to your browser.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/1.6.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/cs_online/index.html\" title=\"CS Online\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/cs_online/index.html\" title=\"CS Online\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "drift-rider",
@@ -2408,7 +2408,7 @@
       "description": "Football Legends is an engaging arcade-style football game that brings the excitement of soccer to your fingertips.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Football-Legends.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/football_legends/index.html\" title=\"Football Legends\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/football_legends/index.html\" title=\"Football Legends\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fast-food-rush",
@@ -2458,7 +2458,7 @@
       "description": "Head Soccer is an exhilarating mobile soccer game that combines easy-to-learn controls with dynamic, fast-paced gameplay.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/head-soccer.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/head_soccer/index.html\" title=\"Head Soccer\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/head_soccer/index.html\" title=\"Head Soccer\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fnf-garcello",
@@ -2478,7 +2478,7 @@
       "description": "Bob The Robber 4 is the latest installment in the acclaimed stealth-based puzzle series, where players assume the role of Bob, a master thief navigating through...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/bob-the-robber-4.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/bob_the_robber_4/index.html\" title=\"Bob the Robber 4\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/bob_the_robber_4/index.html\" title=\"Bob the Robber 4\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "growden-io",
@@ -2488,7 +2488,7 @@
       "description": "Growden IO is an engaging multiplayer farming simulation game that invites players to cultivate their dream gardens, trade rare plant species, and participate in...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/growden-io.jpeg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/growden_io/index.html\" title=\"Growden.io\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/growden_io/index.html\" title=\"Growden.io\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "highway-moto",
@@ -2518,7 +2518,7 @@
       "description": "Super Mario Bros. is a seminal platform game developed and published by Nintendo, first released in 1985.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/super_mario_bros_old.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/super_mario_bros/index.html\" title=\"Super Mario Bros\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/super_mario_bros/index.html\" title=\"Super Mario Bros\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "global-guesser",
@@ -2568,7 +2568,7 @@
       "description": "Wrestle Bros is an exhilarating browser-based wrestling game that immerses players in the dynamic world of professional wrestling.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/wheelie-bike.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/wrestle_bros/index.html\" title=\"Wrestle Bros\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/wrestle_bros/index.html\" title=\"Wrestle Bros\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "jungle-mart",
@@ -2598,7 +2598,7 @@
       "description": "Learn 2 Fly 2 is an engaging physics-based game where players assist a determined penguin in achieving flight.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/learntofly2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/learn_to_fly_2/index.html\" title=\"Learn 2 Fly 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/learn_to_fly_2/index.html\" title=\"Learn 2 Fly 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "doge-miner",
@@ -2608,7 +2608,7 @@
       "description": "Doge Miner is an engaging incremental clicker game that immerses players in the whimsical world of Dogecoin mining.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/doge-miner.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/doge_miner/index.html\" title=\"Doge Miner\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/doge_miner/index.html\" title=\"Doge Miner\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "madalin-stunt-cars-pro",
@@ -2638,7 +2638,7 @@
       "description": "Time Shooter 2 is an innovative first-person shooter that redefines the genre by integrating time manipulation into its core mechanics.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Time-Shooter-2.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/time_shooter_2/index.html\" title=\"Time Shooter 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/time_shooter_2/index.html\" title=\"Time Shooter 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "geometry-escape",
@@ -2688,7 +2688,7 @@
       "description": "Crazy Cars is an exhilarating 3D racing game that offers players a dynamic and engaging driving experience.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/crazycars.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/crazy_cars/index.html\" title=\"Crazy Cars\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/crazy_cars/index.html\" title=\"Crazy Cars\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "electric-man-2",
@@ -2708,7 +2708,7 @@
       "description": "Playground Latest Version is an engaging sandbox game that empowers players to craft their own adventures within a dynamic, open-world environment.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/playground-latest-version.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/playground_latest_version/index.html\" title=\"Playground Latest Version\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/playground_latest_version/index.html\" title=\"Playground Latest Version\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "stick-battle",
@@ -2728,7 +2728,7 @@
       "description": "Bloxorz is a captivating puzzle game that challenges players to maneuver a rectangular block through a series of intricate levels, aiming to position it upright...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/bloxorz.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/bloxorz/index.html\" title=\"Bloxorz\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/bloxorz/index.html\" title=\"Bloxorz\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "burnout-city",
@@ -2748,7 +2748,7 @@
       "description": "Staggering Beauty is an interactive browser-based game that offers a unique and chaotic experience. Players control a black, worm-like creature that responds fluidly to mouse movements.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/staggering-beauty.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/staggering_beauty/index.html\" title=\"Staggering Beauty\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/staggering_beauty/index.html\" title=\"Staggering Beauty\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "highway-driver",
@@ -2768,7 +2768,7 @@
       "description": "Tanuki Sunset is an engaging third-person longboarding game that invites players to step into the paws of Tanuki, a thrill-seeking raccoon with aspirations of...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/tanuki.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/tanuki_sunset/index.html\" title=\"Tanuki Sunset\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/tanuki_sunset/index.html\" title=\"Tanuki Sunset\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "doom-1",
@@ -2778,7 +2778,7 @@
       "description": "Doom 1 is a groundbreaking first-person shooter that revolutionized the gaming industry upon its release in 1993.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/doom1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/doom_1/index.html\" title=\"Doom 1\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/doom_1/index.html\" title=\"Doom 1\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "papas-scooperia",
@@ -2798,7 +2798,7 @@
       "description": "Portal is a groundbreaking first-person puzzle game developed by Valve, first released in 2007.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/portal.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/portal_tfv/index.html\" title=\"Portal\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/portal_tfv/index.html\" title=\"Portal\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fire-and-water",
@@ -2818,7 +2818,7 @@
       "description": "Papa's Taco Mia! is an engaging time-management and cooking simulation game developed by Flipline Studios.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/taco.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/papastacomia/index.html\" title=\"Papa's Tacomia\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/papastacomia/index.html\" title=\"Papa's Tacomia\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "super-star-car",
@@ -2828,7 +2828,7 @@
       "description": "Super Star Car is an exhilarating Formula 1 racing game that immerses players in high-speed competitions across a variety of challenging circuits.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/superstarcar.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/super_star_car/index.html\" title=\"Super Star Car\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/super_star_car/index.html\" title=\"Super Star Car\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "battle-simulator",
@@ -2838,7 +2838,7 @@
       "description": "Totally Accurate Battle Simulator (TABS) is a physics-based strategy game developed by Landfall Games.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/tabs.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/battle_simulator/index.html\" title=\"Battle Simulator\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/battle_simulator/index.html\" title=\"Battle Simulator\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "the-worlds-hardest-game",
@@ -2848,7 +2848,7 @@
       "description": "The World's Hardest Game is a challenging puzzle game that tests players' reflexes and strategic thinking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/hardgame1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/theworldshardestgame/index.html\" title=\"The World's Hardest Game\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/theworldshardestgame/index.html\" title=\"The World's Hardest Game\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cheese-chompers-3d",
@@ -2858,7 +2858,7 @@
       "description": "Cheese Chompers 3D is an engaging physics-based arena game where players control wobbly mice competing for cheese supremacy.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/cheese-chompers-3d.jpeg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/cheese_chompers_3d/index.html\" title=\"Cheese Chompers 3D\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/cheese_chompers_3d/index.html\" title=\"Cheese Chompers 3D\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "steal-a-brainrot-temu-version",
@@ -2868,7 +2868,7 @@
       "description": "Steal A Brainrot Temu Version is an engaging multiplayer tycoon game on Roblox that immerses players in a dynamic world of collection, strategy, and competition.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/steal-a-brainrot-temu-version.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/steal_a_brainrot/index.html\" title=\"Steal a Brainrot Temu Version\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/steal_a_brainrot/index.html\" title=\"Steal a Brainrot Temu Version\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "block-blast",
@@ -2918,7 +2918,7 @@
       "description": "Car Football is an exhilarating sports game that merges the high-speed thrills of racing with the strategic gameplay of soccer.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Car-Football.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/car_football/index.html\" title=\"Car Football\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/car_football/index.html\" title=\"Car Football\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "red-ball-4",
@@ -2928,7 +2928,7 @@
       "description": "Red Ball 4 is an engaging physics-based platformer where players guide a courageous red ball through a series of challenging levels to thwart the nefarious plans of...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/red-ball-4.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/redball_4/index.html\" title=\"Red Ball 4\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/redball_4/index.html\" title=\"Red Ball 4\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "basket-hoop",
@@ -2948,7 +2948,7 @@
       "description": "Infiltrating the Airship is the fourth installment in the acclaimed Henry Stickmin series, developed by Puffballs United.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/airship.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/infiltratingtheairship/index.html\" title=\"Infiltrating the Airship\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/infiltratingtheairship/index.html\" title=\"Infiltrating the Airship\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fleeing-the-complex",
@@ -2958,7 +2958,7 @@
       "description": "Fleeing the Complex is an engaging point-and-click adventure game where players assist Henry Stickmin in escaping from a high-security prison known as \"The Wall.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/complex.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fleeingthecomplex/index.html\" title=\"Fleeing the Complex\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fleeingthecomplex/index.html\" title=\"Fleeing the Complex\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "rocket-hero-clicker",
@@ -3028,7 +3028,7 @@
       "description": "Little Alchemy 2 is an engaging crafting game that invites players to explore the art of combination and discovery.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/little-alchemy-2.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/little_alchemy_2/index.html\" title=\"Little Alchemy 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/little_alchemy_2/index.html\" title=\"Little Alchemy 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cross-roads",
@@ -3058,7 +3058,7 @@
       "description": "Rally Point is an exhilarating 3D racing game that challenges players to navigate through diverse terrains, including deserts and snowy landscapes, within a set time limit.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/rallypoint.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/rally_point/index.html\" title=\"Rally Point\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/rally_point/index.html\" title=\"Rally Point\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "papas-pizzeria",
@@ -3068,7 +3068,7 @@
       "description": "Papa's Pizzeria is a beloved time-management simulation game where players step into the shoes of a pizzeria manager, tasked with taking orders, adding toppings,...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/papapizza.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/papaspizzeria/index.html\" title=\"Papa's Pizzeria\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/papaspizzeria/index.html\" title=\"Papa's Pizzeria\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "jasmine-beauty-salon",
@@ -3108,7 +3108,7 @@
       "description": "Papa's Burgeria is a captivating time-management game developed by Flipline Studios, where players step into the role of managing a bustling burger restaurant.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/burger.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/papasburgeria/index.html\" title=\"Papa's Burgeria\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/papasburgeria/index.html\" title=\"Papa's Burgeria\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "getting-over-it",
@@ -3148,7 +3148,7 @@
       "description": ": The Ultimate Discus Throw Simulation DiscUs is an immersive sports simulation game that brings the ancient art of discus throwing to the digital realm.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/disc_us.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/discus/index.html\" title=\"Discus\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/discus/index.html\" title=\"Discus\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "street-fighter",
@@ -3158,7 +3158,7 @@
       "description": "Street Fighter is a legendary fighting game franchise developed by Capcom, first introduced in 1987.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/street-fighter.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/street_fighter/index.html\" title=\"Street Fighter\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/street_fighter/index.html\" title=\"Street Fighter\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "watermelon-game",
@@ -3178,7 +3178,7 @@
       "description": "Simply Up is an exhilarating multiplayer parkour game that challenges players to ascend an endless vertical world filled with intricate platforms and obstacles.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/simply-up.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/simply_up/index.html\" title=\"Simply Up\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/simply_up/index.html\" title=\"Simply Up\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ovo-multiplayer",
@@ -3208,7 +3208,7 @@
       "description": "Meat Boy is a challenging platformer that tasks players with guiding a small, red, cube-shaped character named Meat Boy through perilous levels to rescue his...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/meat.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/meat/index.html\" title=\"Meat Boy\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/meat/index.html\" title=\"Meat Boy\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "turn-turn",
@@ -3218,7 +3218,7 @@
       "description": "Turn Turn is an engaging traffic management game that challenges players to control the flow of vehicles through busy intersections and highways.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/turn-turn.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/turnturn/index.html\" title=\"Turn Turn\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/turnturn/index.html\" title=\"Turn Turn\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "house-painter",
@@ -3268,7 +3268,7 @@
       "description": "President Simulator is an engaging political simulation game that places you in the role of the President of the United States.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/pres_sim.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/president_simulator/index.html\" title=\"President Simulator\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/president_simulator/index.html\" title=\"President Simulator\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "car-stunt-king",
@@ -3298,7 +3298,7 @@
       "description": "Embark on a whimsical journey in Deepest Sword, a physics-based platformer that challenges players to navigate the Cavern of Longing with an ever-lengthening sword.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/deepest-sword.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/deepest_sword/index.html\" title=\"Deepest Sword\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/deepest_sword/index.html\" title=\"Deepest Sword\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "papas-wingeria",
@@ -3338,7 +3338,7 @@
       "description": "Super Smash Flash is a fan-made fighting game series developed by McLeodGaming, inspired by Nintendo's Super Smash Bros.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/smashflash2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/supersmashflash/index.html\" title=\"Super Smash Flash\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/supersmashflash/index.html\" title=\"Super Smash Flash\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "papas-cupcakeria",
@@ -3358,7 +3358,7 @@
       "description": "Jacksmith: Weapons and Warriors is an engaging blend of crafting and strategy, where players assume the role of Jacksmith, a determined donkey blacksmith on a quest...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/jackSmith.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/jacksmith/index.html\" title=\"Jacksmith\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/jacksmith/index.html\" title=\"Jacksmith\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "ado-cars-drifter",
@@ -3378,7 +3378,7 @@
       "description": "Fancy Pants Adventures: World 3 is the third installment in the acclaimed platformer series developed by Brad Borne.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/fpaw3.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fpaworld3/index.html\" title=\"Fancy Pants Adventures World 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fpaworld3/index.html\" title=\"Fancy Pants Adventures World 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "learn-to-fly-3",
@@ -3398,7 +3398,7 @@
       "description": "Archer Master 3D: Castle Defense is an immersive third-person archery game where players assume the role of a lone archer defending a medieval fortress against...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/archer-master-3d-castle-defender.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/archer_master_3d_castle_defender/index.html\" title=\"Archer Master 3D Castle Defender\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/archer_master_3d_castle_defender/index.html\" title=\"Archer Master 3D Castle Defender\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "math-duck",
@@ -3408,7 +3408,7 @@
       "description": "Math Duck is an engaging math-puzzle platformer designed to enhance arithmetic skills through interactive gameplay.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/math-duck.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/math_duck/index.html\" title=\"Math Duck\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/math_duck/index.html\" title=\"Math Duck\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "papas-pancakeria",
@@ -3438,7 +3438,7 @@
       "description": "Rodeo Stampede is an exhilarating blend of endless runner action and zoo management simulation.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/rodeo-stampede.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/rodeo_stampede/index.html\" title=\"Rodeo Stampede\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/rodeo_stampede/index.html\" title=\"Rodeo Stampede\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "crazy-christmas-3d",
@@ -3468,7 +3468,7 @@
       "description": "Yeti Sensation is an exhilarating endless runner game where players guide a lovable Yeti through snowy landscapes, dodging obstacles and collecting berries.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/yetidash.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/yeti_sensation/gabe.html\" title=\"Yeti Sensation\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/yeti_sensation/gabe.html\" title=\"Yeti Sensation\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "vex-8",
@@ -3478,7 +3478,7 @@
       "description": "Vex 8 is the latest installment in the acclaimed Vex series, offering players an exhilarating platforming experience that tests agility, precision, and quick reflexes.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/vex-8.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/vex_8/index.html\" title=\"Vex 8\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/vex_8/index.html\" title=\"Vex 8\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "idle-dev-startup",
@@ -3488,7 +3488,7 @@
       "description": "Idle Dev Startup is an engaging idle clicker game that immerses players in the role of a software developer striving to build and market applications from the ground up.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/idle-dev-startup.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/idle_dev_startup/index.html\" title=\"Idle Dev Startup\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/idle_dev_startup/index.html\" title=\"Idle Dev Startup\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "drift-fury",
@@ -3538,7 +3538,7 @@
       "description": "Mini Golf is a captivating digital recreation of the classic miniature golf experience, offering players a variety of challenging courses and obstacles to master.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/golfmini.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/mini_golf/index.html\" title=\"Mini Golf\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/mini_golf/index.html\" title=\"Mini Golf\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "the-impossible-quiz-2",
@@ -3548,7 +3548,7 @@
       "description": "The Impossible Quiz 2 is the challenging sequel to the original brain-teasing game, offering 120 new questions that test players' logic, reflexes, and creativity.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/impossible2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/theimpossiblequiz2/index.html\" title=\"The Impossible Quiz 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/theimpossiblequiz2/index.html\" title=\"The Impossible Quiz 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "raft-wars-2",
@@ -3558,7 +3558,7 @@
       "description": "Raft Wars 2 is an engaging turn-based shooting game that continues the adventures of Simon and his brother as they strive to reclaim their buried treasure.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/rw2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/raftwars2/index.html\" title=\"Raft Wars 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/raftwars2/index.html\" title=\"Raft Wars 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "crazy-parking-fury",
@@ -3578,7 +3578,7 @@
       "description": "The Fancy Pants Adventures: World 2 is the exhilarating sequel to the original platformer, crafted by Brad Borne and released on January 9, 2008.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/fpaw2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/fpaworld2/index.html\" title=\"Fancy Pants Adventures World 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/fpaworld2/index.html\" title=\"Fancy Pants Adventures World 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "storm-the-house-2",
@@ -3588,7 +3588,7 @@
       "description": "Storm the House 2 is an engaging tower defense game where players must protect their stronghold from relentless waves of stick-figure enemies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/storm-the-house-2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/storm_the_house_2/index.html\" title=\"Storm the House 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/storm_the_house_2/index.html\" title=\"Storm the House 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "hero-dragon-power",
@@ -3618,7 +3618,7 @@
       "description": "Where's My Water? is an award-winning physics-based puzzle game developed by Disney Mobile.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/wheresmywater.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/where_is_the_water/index.html\" title=\"Wheres My Water\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/where_is_the_water/index.html\" title=\"Wheres My Water\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "interactive-buddy",
@@ -3678,7 +3678,7 @@
       "description": "Crazy Karts is an exhilarating multiplayer kart racing game that combines high-speed competition with strategic combat elements.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/crazy-karts.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/crazy_karts/index.html\" title=\"Crazy Karts\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/crazy_karts/index.html\" title=\"Crazy Karts\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "paper-craft",
@@ -3708,7 +3708,7 @@
       "description": "Tunnel Rush 2 is the exhilarating sequel to the original Tunnel Rush, offering players an intensified experience with faster speeds, more intricate obstacles, and vibrant neon visuals.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/tunnelrush.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/tunnel_rush_2/index.html\" title=\"Tunnel Rush 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/tunnel_rush_2/index.html\" title=\"Tunnel Rush 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "city-stunts",
@@ -3768,7 +3768,7 @@
       "description": "Papa Louie 2: When Burgers Attack!",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/papalouie2_100x100%20(1).webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/papalouie2/index.html\" title=\"Papa Louie 2 When Burgers Attack\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/papalouie2/index.html\" title=\"Papa Louie 2 When Burgers Attack\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "nova-clicker",
@@ -3818,7 +3818,7 @@
       "description": "In Stickman Peacekeeper, players step into the role of a lone defender tasked with restoring peace in a dystopian world teetering on the brink of war.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/stickmanpeace.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/stickman_peacekeeper/index.html?kiz10\" title=\"Stickman Peacekeeper\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/stickman_peacekeeper/index.html?kiz10\" title=\"Stickman Peacekeeper\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "among-impostor",
@@ -3878,7 +3878,7 @@
       "description": "Breaking the Bank is the inaugural installment in the acclaimed Henry Stickmin series, offering players a humorous, choice-driven adventure.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/breakbank.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/breakingthebank/index.html\" title=\"Breaking the Bank\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/breakingthebank/index.html\" title=\"Breaking the Bank\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "2048",
@@ -3888,7 +3888,7 @@
       "description": "2048 is a captivating single-player sliding tile puzzle game that challenges players to combine numbered tiles on a 4×4 grid to reach the elusive 2048 tile.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/2048.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/2048/index.html\" title=\"2048\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/2048/index.html\" title=\"2048\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "f1-drift-racer",
@@ -3978,7 +3978,7 @@
       "description": "Awesome Tanks 2 is an action-packed top-down tank shooter that builds upon its predecessor by introducing enhanced gameplay mechanics, a diverse arsenal of weapons,...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/awesome-tanks-2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/awesometanks2/index.html\" title=\"Awesome Tanks 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/awesometanks2/index.html\" title=\"Awesome Tanks 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "nova-craft",
@@ -3988,7 +3988,7 @@
       "description": "Nova Craft is an engaging online game that challenges players to combine basic elements—fire, water, earth, and air—to create a vast array of new items, from simple...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Nova-Craft.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/nova_craft/index.html\" title=\"Nova Craft\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/nova_craft/index.html\" title=\"Nova Craft\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fortnite-z",
@@ -4018,7 +4018,7 @@
       "description": "Marble Skies is a dynamic 3D platformer that challenges players to navigate a marble through a series of intricate levels, aiming for the fastest completion times.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/marble_skies.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/marble_skies/index.html\" title=\"Marble Skies\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/marble_skies/index.html\" title=\"Marble Skies\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "orb-farm",
@@ -4028,7 +4028,7 @@
       "description": ": Cultivate Your Own Digital Ecosystem Orb Farm is an engaging life simulation game that allows players to create and manage a miniature ecosystem.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/orb-farm.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/orb_farm/index.html\" title=\"Orb Farm\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/orb_farm/index.html\" title=\"Orb Farm\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "wheres-my-pizza",
@@ -4068,7 +4068,7 @@
       "description": "Super Stickman Golf is an award-winning physics-based puzzle game that redefines the traditional golfing experience.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/super-stickman-golf.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/super_stickman_golf/index.html\" title=\"Super Stickman Golf\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/super_stickman_golf/index.html\" title=\"Super Stickman Golf\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cube-worlds",
@@ -4088,7 +4088,7 @@
       "description": "Duck Life 5: Treasure Hunt is an engaging adventure game where players guide a duckling through a vast cave system in search of legendary treasures.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/duck-life-5.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/duck_life_5/index.html\" title=\"Duck Life 5\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/duck_life_5/index.html\" title=\"Duck Life 5\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "mini-shooters",
@@ -4098,7 +4098,7 @@
       "description": "Mini Shooters is an engaging 2D multiplayer shooting game that immerses players in fast-paced combat across various dynamic arenas.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/mini-shooters.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/mini_shooters/index.html\" title=\"Mini Shooters\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/mini_shooters/index.html\" title=\"Mini Shooters\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "awesome-tanks",
@@ -4108,7 +4108,7 @@
       "description": "Awesome Tanks is an exhilarating top-down tank shooter that combines fast-paced action with strategic gameplay.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/awesometanks1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/awesometanks/index.html\" title=\"Awesome Tanks\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/awesometanks/index.html\" title=\"Awesome Tanks\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "neon-moto-driver",
@@ -4138,7 +4138,7 @@
       "description": "Draw the Bridge is an engaging puzzle game that challenges players to draw paths, enabling vehicles to traverse various obstacles and reach their destinations safely.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/draw_bridge.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/draw_the_bridge/index.html\" title=\"Draw the Bridge\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/draw_the_bridge/index.html\" title=\"Draw the Bridge\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "super-mini-racing",
@@ -4208,7 +4208,7 @@
       "description": "Ducklings. io is a charming and relaxing multiplayer game where you take on the role of a duck navigating a tranquil pond.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/ducklingsio.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/ducklingsio/index.html\" title=\"Ducklingsio\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/ducklingsio/index.html\" title=\"Ducklingsio\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "potty-racers-2",
@@ -4218,7 +4218,7 @@
       "description": "Potty Racers 2 is a humorous and engaging physics-based game where players transform a simple porta-potty into a high-flying machine.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/potty-racers-2.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/pottyracers2/index.html\" title=\"Potty Racers 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/pottyracers2/index.html\" title=\"Potty Racers 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "endless-lake",
@@ -4228,7 +4228,7 @@
       "description": "Endless Lake is an engaging arcade game developed by Vivid Games, where players guide a character across a series of platforms suspended over a vast lake.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/endlesslake.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/endless_lake/index.html\" title=\"Endless Lake\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/endless_lake/index.html\" title=\"Endless Lake\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fun-party-makeup",
@@ -4258,7 +4258,7 @@
       "description": "Raft Wars is a beloved turn-based shooting game that follows the adventures of young brothers Simon and Paul as they defend their treasure from various adversaries,...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/rw1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/raftwars/index.html\" title=\"Raft Wars\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/raftwars/index.html\" title=\"Raft Wars\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "conquer-kingdoms",
@@ -4278,7 +4278,7 @@
       "description": "Alien Hominid is a dynamic 2D side-scrolling shooter developed by The Behemoth, renowned for its hand-drawn visuals and fast-paced gameplay.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/alien.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/alien_hominid/index.html\" title=\"Alien Hominid\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/alien_hominid/index.html\" title=\"Alien Hominid\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cat-miner-2",
@@ -4298,7 +4298,7 @@
       "description": "Storm the House is a classic tower defense game where players must protect their stronghold from relentless waves of stick-figure enemies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/stormthehouse.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/stormthehouse/index.html\" title=\"Storm the House\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/stormthehouse/index.html\" title=\"Storm the House\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "2-player-crazy-racer",
@@ -4328,7 +4328,7 @@
       "description": "Storm the House 3 is an engaging defense game where players must protect their base from relentless waves of enemies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/storm-house-3.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/stormthehouse3/index.html\" title=\"Storm the House 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/stormthehouse3/index.html\" title=\"Storm the House 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "swords-and-sandals-2",
@@ -4338,7 +4338,7 @@
       "description": "Redux Swords and Sandals 2 Redux is a remastered version of the classic gladiator combat game, offering players an enhanced experience with updated graphics, music,...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/sas2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/swordsandsandals2/index.html\" title=\"Swords and Sandals 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/swordsandsandals2/index.html\" title=\"Swords and Sandals 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "state-io-wars",
@@ -4398,7 +4398,7 @@
       "description": "Vapor Trails is an upcoming action-adventure metroidvania developed and published by sevencrane.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/vapor-trails.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/vapor_trails/index.html\" title=\"Vapor Trails\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/vapor_trails/index.html\" title=\"Vapor Trails\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "age-of-battle",
@@ -4478,7 +4478,7 @@
       "description": "Super Mario Defense is an engaging tower defense game that flips the traditional Mario narrative, placing players in the role of Bowser defending his castle from...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/super-mario-defense.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/super_mario_defense/index.html\" title=\"Super Mario Defense\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/super_mario_defense/index.html\" title=\"Super Mario Defense\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cobraz-io-classic",
@@ -4518,7 +4518,7 @@
       "description": "Kawairun 2 is a dynamic side-scrolling running game that builds upon the excitement of its predecessor, offering enhanced graphics, diverse environments, and...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/kawai-run-2.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/kawai_run_2_offline/index.html\" title=\"Kawai Run 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/kawai_run_2_offline/index.html\" title=\"Kawai Run 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "farming-island",
@@ -4538,7 +4538,7 @@
       "description": "Neighborhood Defense is an engaging tower defense strategy game where players are tasked with protecting their neighborhood from relentless waves of zombies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/Neighborhood-Defense.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/neighborhood_defense/index.html\" title=\"Neighborhood Defense\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/neighborhood_defense/index.html\" title=\"Neighborhood Defense\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "bloonstd",
@@ -4548,7 +4548,7 @@
       "description": "Bloons TD 6 is a dynamic tower defense game developed by Ninja Kiwi, where players strategically deploy monkey towers to prevent waves of balloons, known as...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/bloons1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/bloonstd/index.html\" title=\"Bloons TD\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/bloonstd/index.html\" title=\"Bloons TD\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "choppy-orc",
@@ -4558,7 +4558,7 @@
       "description": "Choppy Orc is an engaging puzzle-platformer that challenges players to navigate through 15 progressively difficult levels, each filled with intricate puzzles and formidable enemies.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/choppy-orc.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/choppy_orc/index.html\" title=\"Choppy Orc\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/choppy_orc/index.html\" title=\"Choppy Orc\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "stunt-simulator-2",
@@ -4608,7 +4608,7 @@
       "description": "Bloons TD Battles 2 is the latest installment in the acclaimed Bloons Tower Defense series, offering an intense head-to-head tower defense experience.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/bloons2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/bloonstd2/index.html\" title=\"Bloons TD 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/bloonstd2/index.html\" title=\"Bloons TD 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "digital-museum",
@@ -4638,7 +4638,7 @@
       "description": "Bloons Tower Defense 3 (BTD3) is the third installment in the acclaimed tower defense series developed by Ninja Kiwi.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/bloons3.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/bloonstd3/index.html\" title=\"Bloons TD 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/bloonstd3/index.html\" title=\"Bloons TD 3\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "volley-random",
@@ -4648,7 +4648,7 @@
       "description": "Volley Random is an engaging two-player arcade game that brings a fresh twist to traditional volleyball through its unique ragdoll physics and ever-changing gameplay elements.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/volley-random.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/volley_random/index.html\" title=\"Volley Random\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/volley_random/index.html\" title=\"Volley Random\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "find-it",
@@ -4668,7 +4668,7 @@
       "description": "Pizza Party is an engaging and fast-paced cooking simulation game where players step into the role of a pizzeria chef, striving to prepare and serve pizzas promptly...",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/pizzaparty.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/pizza_party/index.html\" title=\"Pizza Party\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/pizza_party/index.html\" title=\"Pizza Party\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "idle-duck-breakout",
@@ -4698,7 +4698,7 @@
       "description": "Slime Rush TD is an engaging tower defense game where players are tasked with defending their kingdom from relentless waves of slime monsters.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/slime-rush-td.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/slime_rush_td/index.html\" title=\"Slime Rush TD\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/slime_rush_td/index.html\" title=\"Slime Rush TD\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "survival-island",
@@ -4798,7 +4798,7 @@
       "description": "Cool Game is an engaging mobile gaming platform that offers a diverse collection of retro-inspired games designed for players of all ages.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/heck.png",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/heck_sucker/index.html\" title=\"Cool Game\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/heck_sucker/index.html\" title=\"Cool Game\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "train-racing",
@@ -4838,7 +4838,7 @@
       "description": "Grand Prix Multiplication is an engaging multiplayer racing game designed to help students enhance their multiplication skills.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/grandprix.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/grand_prix_multiplication/index.html\" title=\"Grand Prix Multiplication\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/grand_prix_multiplication/index.html\" title=\"Grand Prix Multiplication\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "paw-clicker",
@@ -4908,7 +4908,7 @@
       "description": "Tiny Castle is an engaging platform game developed by Nitrome, released on April 6, 2010.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/tinycastle.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/tinycastle/index.html\" title=\"Tiny Castle\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/tinycastle/index.html\" title=\"Tiny Castle\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "snake-wars",
@@ -4978,7 +4978,7 @@
       "description": "Freeway Fury 2 is an adrenaline-charged arcade racing game that elevates highway mayhem to new heights.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/freewayfury2.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/freewayfury2/index.html\" title=\"Freeway Fury 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/freewayfury2/index.html\" title=\"Freeway Fury 2\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "cactus-mccoy-1",
@@ -5148,7 +5148,7 @@
       "description": "Money Movers is an engaging 2D puzzle-platformer that challenges players to orchestrate a daring prison escape.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/moneymovers1.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/money_movers/index.html\" title=\"Money Movers\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/money_movers/index.html\" title=\"Money Movers\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "fantasy-tower-defense",
@@ -5278,7 +5278,7 @@
       "description": "Jewelanche is an engaging match-3 puzzle game that challenges players to swap and align colorful jewels to complete various objectives.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/jewelanche.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/jewelanche/index.html\" title=\"Jewelanche\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/jewelanche/index.html\" title=\"Jewelanche\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "diver-down",
@@ -5328,7 +5328,7 @@
       "description": "Truck Loader 4 is an engaging physics-based puzzle game where players operate a forklift equipped with a magnetic arm to load cargo onto trucks.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/truckloader4.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/truck_loader_4/index.html\" title=\"Truck Loader 4\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/truck_loader_4/index.html\" title=\"Truck Loader 4\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "only-up-galatrix",
@@ -5358,7 +5358,7 @@
       "description": "Orion Sandbox is a captivating 2D crafting survival game that immerses players in a vast, side-scrolling world teeming with adventure and challenges.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/orion-sandbox.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/orion_sandbox/index.html\" title=\"Orion Sandbox\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/orion_sandbox/index.html\" title=\"Orion Sandbox\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "brainrot-heist",
@@ -5388,7 +5388,7 @@
       "description": "Play MaddoxCraft directly in your browser with fullscreen support.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img3/maddoxcraft.jpeg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/minecraft/maddox/maddoxcraft.html\" title=\"MaddoxCraft\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/minecraft/maddox/maddoxcraft.html\" title=\"MaddoxCraft\" allow=\"fullscreen; autoplay; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "sudoku",
@@ -13496,9 +13496,9 @@
       "category": "Arcade",
       "controls": "WASD, Arrow Keys, Space, or Mouse — click inside the game to play",
       "description": "Play Run 3 FreezeNova online in your browser with fullscreen support and automatic save tracking.",
-      "thumbnail": "https://duckmath.app/lessons/img2/run-freezenova.webp",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img2/run-freezenova.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://db2.duckmath.org/2026/unity/run-3/index.html\" title=\"Run 3 FreezeNova\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://math-a2.b-cdn.net/2026/unity/run-3/index.html\" title=\"Run 3 FreezeNova\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "time-shooter-swat",
@@ -13508,7 +13508,7 @@
       "description": "Play Time Shooter SWAT online in your browser with fullscreen support and automatic save tracking.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/time-shooter-swat.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://duckmath.app/db/html/time_shooter_swat/index.html\" title=\"Time Shooter SWAT\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://uni-class.b-cdn.net/html/time_shooter_swat/index.html\" title=\"Time Shooter SWAT\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "mystery-hunt",
@@ -13516,9 +13516,9 @@
       "category": "Arcade",
       "controls": "WASD, Arrow Keys, Space, or Mouse — click inside the game to play",
       "description": "Play Mystery Hunt online in your browser with fullscreen support and automatic save tracking.",
-      "thumbnail": "https://duckmath.app/lessons/img3/mystery-hunt.webp",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img3/mystery-hunt.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://db2.duckmath.org/2026/galatrix/mystery-hunt/index.html\" title=\"Mystery Hunt\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://math-a2.b-cdn.net/2026/galatrix/mystery-hunt/index.html\" title=\"Mystery Hunt\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "flash-tetris",
@@ -13778,7 +13778,7 @@
       "description": "Play FNF vs. Garcello online in your browser with automatic progress saving.",
       "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img2/fnf-garcello.webp",
       "featured": false,
-      "iframe": "<iframe src=\"https://db2.duckmath.org/2024/cube/fnf-garcello/pre.html\" title=\"FNF vs. Garcello\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://math-a2.b-cdn.net/2024/cube/fnf-garcello/pre.html\" title=\"FNF vs. Garcello\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     },
     {
       "id": "60-second-burger-run",
@@ -14616,9 +14616,9 @@
       "category": "Arcade",
       "controls": "Arrows / WASD (2P Mode)",
       "description": "Classic arcade Snake featuring a competitive local 2-Player battle mode right in the browser.",
-      "thumbnail": "https://duckmath.app/lessons/img/snake.jpg",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/mathlesson/mathlesson.github.io/img/snake.jpg",
       "featured": false,
-      "iframe": "<iframe src=\"https://db2.duckmath.org/2024/phaser/snake/index.html\" title=\"Snake (2 Player)\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
+      "iframe": "<iframe src=\"https://math-a2.b-cdn.net/2024/phaser/snake/index.html\" title=\"Snake (2 Player)\" allow=\"fullscreen; autoplay; gamepad; pointer-lock\" allowfullscreen loading=\"lazy\"></iframe>"
     }
   ]
 }
