@@ -36,7 +36,7 @@ try {
   dbInstance = initializeFirestore(
     app,
     {
-      experimentalAutoDetectLongPolling: true,
+      experimentalForceLongPolling: true,
       ignoreUndefinedProperties: true,
     },
     FIRESTORE_DATABASE_ID
@@ -117,6 +117,9 @@ export function handleFirestoreError(error, operationType, path) {
 }
 
 async function testConnection() {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return;
+  }
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
@@ -126,7 +129,17 @@ async function testConnection() {
   }
 }
 if (typeof window !== 'undefined') {
-  testConnection();
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    window.addEventListener(
+      'online',
+      () => {
+        testConnection();
+      },
+      { once: true }
+    );
+  } else {
+    testConnection();
+  }
 }
 
 const FIRST_NAME_CHARS_REGEX = /^[\p{L}]+(?:[ '-][\p{L}]+)*$/u;

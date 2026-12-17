@@ -4805,6 +4805,14 @@ function stopStaffRealtimeListeners() {
   }
   state.admin.staffFeedUnsub = null;
   state.admin.staffFeedUid = '';
+  if (typeof state.announcement.unsub === 'function') {
+    try {
+      state.announcement.unsub();
+    } catch {
+      // Ignore cleanup issues
+    }
+  }
+  state.announcement.unsub = null;
 }
 
 function startStaffRealtimeListeners(uid) {
@@ -4819,6 +4827,13 @@ function startStaffRealtimeListeners(uid) {
   stopStaffRealtimeListeners();
   loadStaffSeenTimestamps(uid);
   state.admin.staffFeedUid = uid;
+  state.announcement.unsub = subscribeToSiteAnnouncement((data) => {
+    state.announcement.data = data;
+    state.admin.announcement = data;
+    if (isAdminPanelOpen() && state.admin.activeTab === 'tools') {
+      updateAnnouncementStatusBadge(data);
+    }
+  });
   state.admin.staffFeedUnsub = subscribeToStaffRealtimeFeed({
     onMessages(messages) {
       state.admin.messages = messages;
@@ -6718,20 +6733,6 @@ async function loadSiteAnnouncementData() {
 
 function startSiteAnnouncementListener() {
   loadSiteAnnouncementData();
-  if (typeof state.announcement.unsub === 'function') {
-    try {
-      state.announcement.unsub();
-    } catch {
-      // Ignore cleanup issues
-    }
-  }
-  state.announcement.unsub = subscribeToSiteAnnouncement((data) => {
-    state.announcement.data = data;
-    state.admin.announcement = data;
-    if (isAdminPanelOpen() && state.admin.activeTab === 'tools') {
-      updateAnnouncementStatusBadge(data);
-    }
-  });
 }
 
 function applySiteSettingsData(data) {
